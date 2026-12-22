@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AC Devrelerde Gerilim ve Akım İlişkisi (Faz Farkı)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --grid: rgba(148, 163, 184, 0.16);
+      --axis: rgba(226, 232, 240, 0.65);
+      --v-color: #ef4444;      /* Kırmızı: Gerilim V(t) */
+      --i-color: #38bdf8;      /* Mavi: Akım I(t) */
+      --p-color: #22c55e;      /* Yeşil: Güç P(t) */
+      --p-fill-pos: rgba(34, 197, 94, 0.18);
+      --p-fill-neg: rgba(245, 158, 11, 0.22);
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --btn-bg: #0f172a;
+      --btn-border: #475569;
+      --shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+    }
+
+    body.light {
+      --bg: #f1f5f9;
+      --panel: #ffffff;
+      --panel-border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --grid: rgba(15, 23, 42, 0.10);
+      --axis: rgba(15, 23, 42, 0.65);
+      --v-color: #dc2626;
+      --i-color: #0284c7;
+      --p-color: #16a34a;
+      --p-fill-pos: rgba(22, 163, 74, 0.16);
+      --p-fill-neg: rgba(217, 119, 6, 0.18);
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --btn-bg: #f8fafc;
+      --btn-border: #cbd5e1;
+      --shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 16px;
+      gap: 14px;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* Üst Başlık ve Hızlı Seçim Çubuğu */
+    header {
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 14px;
+      padding: 14px 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .title-group h1 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .title-group p {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Kontroller Paneli (Yük Seçimi + Manuel Kaydırıcı) */
+    .controls-bar {
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 14px;
+      padding: 12px 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .preset-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid var(--btn-border);
+      background: var(--btn-bg);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    button:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    button.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
+    }
+
+    .slider-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 0.9rem;
+    }
+
+    .slider-group label {
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    input[type="range"] {
+      accent-color: var(--accent);
+      width: 170px;
+      cursor: pointer;
+    }
+
+    .badge {
+      background: var(--bg);
+      border: 1px solid var(--panel-border);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      font-size: 0.9rem;
+      min-width: 68px;
+      text-align: center;
+    }
+
+    /* Ana Grafik Alanı */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.65fr 1fr;
+      gap: 14px;
+      flex: 1;
+      min-height: 390px;
+    }
+
+    @media (max-width: 980px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 360px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+    }
+
+    .legend {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      flex-wrap: wrap;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 600;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      min-height: 290px;
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--bg);
+      border: 1px solid var(--panel-border);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Alt Kontrol ve Bilgi Paneli */
+    footer {
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 14px;
+      padding: 14px 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .playback-controls {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: var(--bg);
+      border: 1px solid var(--panel-border);
+    }
+
+    .toggle-label input {
+      accent-color: var(--p-color);
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    .info-box {
+      flex: 1;
+      min-width: 260px;
+      background: var(--bg);
+      border-left: 4px solid var(--accent);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      line-height: 1.4;
+    }
+
+    .info-box strong {
+      color: var(--text);
+    }
+
+    .info-metrics {
+      display: flex;
+      gap: 14px;
+      margin-top: 4px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Üst Başlık -->
+  <header>
+    <div class="title-group">
+      <h1>AC Devrelerde Gerilim ve Akım İlişkisi (Faz Farkı)</h1>
+      <p>Zaman düzleminde sinüs dalgaları ve karmaşık düzlemde dönen fazör vektörleri</p>
+    </div>
+    <div class="header-actions">
+      <button id="themeToggle" title="Açık / Koyu Tema Değiştir">☀️ Açık Tema</button>
+    </div>
+  </header>
+
+  <!-- Yük Seçimi ve Manuel Faz Kaydırıcı -->
+  <section class="controls-bar">
+    <div class="preset-buttons">
+      <button class="preset-btn active" data-phi="0">Omik Yük (R) - 0°</button>
+      <button class="preset-btn" data-phi="-90">Bobin / Endüktif (L) - 90° Geride</button>
+      <button class="preset-btn" data-phi="90">Kondansatör / Kapasitif (C) - 90° Önde</button>
+    </div>
+
+    <div class="slider-group">
+      <label for="phaseSlider">Faz Açısı (φ):</label>
+      <input type="range" id="phaseSlider" min="-90" max="90" step="1" value="0" />
+      <span class="badge" id="phaseValue">0°</span>
+    </div>
+  </section>
+
+  <!-- Ana Simülasyon Alanı -->
+  <main class="main-grid">
+    <!-- Sol: Zaman - Büyüklük Sinüs Dalgaları -->
+    <section class="card">
+      <div class="card-header">
+        <span class="card-title">Zaman (x) - Büyüklük (y) Sinüs Dalgaları</span>
+        <div class="legend">
+          <span class="legend-item"><i class="dot" style="background: var(--v-color);"></i> Gerilim V(t)</span>
+          <span class="legend-item"><i class="dot" style="background: var(--i-color);"></i> Akım I(t)</span>
+          <span class="legend-item" id="powerLegend" style="display: none;"><i class="dot" style="background: var(--p-color);"></i> Anlık Güç P(t)</span>
+        </div>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="waveCanvas"></canvas>
+      </div>
+    </section>
+
+    <!-- Sağ: Karmaşık Düzlemde Dönen Fazör Diyagramı -->
+    <section class="card">
+      <div class="card-header">
+        <span class="card-title">Karmaşık Düzlem (Fazör Vektörleri)</span>
+        <div class="legend">
+          <span class="legend-item">Reel (Yatay)</span>
+          <span class="legend-item">Sanal / j (Dikey)</span>
+        </div>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="phasorCanvas"></canvas>
+      </div>
+    </section>
+  </main>
+
+  <!-- Alt Kontrol Paneli ve Açıklama -->
+  <footer>
+    <div class="playback-controls">
+      <button id="playPauseBtn" class="active">⏸ Duraklat</button>
+
+      <div class="slider-group">
+        <label for="speedSlider">Hız:</label>
+        <input type="range" id="speedSlider" min="0.1" max="2.0" step="0.1" value="0.6" style="width: 110px;" />
+        <span class="badge" id="speedValue" style="min-width: 52px;">0.6×</span>
+      </div>
+
+      <label class="toggle-label">
+        <input type="checkbox" id="powerToggle" />
+        Anlık Güç P = V·I Göster
+      </label>
+    </div>
+
+    <div class="info-box">
+      <div id="infoText">
+        <strong>Omik Yük (R):</strong> Gerilim ve akım tam eşgüdümlüdür (aynı fazdadır); enerji tamamen ısı veya ışığa dönüşür.
+      </div>
+      <div class="info-metrics">
+        <span id="metricCos">cos φ (Güç Faktörü): <strong>1.00</strong></span>
+        <span id="metricAngle">Durum: <strong>Akım ve gerilim aynı anda tepe yapar</strong></span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      // Eleman Referansları
+      const waveCanvas = document.getElementById("waveCanvas");
+      const phasorCanvas = document.getElementById("phasorCanvas");
+      const waveCtx = waveCanvas.getContext("2d");
+      const phasorCtx = phasorCanvas.getContext("2d");
+
+      const phaseSlider = document.getElementById("phaseSlider");
+      const phaseValue = document.getElementById("phaseValue");
+      const speedSlider = document.getElementById("speedSlider");
+      const speedValue = document.getElementById("speedValue");
+      const playPauseBtn = document.getElementById("playPauseBtn");
+      const powerToggle = document.getElementById("powerToggle");
+      const powerLegend = document.getElementById("powerLegend");
+      const themeToggle = document.getElementById("themeToggle");
+      const presetBtns = document.querySelectorAll(".preset-btn");
+
+      const infoText = document.getElementById("infoText");
+      const metricCos = document.getElementById("metricCos");
+      const metricAngle = document.getElementById("metricAngle");
+
+      // Simülasyon Durumu
+      let isPlaying = true;
+      let speed = parseFloat(speedSlider.value); // rad/sn ölçeği
+      let phiDeg = 0; // Akımın gerilime göre faz açısı (-90: geride, +90: önde)
+      let showPower = false;
+      let theta = 0; // Anlık referans açı (Gerilim açısı)
+      let lastTime = null;
+
+      // Tema Renklerini CSS'ten Oku
+      function getCSSVar(name) {
+        return getComputedStyle(document.body).getPropertyValue(name).trim();
+      }
+
+      // Canvas Boyutlandırma (Yüksek DPI / Retina Desteği)
+      function resizeCanvas(canvas) {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { width: rect.width, height: rect.height };
+      }
+
+      let waveSize = { width: 600, height: 320 };
+      let phasorSize = { width: 360, height: 320 };
+
+      function handleResize() {
+        waveSize = resizeCanvas(waveCanvas);
+        phasorSize = resizeCanvas(phasorCanvas);
+      }
+
+      window.addEventListener("resize", handleResize);
+      handleResize();
+
+      // Açıklama ve Metrik Güncelleme
+      function updateInfo() {
+        const rad = (phiDeg * Math.PI) / 180;
+        const cosPhi = Math.abs(Math.cos(rad));
+        const formattedPhi = phiDeg > 0 ? `+${phiDeg}°` : `${phiDeg}°`;
+
+        phaseValue.textContent = formattedPhi;
+        metricCos.innerHTML = `cos φ (Güç Faktörü): <strong>${cosPhi.toFixed(2)}</strong>`;
+
+        presetBtns.forEach((btn) => {
+          const btnPhi = parseInt(btn.dataset.phi, 10);
+          btn.classList.toggle("active", btnPhi === phiDeg);
+        });
+
+        if (phiDeg === 0) {
+          infoText.innerHTML =
+            "<strong>Omik Yük (R):</strong> Gerilim ve akım tam eşgüdümlüdür (0° faz farkı); enerji tamamen ısı veya ışığa dönüşür.";
+          metricAngle.innerHTML = "Durum: <strong>Aynı anda tepe, aynı anda sıfır</strong>";
+        } else if (phiDeg === -90) {
+          infoText.innerHTML =
+            "<strong>Bobin / Endüktif Yük (L):</strong> Bobin enerjisini manyetik alanda depolar; akım gerilimden 90° geriden gelir.";
+          metricAngle.innerHTML = "Durum: <strong>Akım 90° geride (İndüktif)</strong>";
+        } else if (phiDeg === 90) {
+          infoText.innerHTML =
+            "<strong>Kondansatör / Kapasitif Yük (C):</strong> Kondansatör enerjisini elektrik alanda depolar; akım gerilimden 90° önde gider.";
+          metricAngle.innerHTML = "Durum: <strong>Akım 90° önde (Kapasitif)</strong>";
+        } else if (phiDeg < 0) {
+          infoText.innerHTML =
+            `<strong>Endüktif Ağırlıklı Yük (R + L):</strong> Devrede direnç ve bobin etkisi birlikte var; akım gerilimden ${Math.abs(phiDeg)}° geriden geliyor.`;
+          metricAngle.innerHTML = `Durum: <strong>Akım ${Math.abs(phiDeg)}° geride</strong>`;
+        } else {
+          infoText.innerHTML =
+            `<strong>Kapasitif Ağırlıklı Yük (R + C):</strong> Devrede direnç ve kondansatör etkisi birlikte var; akım gerilimden ${phiDeg}° önde gidiyor.`;
+          metricAngle.innerHTML = `Durum: <strong>Akım ${phiDeg}° önde</strong>`;
+        }
+      }
+
+      // Etkileşim Dinleyicileri
+      presetBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          phiDeg = parseInt(btn.dataset.phi, 10);
+          phaseSlider.value = phiDeg;
+          updateInfo();
+        });
+      });
+
+      phaseSlider.addEventListener("input", (e) => {
+        phiDeg = parseInt(e.target.value, 10);
+        updateInfo();
+      });
+
+      speedSlider.addEventListener("input", (e) => {
+        speed = parseFloat(e.target.value);
+        speedValue.textContent = `${speed.toFixed(1)}×`;
+      });
+
+      playPauseBtn.addEventListener("click", () => {
+        isPlaying = !isPlaying;
+        playPauseBtn.textContent = isPlaying ? "⏸ Duraklat" : "▶ Oynat";
+        playPauseBtn.classList.toggle("active", isPlaying);
+        if (isPlaying) {
+          lastTime = null;
+        }
+      });
+
+      powerToggle.addEventListener("change", (e) => {
+        showPower = e.target.checked;
+        powerLegend.style.display = showPower ? "inline-flex" : "none";
+      });
+
+      themeToggle.addEventListener("click", () => {
+        const isLight = document.body.classList.toggle("light");
+        themeToggle.textContent = isLight ? "🌙 Koyu Tema" : "☀️ Açık Tema";
+      });
+
+      // Ok Ucu Çizme Yardımcısı
+      function drawArrow(ctx, x1, y1, x2, y2, color, lineWidth = 3) {
+        const headLen = 11;
+        const angle = Math.atan2(y2 - y1, x2 - x1);
+
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = lineWidth;
+        ctx.lineCap = "round";
+
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - headLen * Math.cos(angle - Math.PI / 6), y2 - headLen * Math.sin(angle - Math.PI / 6));
+        ctx.lineTo(x2 - headLen * Math.cos(angle + Math.PI / 6), y2 - headLen * Math.sin(angle + Math.PI / 6));
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // 1. Sol Panel: Sinüs Dalgaları Çizimi
+      function drawWaves() {
+        const { width, height } = waveSize;
+        const ctx = waveCtx;
+        ctx.clearRect(0, 0, width, height);
+
+        const padLeft = 42;
+        const padRight = 22;
+        const padTop = 26;
+        const padBottom = 34;
+        const plotW = width - padLeft - padRight;
+        const plotH = height - padTop - padBottom;
+        const midY = padTop + plotH / 2;
+
+        const ampV = plotH * 0.36;
+        const ampI = plotH * 0.28;
+        const cycles = 2; // Ekranda 2 tam periyot (4π) göster
+        const totalAngle = cycles * Math.PI * 2;
+        const phiRad = (phiDeg * Math.PI) / 180;
+
+        const gridColor = getCSSVar("--grid");
+        const axisColor = getCSSVar("--axis");
+        const textColor = getCSSVar("--muted");
+        const vColor = getCSSVar("--v-color");
+        const iColor = getCSSVar("--i-color");
+        const pColor = getCSSVar("--p-color");
+        const pFillPos = getCSSVar("--p-fill-pos");
+        const pFillNeg = getCSSVar("--p-fill-neg");
+
+        // Izgara
+        ctx.strokeStyle = gridColor;
+        ctx.lineWidth = 1;
+        for (let k = 0; k <= 8; k++) {
+          const x = padLeft + (plotW * k) / 8;
+          ctx.beginPath();
+          ctx.moveTo(x, padTop);
+          ctx.lineTo(x, height - padBottom);
+          ctx.stroke();
+        }
+        [-1, -0.5, 0.5, 1].forEach((f) => {
+          const y = midY - f * ampV;
+          ctx.beginPath();
+          ctx.moveTo(padLeft, y);
+          ctx.lineTo(width - padRight, y);
+          ctx.stroke();
+        });
+
+        // Eksenler
+        ctx.strokeStyle = axisColor;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(padLeft, midY);
+        ctx.lineTo(width - padRight, midY);
+        ctx.moveTo(padLeft, padTop);
+        ctx.lineTo(padLeft, height - padBottom);
+        ctx.stroke();
+
+        // Eksen Etiketleri
+        ctx.fillStyle = textColor;
+        ctx.font = "600 12px Inter, sans-serif";
+        ctx.textAlign = "right";
+        ctx.fillText("+Maks", padLeft - 6, midY - ampV + 4);
+        ctx.fillText("0", padLeft - 8, midY + 4);
+        ctx.fillText("-Maks", padLeft - 6, midY + ampV + 4);
+
+        ctx.textAlign = "center";
+        const labels = ["0°", "90°", "180°", "270°", "360°", "450°", "540°", "630°", "720°"];
+        for (let k = 0; k <= 8; k += 2) {
+          const x = padLeft + (plotW * k) / 8;
+          ctx.fillText(labels[k], x, height - 12);
+        }
+        ctx.textAlign = "right";
+        ctx.fillText("Zaman / Açı (ωt)", width - padRight, height - 12);
+
+        // Anlık Güç P(t) = V(t) * I(t)
+        if (showPower) {
+          const steps = 260;
+          // Pozitif ve negatif alan dolgusunu küçük şeritlerle çiz
+          for (let s = 0; s < steps; s++) {
+            const a1 = (s / steps) * totalAngle;
+            const a2 = ((s + 1) / steps) * totalAngle;
+            const x1 = padLeft + (s / steps) * plotW;
+            const x2 = padLeft + ((s + 1) / steps) * plotW;
+
+            const v1 = Math.sin(theta - a1);
+            const i1 = Math.sin(theta - a1 + phiRad);
+            const p1 = v1 * i1;
+
+            const y1 = midY - p1 * (plotH * 0.38);
+            ctx.fillStyle = p1 >= 0 ? pFillPos : pFillNeg;
+            ctx.fillRect(x1, Math.min(midY, y1), x2 - x1 + 0.6, Math.abs(y1 - midY));
+          }
+
+          ctx.strokeStyle = pColor;
+          ctx.lineWidth = 2;
+          ctx.setLineDash([6, 4]);
+          ctx.beginPath();
+          for (let s = 0; s <= steps; s++) {
+            const a = (s / steps) * totalAngle;
+            const x = padLeft + (s / steps) * plotW;
+            const p = Math.sin(theta - a) * Math.sin(theta - a + phiRad);
+            const y = midY - p * (plotH * 0.38);
+            if (s === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        // Gerilim Dalgası V(t)
+        const steps = 240;
+        ctx.strokeStyle = vColor;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        for (let s = 0; s <= steps; s++) {
+          const a = (s / steps) * totalAngle;
+          const x = padLeft + (s / steps) * plotW;
+          const y = midY - Math.sin(theta - a) * ampV;
+          if (s === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        // Akım Dalgası I(t)
+        ctx.strokeStyle = iColor;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        for (let s = 0; s <= steps; s++) {
+          const a = (s / steps) * totalAngle;
+          const x = padLeft + (s / steps) * plotW;
+          const y = midY - Math.sin(theta - a + phiRad) * ampI;
+          if (s === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        // Sol Eksen Üzerindeki Anlık Değer Noktaları
+        const currVy = midY - Math.sin(theta) * ampV;
+        const currIy = midY - Math.sin(theta + phiRad) * ampI;
+
+        ctx.fillStyle = vColor;
+        ctx.beginPath();
+        ctx.arc(padLeft, currVy, 6, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = iColor;
+        ctx.beginPath();
+        ctx.arc(padLeft, currIy, 6, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (showPower) {
+          const currPy = midY - Math.sin(theta) * Math.sin(theta + phiRad) * (plotH * 0.38);
+          ctx.fillStyle = pColor;
+          ctx.beginPath();
+          ctx.arc(padLeft, currPy, 5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // 2. Sağ Panel: Karmaşık Düzlemde Dönen Fazörler
+      function drawPhasor() {
+        const { width, height } = phasorSize;
+        const ctx = phasorCtx;
+        ctx.clearRect(0, 0, width, height);
+
+        const cx = width / 2;
+        const cy = height / 2;
+        const radiusV = Math.min(width, height) * 0.34;
+        const radiusI = radiusV * 0.78;
+        const phiRad = (phiDeg * Math.PI) / 180;
+
+        const gridColor = getCSSVar("--grid");
+        const axisColor = getCSSVar("--axis");
+        const textColor = getCSSVar("--muted");
+        const mainText = getCSSVar("--text");
+        const vColor = getCSSVar("--v-color");
+        const iColor = getCSSVar("--i-color");
+
+        // Referans Çemberleri
+        ctx.strokeStyle = gridColor;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, radiusV, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.arc(cx, cy, radiusI, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Reel ve Sanal (j) Eksenleri
+        ctx.strokeStyle = axisColor;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(24, cy);
+        ctx.lineTo(width - 24, cy);
+        ctx.moveTo(cx, 24);
+        ctx.lineTo(cx, height - 24);
+        ctx.stroke();
+
+        // Eksen İsimleri
+        ctx.fillStyle = textColor;
+        ctx.font = "600 12px Inter, sans-serif";
+        ctx.textAlign = "right";
+        ctx.fillText("Reel (+)", width - 20, cy - 8);
+        ctx.textAlign = "center";
+        ctx.fillText("+j (Sanal)", cx, 16);
+        ctx.fillText("-j", cx, height - 10);
+
+        // Vektör Uç Koordinatları (Matematiksel pozitif yön: saat yönünün tersi)
+        const vx = cx + radiusV * Math.cos(theta);
+        const vy = cy - radiusV * Math.sin(theta);
+
+        const ix = cx + radiusI * Math.cos(theta + phiRad);
+        const iy = cy - radiusI * Math.sin(theta + phiRad);
+
+        // Yatay İzdüşüm Kesik Çizgileri (Sinüs bileşenini vurgular)
+        ctx.save();
+        ctx.setLineDash([3, 3]);
+        ctx.lineWidth = 1.2;
+
+        ctx.strokeStyle = vColor;
+        ctx.beginPath();
+        ctx.moveTo(vx, vy);
+        ctx.lineTo(cx, vy);
+        ctx.stroke();
+
+        ctx.strokeStyle = iColor;
+        ctx.beginPath();
+        ctx.moveTo(ix, iy);
+        ctx.lineTo(cx, iy);
+        ctx.stroke();
+        ctx.restore();
+
+        // Faz Farkı (φ) Yayını Çiz
+        if (phiDeg !== 0) {
+          const arcR = radiusI * 0.48;
+          ctx.save();
+          ctx.strokeStyle = mainText;
+          ctx.fillStyle = "rgba(99, 102, 241, 0.22)";
+          ctx.lineWidth = 2;
+
+          // Canvas arc açısı saat yönündedir, bu yüzden -theta kullanılır
+          const startA = -theta;
+          const endA = -(theta + phiRad);
+          const anticlockwise = phiRad > 0;
+
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.arc(cx, cy, arcR, startA, endA, anticlockwise);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.arc(cx, cy, arcR, startA, endA, anticlockwise);
+          ctx.stroke();
+
+          // φ Etiketi
+          const midA = theta + phiRad / 2;
+          const lx = cx + (arcR + 18) * Math.cos(midA);
+          const ly = cy - (arcR + 18) * Math.sin(midA);
+          ctx.fillStyle = mainText;
+          ctx.font = "700 13px Inter, sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(`φ=${phiDeg}°`, lx, ly);
+          ctx.restore();
+        }
+
+        // Gerilim ve Akım Fazör Okları
+        drawArrow(ctx, cx, cy, vx, vy, vColor, 3.5);
+        drawArrow(ctx, cx, cy, ix, iy, iColor, 3.5);
+
+        // Vektör İsimleri
+        ctx.font = "700 14px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        ctx.fillStyle = vColor;
+        ctx.fillText("V", cx + (radiusV + 16) * Math.cos(theta), cy - (radiusV + 16) * Math.sin(theta));
+
+        ctx.fillStyle = iColor;
+        ctx.fillText("I", cx + (radiusI + 16) * Math.cos(theta + phiRad), cy - (radiusI + 16) * Math.sin(theta + phiRad));
+      }
+
+      // Ana Animasyon Döngüsü
+      function animate(timestamp) {
+        if (lastTime === null) lastTime = timestamp;
+        const dt = (timestamp - lastTime) / 1000;
+        lastTime = timestamp;
+
+        if (isPlaying) {
+          theta += dt * speed * 1.9;
+          if (theta > Math.PI * 200) {
+            theta -= Math.PI * 200;
+          }
+        }
+
+        drawWaves();
+        drawPhasor();
+        requestAnimationFrame(animate);
+      }
+
+      // Başlat
+      updateInfo();
+      requestAnimationFrame(animate);
+    })();
+  </script>
+</body>
+</html>
