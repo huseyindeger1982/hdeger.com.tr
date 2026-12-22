@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aydınlatma ve Kontrolü - Lamba ve Renk Sıcaklığı Simülatörü</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", Arial, sans-serif; }
+    body {
+      background: #f0f2f5;
+      color: #1f2937;
+      padding: 16px;
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 6px 24px rgba(0,0,0,0.08);
+    }
+    header {
+      background: #1e3a8a;
+      color: #ffffff;
+      padding: 16px 24px;
+      border-radius: 12px 12px 0 0;
+    }
+    header h1 { font-size: 1.35rem; margin-bottom: 4px; }
+    header p { font-size: 0.9rem; opacity: 0.9; }
+
+    /* Sabit Üst Sekmeler */
+    .tabs {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 12px 24px;
+      background: #e5e7eb;
+      border-bottom: 1px solid #cbd5e1;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    }
+    .tab-btn {
+      padding: 8px 14px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #1f2937;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+    .tab-btn:hover { background: #eff6ff; border-color: #3b82f6; }
+    .tab-btn.active {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #1d4ed8;
+    }
+
+    /* İçerik Alanı */
+    .stage { padding: 20px 24px 28px; }
+
+    /* 1. Önce Görsel */
+    .image-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #111827;
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .image-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: filter 0.1s linear;
+    }
+    .light-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      mix-blend-mode: multiply;
+      opacity: 0;
+      transition: background-color 0.1s linear, opacity 0.1s linear;
+    }
+    .missing-img {
+      color: #e5e7eb;
+      text-align: center;
+      padding: 24px;
+      font-size: 0.95rem;
+      display: none;
+    }
+    .missing-img code {
+      background: #374151;
+      color: #93c5fd;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    /* 2. Kelvin Sürgü Paneli */
+    .slider-panel {
+      margin-top: 16px;
+      padding: 14px 18px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+    }
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .kelvin-badge {
+      background: #1e293b;
+      color: #ffffff;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+    input[type="range"] {
+      width: 100%;
+      height: 10px;
+      border-radius: 6px;
+      outline: none;
+      cursor: pointer;
+      background: linear-gradient(90deg, #ff9329 0%, #ffd6aa 35%, #fff4e6 60%, #99ccff 100%);
+      -webkit-appearance: none;
+    }
+    .limits-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: #475569;
+      margin-top: 6px;
+      font-weight: 600;
+    }
+    .tone-note {
+      margin-top: 6px;
+      font-size: 0.86rem;
+      color: #334155;
+      font-weight: 500;
+    }
+
+    /* 3. Altta Metin ve Bilgiler */
+    .text-section {
+      margin-top: 18px;
+    }
+    .text-section h2 {
+      font-size: 1.2rem;
+      color: #1e3a8a;
+      margin-bottom: 6px;
+    }
+    .text-section h2 span {
+      font-size: 0.9rem;
+      color: #64748b;
+      font-weight: 500;
+    }
+    .usage-box {
+      padding: 14px 16px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      color: #0f172a;
+    }
+    .usage-box strong { color: #1e3a8a; }
+    .warning-note {
+      margin-top: 10px;
+      padding: 10px 14px;
+      background: #fef3c7;
+      border: 1px solid #fcd34d;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      color: #78350f;
+      display: none;
+    }
+
+    /* Teknik Kartlar */
+    .info-grid {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+    }
+    .info-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-left: 4px solid #2563eb;
+      padding: 12px 14px;
+      border-radius: 6px;
+    }
+    .info-card h3 { font-size: 0.78rem; color: #64748b; text-transform: uppercase; margin-bottom: 4px; }
+    .info-card p { font-size: 0.96rem; font-weight: 600; color: #0f172a; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>Lamba Çeşitleri ve Renk Sıcaklığı (°K) İnceleme Ekranı</h1>
+    <p>Aydınlatma ve Kontrolü 11–12 Ders Materyali (s. 90–103) baz alınarak hazırlanmıştır.</p>
+  </header>
+
+  <nav class="tabs" id="tabs"></nav>
+
+  <div class="stage">
+    <!-- ÖNCE GÖRSEL -->
+    <div class="image-box">
+      <img id="lampImg" src="akkor.jpg" alt="Lamba görseli" onerror="resimBulunamadi()" onload="resimYuklendi()">
+      <div class="light-overlay" id="lightOverlay"></div>
+      <div class="missing-img" id="missingImg">
+        <p>Görsel bulunamadı: <code id="missingFile">akkor.jpg</code></p>
+        <p style="margin-top:6px; font-size:0.85rem; color:#9ca3af;">
+          Bu görseli HTML dosyasıyla aynı klasöre koyduğunuzda otomatik görünecektir.
+        </p>
+      </div>
+    </div>
+
+    <!-- RENK SICAKLIĞI SÜRGÜSÜ -->
+    <div class="slider-panel">
+      <div class="slider-header">
+        <strong>Renk Sıcaklığı Ayarı</strong>
+        <div class="kelvin-badge" id="kelvinValue">2700 K</div>
+      </div>
+
+      <input type="range" id="kelvinSlider" min="2500" max="2900" step="50" value="2700">
+
+      <div class="limits-row">
+        <span id="minLimit">Alt Limit: 2500 K</span>
+        <span id="maxLimit">Üst Limit: 2900 K</span>
+      </div>
+      <p class="tone-note" id="toneNote"></p>
+    </div>
+
+    <!-- ALTTA METİN VE TEKNİK BİLGİLER -->
+    <div class="text-section">
+      <h2>
+        <span id="lampTitle" style="color:#1e3a8a; font-size:1.2rem; font-weight:700;"></span>
+        <span id="lampPages"></span>
+      </h2>
+      <div class="usage-box">
+        <strong>Açıklama ve Uygun Kullanım Alanları:</strong>
+        <span id="usageText"></span>
+      </div>
+      <div class="warning-note" id="warningNote"></div>
+
+      <div class="info-grid">
+        <div class="info-card">
+          <h3>Etkinlik Faktörü</h3>
+          <p id="effVal">-</p>
+        </div>
+        <div class="info-card">
+          <h3>Renksel Geri Verim (CRI)</h3>
+          <p id="criVal">-</p>
+        </div>
+        <div class="info-card">
+          <h3>Ekonomik / Ortalama Ömür</h3>
+          <p id="lifeVal">-</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const lambalar = [
+    {
+      id: "akkor",
+      ad: "Akkor Flamanlı",
+      tamAd: "Akkor Flamanlı (Enkandesan) Lamba",
+      sayfa: "(s. 90–92)",
+      resim: "akkor.jpg",
+      minK: 2500, maxK: 2900, varsayilanK: 2700,
+      etkinlik: "6 – 16 lm/W",
+      cri: "100 (Çok iyi)",
+      omur: "1.000 saat",
+      kullanim: "Sıcak ışık rengi (~2700 K) ve yüksek renksel geri verimiyle tarihsel olarak konut, WC, banyo, merdiven ve koridor aydınlatmalarında tercih edilmiştir.",
+      uyari: "Enerji verimliliğinin düşük olması ve çok ısı yayması nedeniyle üretimi ve satışı Türkiye'de ve AB'de 1 Eylül 2009'dan itibaren kademeli olarak durdurulmuştur."
+    },
+    {
+      id: "floresan",
+      ad: "Floresan",
+      tamAd: "Floresan (Alçak Basınçlı Cıva Buharlı) Lamba",
+      sayfa: "(s. 92–94)",
+      resim: "floresan.jpg",
+      minK: 2700, maxK: 12000, varsayilanK: 4000,
+      etkinlik: "60 – 104 lm/W",
+      cri: "70 – 95 (İyi)",
+      omur: "5.000 – 16.000 saat",
+      kullanim: "Düzgün ışık dağılımı ve uzun ömrü sayesinde kamu binaları, ofisler, hastaneler, okullar, koridorlar, fabrikalar ve depolar gibi uzun süreli aydınlatma gereken yerlerde kullanılır.",
+      uyari: "Sık açılıp kapanan yerlerde ömrü kısalır. İçindeki cıva nedeniyle kırıldığında tehlikelidir; elektronik atık olarak toplanmalıdır."
+    },
+    {
+      id: "tasarruflu",
+      ad: "Tasarruflu (CFL)",
+      tamAd: "Tasarruflu (Kompakt Floresan) Lamba",
+      sayfa: "(s. 94–95)",
+      resim: "tasarruflu.jpg",
+      minK: 2700, maxK: 6500, varsayilanK: 4000,
+      etkinlik: "46 – 80 lm/W",
+      cri: "82 – 88 (İyi)",
+      omur: "5.000 – 16.000 saat",
+      kullanim: "Elektronik balastı ve deşarj tüpü bir aradadır. Işığın uzun süre kullanıldığı konut, büro ve iş yerlerinde tercih edilmiştir.",
+      uyari: "LED teknolojisinin yaygınlaşmasıyla Türkiye'de ve AB ülkelerinde 1 Eylül 2021'den itibaren satışı yasaklanmıştır."
+    },
+    {
+      id: "halojen",
+      ad: "Halojen",
+      tamAd: "Halojen Lamba",
+      sayfa: "(s. 96–97)",
+      resim: "halojen.jpg",
+      minK: 2200, maxK: 3500, varsayilanK: 3000,
+      etkinlik: "72 – 110 lm/W",
+      cri: "100 (Çok iyi)",
+      omur: "6.000 – 12.000 saat",
+      kullanim: "Gün ışığına yakın ışığı ve yüksek renksel geri verimi nedeniyle AVM standları, vitrin, müze, galeri, sinema/sahne aydınlatmaları ve otomobil farlarında kullanılır.",
+      uyari: "Yüksek ısı üretir ve iç basınç nedeniyle patlama riski taşır; çıplak elle camına dokunulmamalıdır."
+    },
+    {
+      id: "neon",
+      ad: "Neon",
+      tamAd: "Neon (Soğuk Floresan) Lamba",
+      sayfa: "(s. 98–99)",
+      resim: "neon.jpg",
+      minK: 2000, maxK: 6500, varsayilanK: 3000,
+      etkinlik: "30 – 50 lm/W",
+      cri: "Gaz cinsine göre değişir",
+      omur: "10.000 saat",
+      kullanim: "Kolay bükülebildiği için dekorasyon, reklam tabelaları, dış cepheler ve ikaz amaçlı aydınlatmalarda kullanılır.",
+      uyari: "Işık rengi Kelvin'den çok tüp içindeki gaza bağlıdır (Neon: turuncu, Argon: mavi, Helyum: sarı, Hidrojen: kırmızı-pembe, CO₂: beyaz)."
+    },
+    {
+      id: "metal_halide",
+      ad: "Metal Halide",
+      tamAd: "Metal Halide (Yüksek Yoğunluklu Deşarj) Lamba",
+      sayfa: "(s. 99–100)",
+      resim: "metal_halide.jpg",
+      minK: 3000, maxK: 7000, varsayilanK: 5500,
+      etkinlik: "75 – 100 lm/W",
+      cri: "70 – 95 (İyi)",
+      omur: "6.000 – 15.000 saat",
+      kullanim: "Doğal gün ışığı renginde yoğun beyaz ışık üretir. Spor salonları, otoparklar, fabrikalar, yüksek tavanlı depolar, mağazalar ve sokak aydınlatmalarında kullanılır.",
+      uyari: "Tam ışık çıkışına ulaşması için birkaç dakika ısınması gerekir; balastla çalışır."
+    },
+    {
+      id: "civa",
+      ad: "Cıva Buharlı",
+      tamAd: "Cıva Buharlı Lamba",
+      sayfa: "(s. 100–101)",
+      resim: "civa.jpg",
+      minK: 3200, maxK: 4200, varsayilanK: 3800,
+      etkinlik: "30 – 60 lm/W",
+      cri: "40 – 60 (Orta)",
+      omur: "6.000 – 9.000 saat",
+      kullanim: "Titreşimden etkilenmez. Yüksek tavanlı depo, maden yatakları, sanayi sahaları ve spor alanlarında kullanılmıştır.",
+      uyari: "Türkiye'de 2006 yönetmeliğiyle şehir içi yol aydınlatmalarında kullanımı yasaklanmıştır. Yanması 4–6 dakika sürer."
+    },
+    {
+      id: "sodyum",
+      ad: "Sodyum Buharlı",
+      tamAd: "Sodyum Buharlı Lamba",
+      sayfa: "(s. 101–102)",
+      resim: "sodyum.jpg",
+      minK: 2000, maxK: 3000, varsayilanK: 2200,
+      etkinlik: "90 – 200 lm/W",
+      cri: "0 – 70 (Düşük / Kötü)",
+      omur: "9.000 – 32.000 saat",
+      kullanim: "Sarı-turuncu ışığı sayesinde sis, kar ve fırtına gibi olumsuz hava koşullarının görüldüğü sokak, otoyol, tünel ve meydan aydınlatmalarında tercih edilir.",
+      uyari: "Renksel geri verim indeksi düşüktür; nesnelerin renklerini ayırt etmek zordur. Ateşleme sonrası 10–15 dakika ısınma süresi gerekir."
+    },
+    {
+      id: "fiber",
+      ad: "Fiber Optik",
+      tamAd: "Fiber Optik Aydınlatma",
+      sayfa: "(s. 103)",
+      resim: "fiber.jpg",
+      minK: 2700, maxK: 6500, varsayilanK: 4000,
+      etkinlik: "Kaynağa bağlı (yüksek verimli)",
+      cri: "Kaynağa bağlı",
+      omur: "Kaynağa bağlı",
+      kullanim: "Sadece ışığı fiber lifler üzerinden taşır. Müzeler, değerli eser vitrinleri, ıslak/nemli/buharlı ortamlar ve patlama riski bulunan alanlarda güvenle kullanılır.",
+      uyari: "UV ve IR ışınları taşımaz, elektrik akımı iletmez."
+    }
+  ];
+
+  const tabsEl = document.getElementById("tabs");
+  const lampImg = document.getElementById("lampImg");
+  const lightOverlay = document.getElementById("lightOverlay");
+  const missingImg = document.getElementById("missingImg");
+  const missingFile = document.getElementById("missingFile");
+  const slider = document.getElementById("kelvinSlider");
+  const kelvinValue = document.getElementById("kelvinValue");
+  const minLimit = document.getElementById("minLimit");
+  const maxLimit = document.getElementById("maxLimit");
+  const toneNote = document.getElementById("toneNote");
+
+  function guncelleFiltre(k) {
+    k = Number(k);
+    kelvinValue.textContent = k + " K";
+
+    if (k < 3300) {
+      const guc = Math.min(1, Math.max(0.15, (3300 - k) / 1300));
+      lightOverlay.style.backgroundColor = `rgb(255, ${Math.round(190 - guc * 95)}, ${Math.round(120 - guc * 100)})`;
+      lightOverlay.style.opacity = (0.18 + guc * 0.45).toFixed(2);
+      lampImg.style.filter = `sepia(${(guc * 0.45).toFixed(2)}) saturate(${(1.1 + guc * 0.35).toFixed(2)}) brightness(1.02)`;
+      toneNote.textContent = "Sıcak Beyaz (1550–3300 K) — Sarı/turuncu baskın, rahat atmosfer.";
+    } else if (k <= 5000) {
+      const t = (k - 3300) / 1700;
+      lightOverlay.style.backgroundColor = `rgb(${Math.round(255 - t * 40)}, ${Math.round(245 - t * 15)}, ${Math.round(220 + t * 35)})`;
+      lightOverlay.style.opacity = (0.15 + t * 0.12).toFixed(2);
+      lampImg.style.filter = `saturate(${(1.05 - t * 0.1).toFixed(2)}) contrast(1.02)`;
+      toneNote.textContent = "Doğal Beyaz (3300–5000 K) — Dengeli ve nötr ortam.";
+    } else {
+      const guc = Math.min(1, (k - 5000) / 7000);
+      lightOverlay.style.backgroundColor = `rgb(${Math.round(180 - guc * 95)}, ${Math.round(215 - guc * 55)}, 255)`;
+      lightOverlay.style.opacity = (0.28 + guc * 0.42).toFixed(2);
+      lampImg.style.filter = `brightness(${(1.04 + guc * 0.06).toFixed(2)}) contrast(1.06) saturate(${(0.95 - guc * 0.15).toFixed(2)})`;
+      toneNote.textContent = "Gün İşığı / Soğuk Beyaz (5000 K üzeri) — Mavi tonlu, yüksek dikkat ortamı.";
+    }
+  }
+
+  function resimBulunamadi() {
+    lampImg.style.display = "none";
+    lightOverlay.style.display = "none";
+    missingImg.style.display = "block";
+  }
+
+  function resimYuklendi() {
+    lampImg.style.display = "block";
+    lightOverlay.style.display = "block";
+    missingImg.style.display = "none";
+  }
+
+  function lambaSec(index) {
+    const l = lambalar[index];
+    document.querySelectorAll(".tab-btn").forEach((btn, i) => {
+      btn.classList.toggle("active", i === index);
+    });
+
+    document.getElementById("lampTitle").textContent = l.tamAd;
+    document.getElementById("lampPages").textContent = l.sayfa;
+    document.getElementById("usageText").textContent = l.kullanim;
+    document.getElementById("effVal").textContent = l.etkinlik;
+    document.getElementById("criVal").textContent = l.cri;
+    document.getElementById("lifeVal").textContent = l.omur;
+
+    const warnEl = document.getElementById("warningNote");
+    if (l.uyari) {
+      warnEl.textContent = "Not: " + l.uyari;
+      warnEl.style.display = "block";
+    } else {
+      warnEl.style.display = "none";
+    }
+
+    slider.min = l.minK;
+    slider.max = l.maxK;
+    slider.value = l.varsayilanK;
+    minLimit.textContent = `Alt Limit: ${l.minK} K`;
+    maxLimit.textContent = `Üst Limit: ${l.maxK} K`;
+
+    missingFile.textContent = l.resim;
+    lampImg.src = l.resim;
+    guncelleFiltre(l.varsayilanK);
+  }
+
+  lambalar.forEach((l, i) => {
+    const btn = document.createElement("button");
+    btn.className = "tab-btn" + (i === 0 ? " active" : "");
+    btn.textContent = l.ad;
+    btn.onclick = () => lambaSec(i);
+    tabsEl.appendChild(btn);
+  });
+
+  slider.addEventListener("input", (e) => guncelleFiltre(e.target.value));
+
+  lambaSec(0);
+</script>
+</body>
+</html>
