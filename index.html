@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hüseyin Değer | Simülasyonlar ve Eğitim Materyalleri</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 2rem 1rem;
+    }
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+    header h1 {
+      font-size: 2rem;
+      margin-bottom: 0.5rem;
+    }
+    header p {
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+    .search-box {
+      width: 100%;
+      max-width: 420px;
+      margin: 0 auto 2rem;
+      display: block;
+      padding: 0.7rem 1rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+    }
+    .search-box:focus {
+      border-color: var(--accent);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.25rem;
+    }
+    .card {
+      display: block;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      text-decoration: none;
+      color: inherit;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent);
+    }
+    .tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      margin-bottom: 0.75rem;
+    }
+    .card h2 {
+      font-size: 1.15rem;
+      margin-bottom: 0.4rem;
+      word-break: break-word;
+    }
+    .card p {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .status {
+      text-align: center;
+      color: var(--muted);
+      grid-column: 1 / -1;
+      padding: 2rem;
+    }
+    footer {
+      text-align: center;
+      margin-top: 3rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Hüseyin Değer</h1>
+      <p>Elektrik-Elektronik Simülasyonları ve Etkileşimli Eğitim Materyalleri</p>
+    </header>
+
+    <input type="text" id="searchInput" class="search-box" placeholder="Simülasyon veya konu ara..." />
+
+    <main class="grid" id="cardGrid">
+      <div class="status">Sayfalar GitHub'dan yükleniyor...</div>
+    </main>
+
+    <footer>
+      <p>&copy; 2026 hdeger.com.tr</p>
+    </footer>
+  </div>
+
+  <script>
+    const KULLANICI = "huseyindeger1982";
+    const DEPO = "hdeger.com.tr";
+    const API_URL = `https://api.github.com/repos/${KULLANICI}/${DEPO}/contents/`;
+
+    const grid = document.getElementById("cardGrid");
+    const searchInput = document.getElementById("searchInput");
+    let tumSayfalar = [];
+
+    function baslikDuzenle(dosyaAdi) {
+      return dosyaAdi
+        .replace(/\.html$/i, "")
+        .replace(/[_-]+/g, " ")
+        .replace(/\b\w/g, harf => harf.toLocaleUpperCase("tr-TR"));
+    }
+
+    function kartlariGoster(liste) {
+      if (liste.length === 0) {
+        grid.innerHTML = `<div class="status">Aramaya uygun sayfa bulunamadı.</div>`;
+        return;
+      }
+      grid.innerHTML = liste.map(dosya => `
+        <a class="card" href="${dosya.name}">
+          <span class="tag">Simülasyon</span>
+          <h2>${baslikDuzenle(dosya.name)}</h2>
+          <p>Etkileşimli sayfayı açmak için tıklayın.</p>
+        </a>
+      `).join("");
+    }
+
+    fetch(API_URL)
+      .then(res => {
+        if (!res.ok) throw new Error("API yanıt vermedi");
+        return res.json();
+      })
+      .then(dosyalar => {
+        tumSayfalar = dosyalar.filter(d =>
+          d.type === "file" &&
+          d.name.toLowerCase().endsWith(".html") &&
+          d.name.toLowerCase() !== "index.html"
+        );
+        kartlariGoster(tumSayfalar);
+      })
+      .catch(() => {
+        grid.innerHTML = `<div class="status">Sayfa listesi şu an yüklenemedi. Lütfen biraz sonra tekrar deneyin.</div>`;
+      });
+
+    searchInput.addEventListener("input", () => {
+      const aranan = searchInput.value.toLocaleLowerCase("tr-TR").trim();
+      const filtrelenen = tumSayfalar.filter(d =>
+        baslikDuzenle(d.name).toLocaleLowerCase("tr-TR").includes(aranan)
+      );
+      kartlariGoster(filtrelenen);
+    });
+  </script>
+</body>
+</html>
