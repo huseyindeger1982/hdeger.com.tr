@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Elektronikte Haberleşme ve Protokoller — İnteraktif Simülasyon</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter ve JetBrains Mono Yazı Tipleri -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-main: #090e1a;
+      --bg-card: #111827;
+      --border-subtle: rgba(148, 163, 184, 0.16);
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-main);
+      color: #f1f5f9;
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.08), transparent 35%),
+        radial-gradient(circle at 85% 20%, rgba(99, 102, 241, 0.08), transparent 35%);
+    }
+
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Özel kaydırma çubuğu */
+    .protocol-tabs::-webkit-scrollbar {
+      height: 6px;
+    }
+    .protocol-tabs::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.6);
+      border-radius: 999px;
+    }
+    .protocol-tabs::-webkit-scrollbar-thumb {
+      background: rgba(56, 189, 248, 0.35);
+      border-radius: 999px;
+    }
+
+    /* Hata Modu Anahtarı */
+    .toggle-checkbox:checked {
+      right: 0;
+      border-color: #f43f5e;
+    }
+    .toggle-checkbox:checked + .toggle-label {
+      background-color: #f43f5e;
+    }
+
+    /* Canvas Kapsayıcı */
+    .canvas-wrapper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 7;
+      min-height: 290px;
+      background: radial-gradient(circle at 50% 50%, #131c31 0%, #0b1120 100%);
+      border-radius: 1rem;
+      overflow: hidden;
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.55);
+    }
+
+    @media (max-width: 640px) {
+      .canvas-wrapper {
+        aspect-ratio: 4 / 3;
+        min-height: 280px;
+      }
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+  <!-- ÜST BAŞLIK (HERO) -->
+  <header class="border-b border-slate-800/80 bg-slate-950/60 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10 text-center">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/10 border border-sky-400/25 text-sky-300 text-xs font-semibold tracking-wide uppercase mb-4">
+        <span class="w-2 h-2 rounded-full bg-sky-400 animate-pulse"></span>
+        İnteraktif Elektronik Eğitim Sayfası
+      </div>
+      <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white">
+        Elektronikte Haberleşme ve Protokoller
+      </h1>
+      <p class="mt-3 max-w-2xl mx-auto text-sm sm:text-base lg:text-lg text-slate-300 leading-relaxed">
+        İki çip birbiriyle nasıl konuşur? Veri paketlerinin akışını canlı izleyin, sık yapılan hataları test edin.
+      </p>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-8">
+
+    <!-- BÖLÜM 1: İNTERAKTİF VERİ PAKETİ AKIŞ SİMÜLASYONU -->
+    <section aria-label="İnteraktif Simülasyon" class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 sm:p-6 shadow-2xl">
+
+      <!-- 9 Protokol Seçim Sekmeleri -->
+      <div class="mb-5">
+        <div class="flex items-center justify-between mb-2.5">
+          <h2 class="text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-400">
+            Protokol Seçin (9 Temel Protokol)
+          </h2>
+          <span id="protocolBadge" class="text-xs font-mono-tech px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-300 border border-sky-500/30">
+            1 / 9 — UART
+          </span>
+        </div>
+        <div id="protocolTabs" class="protocol-tabs flex gap-2 overflow-x-auto pb-2" role="tablist">
+          <!-- Sekmeler JS ile oluşturulur -->
+        </div>
+      </div>
+
+      <!-- Kontrol Çubuğu -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 bg-slate-950/70 border border-slate-800/90 rounded-xl p-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btnSend" type="button"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 active:scale-95 text-slate-950 font-bold text-sm transition shadow-lg shadow-sky-500/20">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 5l7 7-7 7"/></svg>
+            Veri Gönder
+          </button>
+
+          <button id="btnPlayPause" type="button"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-100 font-semibold text-sm border border-slate-700 transition">
+            <span id="playPauseIcon">⏸</span>
+            <span id="playPauseText">Duraklat</span>
+          </button>
+        </div>
+
+        <!-- Hata Modu Anahtarı -->
+        <label for="errorToggle" class="inline-flex items-center justify-between sm:justify-end gap-3 cursor-pointer select-none px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 hover:border-rose-500/40 transition">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full transition-colors" id="errorDot" style="background-color: #34d399;"></span>
+            <span class="text-sm font-semibold text-slate-200">Sık Yapılan Hatayı Dene</span>
+          </div>
+          <div class="relative inline-block w-11 align-middle select-none">
+            <input type="checkbox" id="errorToggle" class="sr-only peer" />
+            <div class="w-11 h-6 bg-slate-700 rounded-full peer peer-checked:bg-rose-600 transition-colors"></div>
+            <div class="absolute left-0.5 top-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform peer-checked:translate-x-5"></div>
+          </div>
+        </label>
+      </div>
+
+      <!-- CANLI ANİMASYON ALANI (HTML5 CANVAS) -->
+      <div class="canvas-wrapper" id="canvasContainer">
+        <canvas id="simCanvas"></canvas>
+      </div>
+
+      <!-- CANLI İLETİŞİM GÜNLÜĞÜ (LOG) -->
+      <div class="mt-4 flex items-start sm:items-center gap-3 px-4 py-3 rounded-xl bg-slate-950 border border-slate-800">
+        <span id="logStatusBadge" class="shrink-0 px-2 py-0.5 rounded-md text-xs font-mono-tech font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+          CANLI
+        </span>
+        <p id="liveLog" class="text-xs sm:text-sm font-mono-tech text-slate-200 leading-relaxed">
+          Simülasyon hazır. Veri paketleri hatta aktarılıyor...
+        </p>
+      </div>
+    </section>
+
+    <!-- BÖLÜM 2: SEÇİLİ PROTOKOL BİLGİ KARTI (4 KUTU) -->
+    <section aria-label="Seçili Protokol Bilgi Kartı">
+      <div class="flex items-center justify-between mb-3">
+        <h2 id="infoTitle" class="text-lg sm:text-xl font-bold text-white">
+          UART / USART — Özet Bilgi Kartı
+        </h2>
+        <span id="infoSubtitle" class="text-xs sm:text-sm text-sky-400 font-medium hidden sm:inline">
+          TX/RX Çapraz Bağlantı ve Baud Hızı
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Kutu 1: Hatlar / Kablo Sayısı -->
+        <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 hover:border-sky-500/35 transition">
+          <div class="flex items-center gap-2 text-sky-400 text-xs font-bold uppercase tracking-wider mb-2">
+            <span>🔌</span> Hatlar / Kablo Sayısı
+          </div>
+          <p id="cardLines" class="text-sm text-slate-200 leading-relaxed"></p>
+        </div>
+
+        <!-- Kutu 2: Kullanım Alanları -->
+        <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 hover:border-indigo-500/35 transition">
+          <div class="flex items-center gap-2 text-indigo-400 text-xs font-bold uppercase tracking-wider mb-2">
+            <span>🎯</span> Kullanım Alanları
+          </div>
+          <p id="cardUsage" class="text-sm text-slate-200 leading-relaxed"></p>
+        </div>
+
+        <!-- Kutu 3: Kritik Donanım Detayı -->
+        <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 hover:border-amber-500/35 transition">
+          <div class="flex items-center gap-2 text-amber-400 text-xs font-bold uppercase tracking-wider mb-2">
+            <span>⚡</span> Kritik Donanım Detayı
+          </div>
+          <p id="cardHardware" class="text-sm text-slate-200 leading-relaxed"></p>
+        </div>
+
+        <!-- Kutu 4: En Sık Yapılan Hata & Çözümü -->
+        <div class="bg-slate-900/80 border border-rose-500/25 rounded-2xl p-4 hover:border-rose-500/50 transition">
+          <div class="flex items-center gap-2 text-rose-400 text-xs font-bold uppercase tracking-wider mb-2">
+            <span>⚠️</span> En Sık Hata &amp; Çözümü
+          </div>
+          <p id="cardMistake" class="text-sm text-slate-200 leading-relaxed"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- BÖLÜM 3: HANGİ İŞ İÇİN HANGİ PROTOKOL? (KARAR TABLOSU) -->
+    <section aria-label="Karar Tablosu" class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 sm:p-6 shadow-xl">
+      <div class="mb-4">
+        <h2 class="text-lg sm:text-xl font-bold text-white">
+          Hangi İş İçin Hangi Protokol? (Karar Tablosu)
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-400 mt-1">
+          Projenizdeki mesafe, hız ve cihaz sayısına göre doğru protokolü tek bakışta seçin. Satırlara tıklayarak simülasyona geçebilirsiniz.
+        </p>
+      </div>
+
+      <div class="overflow-x-auto rounded-xl border border-slate-800">
+        <table class="w-full text-left border-collapse min-w-[640px]">
+          <thead>
+            <tr class="bg-slate-950/90 text-slate-300 text-xs uppercase tracking-wider border-b border-slate-800">
+              <th class="py-3.5 px-4 font-semibold">İhtiyaç / Kullanım Senaryosu</th>
+              <th class="py-3.5 px-4 font-semibold">Seçilecek Protokol</th>
+              <th class="py-3.5 px-4 font-semibold">Hat Yapısı</th>
+              <th class="py-3.5 px-4 font-semibold">Kritik Hatırlatma</th>
+            </tr>
+          </thead>
+          <tbody id="decisionTableBody" class="divide-y divide-slate-800/80 text-sm">
+            <!-- Tablo satırları JS ile doldurulur -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Altın Sorun Giderme Kuralı -->
+      <div class="mt-5 rounded-xl bg-gradient-to-r from-amber-500/10 via-amber-500/5 to-transparent border border-amber-400/30 p-4 sm:p-5 flex items-start gap-3.5">
+        <div class="shrink-0 w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-xl">
+          💡
+        </div>
+        <div>
+          <h3 class="text-sm sm:text-base font-bold text-amber-300">
+            Altın Sorun Giderme Kuralı
+          </h3>
+          <p class="mt-1 text-xs sm:text-sm text-slate-200 leading-relaxed">
+            Elektronikte haberleşme sorunlarının çok büyük bir bölümü yazdığınız kodda değildir. Sistem çalışmıyorsa önce donanımı kontrol edin:
+            <strong class="text-white">çapraz bağlanmayan TX/RX hatları</strong>,
+            <strong class="text-white">unutulan 4.7 kΩ pull-up dirençleri</strong>,
+            <strong class="text-white">eksik 120 Ω sonlandırma dirençleri</strong> veya
+            <strong class="text-white">veri hattı olmayan (sadece şarj) bir USB kablosu</strong> en olası suçlulardır.
+          </p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="max-w-6xl mx-auto px-4 sm:px-6 py-6 text-center text-xs text-slate-500 border-t border-slate-900">
+    Elektronikte Haberleşme ve Protokoller — İnteraktif Ders ve Simülasyon Sayfası
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. PROTOKOL VERİ MODELİ (9 PROTOKOLÜN TÜM BİLGİLERİ VE SİMÜLASYON KURALLARI)
+    // =========================================================================
+    const PROTOCOLS = [
+      {
+        id: 'uart',
+        name: 'UART',
+        fullTitle: 'UART / USART — Temel Seri Haberleşme',
+        subtitle: 'TX/RX Çapraz Bağlantı ve Baud Hızı',
+        scenario: 'Hata ayıklama, GPS ve Bluetooth modülleri',
+        linesShort: 'TX, RX + GND (2 veri)',
+        lines: '2 veri hattı (TX: Gönder, RX: Al) + ortak toprak (GND). Saat (clock) hattı yoktur; USART sürümünde isteğe bağlı saat hattı eklenebilir.',
+        usage: 'Arduino Seri Monitör, GPS modülleri, Bluetooth (HC-05) ve basit mikrodenetleyici haberleşmesi.',
+        hardware: 'İki cihaz aynı baud hızında (örn. 9600 veya 115200 bps) ayarlanmalı ve TX → RX çapraz bağlanmalıdır.',
+        mistake: 'TX pinini TX pinine bağlamak veya baud hızlarını farklı bırakmak. Çözüm: TX-RX çapraz bağlayın ve iki tarafın baud hızını eşitleyin.',
+        criticalNote: 'TX-RX çapraz bağlantı, eşit baud hızı',
+        normalLog: 'UART (115200 baud): TX → RX çapraz hattından "0101" ve "MERHABA" paketleri sorunsuz aktarılıyor.',
+        errorLog: 'HATA (UART): TX-TX bağlı veya baud hızı uyuşmuyor! Ekranda anlamsız karakterler (ÿ?#@) oluşuyor.'
+      },
+      {
+        id: 'spi',
+        name: 'SPI',
+        fullTitle: 'SPI — Yüksek Hızlı 4 Hatlı İletişim',
+        subtitle: 'SCK, MOSI, MISO, CS1/CS2 — Onlarca MHz',
+        scenario: 'Hızlı TFT ekranlar, SD kart ve flash bellekler',
+        linesShort: 'SCK, MOSI, MISO, CS (4+ hat)',
+        lines: '4 temel hat: SCK (Saat), MOSI (Ana → Çevre), MISO (Çevre → Ana) ve her cihaz için ayrı CS (Çip Seçme) pini.',
+        usage: 'TFT renkli ekranlar, SD kart modülleri, yüksek hızlı ADC/DAC çipleri ve harici flash bellekler.',
+        hardware: 'Aynı anda hem veri gönderip hem alabilir (full-duplex) ve onlarca MHz hızlara çıkabilir. Çoklu cihazda SCK/MOSI/MISO ortaktır.',
+        mistake: 'İki cihazın CS pinini aynı anda aktif (LOW) bırakmak. Çözüm: Aynı anda yalnızca konuşacağınız cihazın CS pinini seçin.',
+        criticalNote: 'Her cihaz için ayrı CS pini',
+        normalLog: 'SPI (20 MHz): Sadece CS1 aktif — SD Kart ile MOSI/MISO üzerinden yüksek hızlı veri akışı sağlanıyor.',
+        errorLog: 'HATA (SPI): CS1 ve CS2 aynı anda aktif! İki cihaz MISO hattında aynı anda konuştuğu için VERİ ÇAKIŞMASI oluştu.'
+      },
+      {
+        id: 'i2c',
+        name: 'I2C',
+        fullTitle: 'I2C — İki Kablo ile Çoklu Cihaz Adresleme',
+        subtitle: 'SDA, SCL, 4.7 kΩ Pull-up, 0x3C OLED & 0x76 Sensör',
+        scenario: 'Aynı kart üzerinde onlarca sensör ve OLED ekran',
+        linesShort: 'SDA, SCL + GND (2 hat)',
+        lines: 'Yalnızca 2 hat: SDA (Veri) ve SCL (Saat) + ortak GND. Aynı iki kabloya onlarca cihaz paralel bağlanabilir.',
+        usage: 'OLED ekranlar (0x3C), sıcaklık/basınç sensörleri (BME280: 0x76), gerçek zamanlı saat (RTC) modülleri.',
+        hardware: 'SDA ve SCL hatları kendi başına gerilimi yukarı çekemez; beslemeye bağlı 4.7 kΩ pull-up dirençleri gerekir.',
+        mistake: 'Pull-up dirençlerini unutmak veya aynı adreste iki sensör takmak. Çözüm: 4.7 kΩ direnç ekleyin ve I2C Scanner çalıştırın.',
+        criticalNote: '4.7 kΩ pull-up direnci ve benzersiz adres',
+        normalLog: 'I2C: 4.7 kΩ pull-up aktif. Ana birim 0x3C (OLED) ve 0x76 (Sensör) adreslerini sırayla çağırıyor.',
+        errorLog: 'HATA (I2C): 4.7 kΩ pull-up dirençleri yok! SDA/SCL sinyali HIGH seviyesine çıkamıyor, iletişim tamamen durdu.'
+      },
+      {
+        id: 'onewire',
+        name: '1-Wire',
+        fullTitle: '1-Wire — Tek Veri Kablosuyla Sensör Zinciri',
+        subtitle: 'Tek Veri Hattı + GND, 4.7 kΩ Pull-up, DS18B20',
+        scenario: 'Tek kabloda birden fazla sıcaklık sensörü',
+        linesShort: 'DATA + GND (1 veri hattı)',
+        lines: 'Tek bir veri kablosu (DATA) ve ortak toprak (GND). Her sensör fabrikadan benzersiz 64-bit kimlik (ID) ile çıkar.',
+        usage: 'DS18B20 dijital sıcaklık sensörleri, iButton kimlik anahtarları ve basit çevre izleme hatları.',
+        hardware: 'Veri hattı ile besleme (VCC) arasına mutlaka 4.7 kΩ pull-up direnci bağlanmalıdır.',
+        mistake: '4.7 kΩ pull-up direncini koymamak. Çözüm: DATA-VCC arasına 4.7 kΩ direnç bağlayın; yoksa sensör -127°C gibi saçma değer verir.',
+        criticalNote: 'Veri hattına 4.7 kΩ pull-up direnci',
+        normalLog: '1-Wire: 4.7 kΩ pull-up bağlı. DS18B20 #1 (24.5°C) ve DS18B20 #2 (26.1°C) kimlikleriyle okunuyor.',
+        errorLog: 'HATA (1-Wire): 4.7 kΩ pull-up kaldırıldı! Veri hattı bozuldu, DS18B20 sensörleri -127°C (geçersiz) döndürüyor.'
+      },
+      {
+        id: 'rs232',
+        name: 'RS-232',
+        fullTitle: 'RS-232 — Eski ve Endüstriyel Seri Port',
+        subtitle: '±12V Gerilim, Mantık 1 Eksi Voltaj, MAX232',
+        scenario: 'Eski üretim makineleri, teraziler, COM port',
+        linesShort: 'TX, RX, GND (±3V..±15V)',
+        lines: '9 pinli COM port (DB9) yapısında TX, RX ve GND hatları. Veri mantığı UART gibidir ancak voltaj seviyeleri çok farklıdır.',
+        usage: 'Elektronik teraziler, eski CNC/endüstriyel makineler, ağ cihazı konsol portları.',
+        hardware: '±3 V ile ±15 V (tipik ±12 V) arasında çalışır. Mantık 1 (Logic 1) eksi voltajla ifade edilir. MAX232 dönüştürücü şarttır.',
+        mistake: 'RS-232 hattını doğrudan Arduino (5V/3.3V) pinine bağlamak. Çözüm: Araya mutlaka MAX232 seviye dönüştürücü koyun.',
+        criticalNote: 'Araya mutlaka MAX232 dönüştürücü koy',
+        normalLog: 'RS-232: Terazi ±12V (Logic 1 = -12V) gönderiyor → MAX232 bunu 0-5V UART sinyaline güvenle çeviriyor.',
+        errorLog: 'TEHLİKE (RS-232): MAX232 çıkarıldı! -12V / +12V gerilim doğrudan Arduino pinine ulaştı — AŞIRI GERİLİM UYARISI!'
+      },
+      {
+        id: 'rs485',
+        name: 'RS-485',
+        fullTitle: 'RS-485 — Uzun Mesafe ve Parazit İptali',
+        subtitle: 'A/B Diferansiyel, 120 Ω Sonlandırma, 1 km+',
+        scenario: 'Uzun mesafe (1 km+) ve gürültülü fabrika ortamı',
+        linesShort: 'A, B Diferansiyel (2 tel)',
+        lines: 'A ve B adlı bükümlü çift (twisted pair) diferansiyel hat. Alıcı iki kablo arasındaki voltaj farkına (V_A − V_B) bakar.',
+        usage: 'Fabrika otomasyonu, PLC ağları, akıllı sayaçlar ve Modbus RTU protokolünün fiziksel katmanı.',
+        hardware: 'Parazit iki kabloya eşit bindiği için fark alındığında iptal olur. Hattın iki ucunda 120 Ω sonlandırma direnci gerekir.',
+        mistake: '120 Ω sonlandırma dirençlerini takmamak veya A/B uçlarını ters bağlamak. Çözüm: İki uca 120 Ω ekleyin, A-A ve B-B eşleyin.',
+        criticalNote: 'İki uca 120 Ω sonlandırma, doğru A/B ucu',
+        normalLog: 'RS-485 (1.2 km): Diferansiyel A/B hattında ortam paraziti iptal ediliyor, 120 Ω sonlandırma ile temiz Modbus verisi akıyor.',
+        errorLog: 'HATA (RS-485): 120 Ω sonlandırma dirençleri çıkarıldı! Sinyal hat sonundan yansıyor ve parazit paketi bozuyor.'
+      },
+      {
+        id: 'can',
+        name: 'CAN',
+        fullTitle: 'CAN — Araç İçi Öncelik Temelli Ağ',
+        subtitle: 'CAN-H / CAN-L, 120Ω // 120Ω = 60Ω, Öncelik',
+        scenario: 'Otomobil içi ağlar (ABS, Motor) ve OBD-II',
+        linesShort: 'CAN-H, CAN-L (2 tel)',
+        lines: 'CAN High ve CAN Low adlı iki diferansiyel hat. Alıcı adresi yerine mesaj kimliği (ID) vardır ve ID önceliği belirler.',
+        usage: 'Otomobillerde motor beyni (ECU), ABS fren sistemi, gösterge paneli ve OBD-II arıza tespit cihazları.',
+        hardware: 'Hattın iki ucunda birer 120 Ω direnç bulunur. Enerjisizken CAN-H ve CAN-L arası multimetreyle yaklaşık 60 Ω okunur.',
+        mistake: 'Sonlandırma dirençlerinden birini eksik bırakmak. Çözüm: Enerjisiz ölçümde 120 Ω görüyorsanız bir uç kopuktur; 60 Ω olmalıdır.',
+        criticalNote: 'İki uca 120 Ω (enerjisiz ölçümde ~60 Ω)',
+        normalLog: 'CAN (60 Ω): ABS [FREN! ID:0x01] mesajı yüksek öncelikle hattı kazandı; [RADYO ID:0x50] sırasını bekliyor.',
+        errorLog: 'HATA (CAN): Sağ uçtaki 120 Ω direnç koptu! Multimetre 60 Ω yerine 120 Ω gösteriyor — hat dengesiz!'
+      },
+      {
+        id: 'i2s',
+        name: 'I2S',
+        fullTitle: 'I2S — Dijital Ses Aktarım Protokolü',
+        subtitle: 'SCK (Saat), WS (Sol/Sağ Kanal), SD (Ses Verisi)',
+        scenario: 'ESP32 ile dijital mikrofon ve ses yükseltici',
+        linesShort: 'SCK, WS, SD (3 hat)',
+        lines: '3 hat kullanır: SCK (Bit Saati), WS/LRCK (Sol/Sağ Kanal Seçimi) ve SD (Dijital Ses Verisi).',
+        usage: 'ESP32 veya Raspberry Pi projelerinde INMP441 dijital mikrofonlar ve MAX98357A dijital ses amfileri.',
+        hardware: 'İsmi I2C\'ye benzese de adresleme mantığı yoktur; kesintisiz PCM dijital ses akışı taşımak için tasarlanmıştır.',
+        mistake: 'İsim benzerliği yüzünden I2C kütüphanesiyle okumaya çalışmak. Çözüm: I2S ses içindir, I2C sensör içindir.',
+        criticalNote: 'I2C ile karıştırma; sadece ses içindir',
+        normalLog: 'I2S: SCK saatine senkron olarak Sol/Sağ (WS) kanallı dijital PCM ses dalgası ESP32\'ye aktarılıyor.',
+        errorLog: 'HATA (I2S): I2C kütüphanesi (Wire.h) ile okunmaya çalışıldı! "I2S ses içindir, I2C sensör içindir" — Cihaz bulunamadı.'
+      },
+      {
+        id: 'usb',
+        name: 'USB',
+        fullTitle: 'USB — Bilgisayarla Evrensel Bağlantı',
+        subtitle: 'D+ / D− Diferansiyel, Tanıma (Enumeration), CH340',
+        scenario: 'Bilgisayara bağlanma ve kart programlama',
+        linesShort: 'VBUS, GND, D+, D− (4 hat)',
+        lines: 'Güç için VBUS (+5V) ve GND; diferansiyel veri aktarımı için D+ ve D− hatları kullanılır.',
+        usage: 'Bilgisayar çevre birimleri, Arduino/ESP32 programlama (karttaki CH340 / CP2102 çipi USB\'yi UART\'a çevirir).',
+        hardware: 'Cihaz takıldığında bilgisayar kimlik sorar (tanıma süreci / enumeration). Veri hatlı kablo şarttır.',
+        mistake: 'Sadece şarj eden kablo kullanmak. Çözüm: Kartın ışığı yanıyor ama bilgisayar görmüyorsa ilk iş veri destekli kablo deneyin.',
+        criticalNote: 'Veri hattı (D+/D−) olan kablo kullan',
+        normalLog: 'USB: Tanıma süreci (Enumeration) tamamlandı! D+/D− üzerinden gelen veri CH340 çipiyle Arduino\'ya aktarılıyor.',
+        errorLog: 'HATA (USB): "Sadece Şarj Kablosu" takılı! 5V güç LED\'i yanıyor ama D+/D− hatları kesik — Bilgisayar cihazı tanımıyor.'
+      }
+    ];
+
+    // =========================================================================
+    // 2. UYGULAMA DURUMU (STATE)
+    // =========================================================================
+    let currentProtoIndex = 0;
+    let isPlaying = true;
+    let isErrorMode = false;
+    let simTime = 0;
+    let lastTimestamp = 0;
+    let packets = [];
+    let autoSpawnTimer = 0;
+
+    // Sanal Canvas Koordinatları (Her ekranda orantılı ölçeklenir)
+    const VW = 900;
+    const VH = 390;
+
+    // DOM Referansları
+    const canvas = document.getElementById('simCanvas');
+    const ctx = canvas.getContext('2d');
+    const tabsContainer = document.getElementById('protocolTabs');
+    const protocolBadge = document.getElementById('protocolBadge');
+    const btnSend = document.getElementById('btnSend');
+    const btnPlayPause = document.getElementById('btnPlayPause');
+    const playPauseIcon = document.getElementById('playPauseIcon');
+    const playPauseText = document.getElementById('playPauseText');
+    const errorToggle = document.getElementById('errorToggle');
+    const errorDot = document.getElementById('errorDot');
+    const liveLog = document.getElementById('liveLog');
+    const logStatusBadge = document.getElementById('logStatusBadge');
+
+    // Bilgi Kartı DOM
+    const infoTitle = document.getElementById('infoTitle');
+    const infoSubtitle = document.getElementById('infoSubtitle');
+    const cardLines = document.getElementById('cardLines');
+    const cardUsage = document.getElementById('cardUsage');
+    const cardHardware = document.getElementById('cardHardware');
+    const cardMistake = document.getElementById('cardMistake');
+    const decisionTableBody = document.getElementById('decisionTableBody');
+
+    // =========================================================================
+    // 3. ARAYÜZ OLUŞTURMA (SEKMELER, BİLGİ KARTI VE KARAR TABLOSU)
+    // =========================================================================
+    function renderTabs() {
+      tabsContainer.innerHTML = '';
+      PROTOCOLS.forEach((p, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.role = 'tab';
+        btn.setAttribute('aria-selected', idx === currentProtoIndex ? 'true' : 'false');
+        const active = idx === currentProtoIndex;
+        btn.className = active
+          ? 'shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-sky-500 text-slate-950 shadow-md shadow-sky-500/25 transition'
+          : 'shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800/90 text-slate-300 hover:bg-slate-700 hover:text-white border border-slate-700/80 transition';
+        btn.textContent = `${idx + 1}. ${p.name}`;
+        btn.addEventListener('click', () => selectProtocol(idx));
+        tabsContainer.appendChild(btn);
+      });
+    }
+
+    function renderDecisionTable() {
+      decisionTableBody.innerHTML = '';
+      PROTOCOLS.forEach((p, idx) => {
+        const tr = document.createElement('tr');
+        const isSelected = idx === currentProtoIndex;
+        tr.className = (isSelected
+          ? 'bg-sky-500/10 hover:bg-sky-500/15 '
+          : 'hover:bg-slate-800/50 ') + 'cursor-pointer transition';
+        tr.innerHTML = `
+          <td class="py-3 px-4 text-slate-200 font-medium">${p.scenario}</td>
+          <td class="py-3 px-4">
+            <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-mono-tech font-bold ${isSelected ? 'bg-sky-500 text-slate-950' : 'bg-slate-800 text-sky-300 border border-slate-700'}">
+              ${p.name}
+            </span>
+          </td>
+          <td class="py-3 px-4 text-xs font-mono-tech text-slate-300">${p.linesShort}</td>
+          <td class="py-3 px-4 text-xs sm:text-sm text-slate-300">${p.criticalNote}</td>
+        `;
+        tr.addEventListener('click', () => {
+          selectProtocol(idx);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+        decisionTableBody.appendChild(tr);
+      });
+    }
+
+    function updateInfoUI() {
+      const p = PROTOCOLS[currentProtoIndex];
+      protocolBadge.textContent = `${currentProtoIndex + 1} / ${PROTOCOLS.length} — ${p.name}`;
+      infoTitle.textContent = p.fullTitle;
+      infoSubtitle.textContent = p.subtitle;
+      cardLines.textContent = p.lines;
+      cardUsage.textContent = p.usage;
+      cardHardware.textContent = p.hardware;
+      cardMistake.textContent = p.mistake;
+
+      // Hata modu görsel durumu
+      errorDot.style.backgroundColor = isErrorMode ? '#f43f5e' : '#34d399';
+      if (isErrorMode) {
+        logStatusBadge.textContent = 'HATA MODU';
+        logStatusBadge.className = 'shrink-0 px-2 py-0.5 rounded-md text-xs font-mono-tech font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40';
+        liveLog.textContent = p.errorLog;
+      } else {
+        logStatusBadge.textContent = 'CANLI';
+        logStatusBadge.className = 'shrink-0 px-2 py-0.5 rounded-md text-xs font-mono-tech font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+        liveLog.textContent = p.normalLog;
+      }
+
+      renderTabs();
+      renderDecisionTable();
+    }
+
+    function selectProtocol(index) {
+      currentProtoIndex = index;
+      packets = [];
+      autoSpawnTimer = 0;
+      updateInfoUI();
+      spawnProtocolPackets();
+    }
+
+    // =========================================================================
+    // 4. VERİ PAKETİ OLUŞTURMA MANTIĞI
+    // =========================================================================
+    function addPacket(pathPoints, label, color, speed = 0.42, delay = 0, meta = {}) {
+      packets.push({
+        points: pathPoints,
+        label,
+        color,
+        progress: -delay,
+        speed,
+        meta
+      });
+    }
+
+    function spawnProtocolPackets() {
+      const id = PROTOCOLS[currentProtoIndex].id;
+
+      if (id === 'uart') {
+        if (!isErrorMode) {
+          addPacket([{ x: 240, y: 145 }, { x: 450, y: 145 }, { x: 500, y: 235 }, { x: 660, y: 235 }], '0101', '#38bdf8', 0.45);
+          addPacket([{ x: 660, y: 145 }, { x: 500, y: 145 }, { x: 450, y: 235 }, { x: 240, y: 235 }], 'OK', '#34d399', 0.42, 0.35);
+        } else {
+          addPacket([{ x: 240, y: 145 }, { x: 450, y: 145 }], 'ÿ?#@', '#f43f5e', 0.5, 0, { collide: true });
+          addPacket([{ x: 660, y: 145 }, { x: 450, y: 145 }], '¿#x!', '#f43f5e', 0.5, 0, { collide: true });
+        }
+      } else if (id === 'spi') {
+        if (!isErrorMode) {
+          addPacket([{ x: 235, y: 155 }, { x: 655, y: 155 }], 'CMD', '#38bdf8', 0.65);
+          addPacket([{ x: 655, y: 205 }, { x: 235, y: 205 }], 'DATA', '#34d399', 0.65, 0.25);
+        } else {
+          // İki cihaz da MISO'ya aynı anda veri basıyor -> çakışma
+          addPacket([{ x: 655, y: 135 }, { x: 460, y: 205 }], 'SD!', '#f43f5e', 0.55, 0, { collide: true });
+          addPacket([{ x: 655, y: 265 }, { x: 460, y: 205 }], 'TFT!', '#fbbf24', 0.55, 0, { collide: true });
+        }
+      } else if (id === 'i2c') {
+        if (!isErrorMode) {
+          addPacket([{ x: 235, y: 160 }, { x: 655, y: 160 }], '0x3C', '#38bdf8', 0.45);
+          addPacket([{ x: 235, y: 160 }, { x: 540, y: 160 }, { x: 540, y: 265 }, { x: 655, y: 265 }], '0x76', '#a78bfa', 0.42, 0.45);
+        } else {
+          addPacket([{ x: 235, y: 160 }, { x: 340, y: 160 }], 'LOW?', '#f43f5e', 0.35, 0, { stuck: true });
+        }
+      } else if (id === 'onewire') {
+        if (!isErrorMode) {
+          addPacket([{ x: 470, y: 185 }, { x: 235, y: 185 }], '24.5°C', '#34d399', 0.45);
+          addPacket([{ x: 690, y: 185 }, { x: 235, y: 185 }], '26.1°C', '#38bdf8', 0.42, 0.4);
+        } else {
+          addPacket([{ x: 470, y: 185 }, { x: 235, y: 185 }], '-127°C', '#f43f5e', 0.45);
+          addPacket([{ x: 690, y: 185 }, { x: 235, y: 185 }], 'ERR!', '#f43f5e', 0.42, 0.4);
+        }
+      } else if (id === 'rs232') {
+        if (!isErrorMode) {
+          addPacket([{ x: 215, y: 190 }, { x: 405, y: 190 }], '-12V', '#fbbf24', 0.48);
+          addPacket([{ x: 515, y: 190 }, { x: 685, y: 190 }], '5V:1', '#34d399', 0.48, 0.52);
+        } else {
+          addPacket([{ x: 215, y: 190 }, { x: 685, y: 190 }], '±12V⚡', '#f43f5e', 0.65);
+        }
+      } else if (id === 'rs485') {
+        if (!isErrorMode) {
+          addPacket([{ x: 215, y: 165 }, { x: 685, y: 165 }], 'A(+)', '#38bdf8', 0.45);
+          addPacket([{ x: 215, y: 225 }, { x: 685, y: 225 }], 'B(-)', '#818cf8', 0.45);
+        } else {
+          addPacket([{ x: 215, y: 165 }, { x: 685, y: 165 }, { x: 420, y: 165 }], 'YANSIMA', '#f43f5e', 0.55);
+          addPacket([{ x: 215, y: 225 }, { x: 685, y: 225 }, { x: 460, y: 225 }], 'BOZUK', '#fbbf24', 0.55, 0.1);
+        }
+      } else if (id === 'can') {
+        if (!isErrorMode) {
+          // Fren mesajı yüksek öncelikle geçer, radyo bekler
+          addPacket([{ x: 215, y: 150 }, { x: 350, y: 150 }, { x: 350, y: 190 }, { x: 685, y: 190 }], 'FREN!', '#f43f5e', 0.55);
+          addPacket([{ x: 215, y: 265 }, { x: 320, y: 265 }], 'RADYO (Bekle)', '#94a3b8', 0.35, 0.05);
+        } else {
+          addPacket([{ x: 215, y: 150 }, { x: 350, y: 150 }, { x: 350, y: 190 }, { x: 610, y: 190 }], 'HATA!', '#f43f5e', 0.45);
+        }
+      } else if (id === 'i2s') {
+        if (!isErrorMode) {
+          addPacket([{ x: 235, y: 245 }, { x: 665, y: 245 }], 'SES (L)', '#38bdf8', 0.55);
+          addPacket([{ x: 235, y: 245 }, { x: 665, y: 245 }], 'SES (R)', '#a78bfa', 0.55, 0.45);
+        } else {
+          addPacket([{ x: 665, y: 145 }, { x: 450, y: 145 }], 'I2C?', '#f43f5e', 0.45);
+        }
+      } else if (id === 'usb') {
+        if (!isErrorMode) {
+          addPacket([{ x: 215, y: 175 }, { x: 430, y: 175 }], 'ID?', '#38bdf8', 0.48);
+          addPacket([{ x: 530, y: 175 }, { x: 695, y: 175 }], 'UART', '#34d399', 0.48, 0.5);
+        } else {
+          // Sadece 5V güç gidiyor, veri yok
+          addPacket([{ x: 215, y: 120 }, { x: 695, y: 120 }], '5V GÜÇ', '#fbbf24', 0.45);
+        }
+      }
+    }
+
+    // =========================================================================
+    // 5. CANVAS ÇİZİM YARDIMCILARI
+    // =========================================================================
+    function drawRoundRect(x, y, w, h, r, fill, stroke, lineWidth = 2) {
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, r);
+      if (fill) {
+        ctx.fillStyle = fill;
+        ctx.fill();
+      }
+      if (stroke) {
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = lineWidth;
+        ctx.stroke();
+      }
+    }
+
+    function drawDeviceBox(x, y, w, h, title, subtitle, accent = '#38bdf8') {
+      drawRoundRect(x, y, w, h, 14, '#0f172a', accent, 2);
+      // Üst vurgu şeridi
+      ctx.beginPath();
+      ctx.roundRect(x + 2, y + 2, w - 4, 8, [12, 12, 0, 0]);
+      ctx.fillStyle = accent;
+      ctx.globalAlpha = 0.25;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '700 15px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(title, x + w / 2, y + h / 2 - 4);
+
+      if (subtitle) {
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '500 12px "JetBrains Mono", monospace';
+        ctx.fillText(subtitle, x + w / 2, y + h / 2 + 16);
+      }
+    }
+
+    function drawWire(points, color = '#475569', width = 3, dashed = false) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(points[0].x, points[0].y);
+      for (let i = 1; i < points.length; i++) {
+        ctx.lineTo(points[i].x, points[i].y);
+      }
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      if (dashed) ctx.setLineDash([7, 7]);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawResistor(x, y, label, active = true) {
+      const col = active ? '#fbbf24' : '#475569';
+      drawRoundRect(x - 28, y - 12, 56, 24, 6, active ? 'rgba(251,191,36,0.14)' : 'rgba(71,85,105,0.15)', col, 1.8);
+      ctx.fillStyle = active ? '#fde68a' : '#64748b';
+      ctx.font = '700 11px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(label, x, y + 4);
+      if (!active) {
+        // Çarpı işareti
+        ctx.strokeStyle = '#f43f5e';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(x - 24, y - 10);
+        ctx.lineTo(x + 24, y + 10);
+        ctx.moveTo(x + 24, y - 10);
+        ctx.lineTo(x - 24, y + 10);
+        ctx.stroke();
+      }
+    }
+
+    function drawLabel(x, y, text, color = '#94a3b8', align = 'center') {
+      ctx.fillStyle = color;
+      ctx.font = '600 12px "JetBrains Mono", monospace';
+      ctx.textAlign = align;
+      ctx.fillText(text, x, y);
+    }
+
+    function drawBanner(text, isError = false) {
+      const bg = isError ? 'rgba(244, 63, 94, 0.18)' : 'rgba(56, 189, 248, 0.14)';
+      const border = isError ? '#f43f5e' : '#38bdf8';
+      const fg = isError ? '#fda4af' : '#bae6fd';
+      drawRoundRect(200, 18, 500, 34, 10, bg, border, 1.5);
+      ctx.fillStyle = fg;
+      ctx.font = '700 13px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(text, 450, 40);
+    }
+
+    function getPointOnPath(points, t) {
+      let totalLen = 0;
+      const segs = [];
+      for (let i = 0; i < points.length - 1; i++) {
+        const dx = points[i + 1].x - points[i].x;
+        const dy = points[i + 1].y - points[i].y;
+        const len = Math.hypot(dx, dy);
+        segs.push({ p1: points[i], p2: points[i + 1], len });
+        totalLen += len;
+      }
+      let target = Math.max(0, Math.min(1, t)) * totalLen;
+      for (const s of segs) {
+        if (target <= s.len || s === segs[segs.length - 1]) {
+          const r = s.len === 0 ? 0 : target / s.len;
+          return {
+            x: s.p1.x + (s.p2.x - s.p1.x) * r,
+            y: s.p1.y + (s.p2.y - s.p1.y) * r
+          };
+        }
+        target -= s.len;
+      }
+      return points[0];
+    }
+
+    function drawPacketBubble(x, y, text, color) {
+      ctx.save();
+      ctx.font = '700 12px "JetBrains Mono", monospace';
+      const w = Math.max(54, ctx.measureText(text).width + 20);
+      const h = 26;
+
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 14;
+      drawRoundRect(x - w / 2, y - h / 2, w, h, 13, color, '#ffffff', 1.5);
+      ctx.shadowBlur = 0;
+
+      ctx.fillStyle = '#090e1a';
+      ctx.textAlign = 'center';
+      ctx.fillText(text, x, y + 4);
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // 6. HER PROTOKOLÜN ÖZEL ŞEMA ÇİZİMİ
+    // =========================================================================
+    function drawScene() {
+      const id = PROTOCOLS[currentProtoIndex].id;
+
+      // Arka plan ızgarası
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.05)';
+      ctx.lineWidth = 1;
+      for (let x = 0; x < VW; x += 30) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, VH); ctx.stroke();
+      }
+      for (let y = 0; y < VH; y += 30) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(VW, y); ctx.stroke();
+      }
+
+      if (id === 'uart') {
+        drawBanner(isErrorMode ? 'HATA: TX-TX Bağlı veya Baud Hızı Uyuşmuyor!' : 'UART: TX → RX Çapraz Bağlantı | 115200 Baud', isErrorMode);
+        drawDeviceBox(70, 110, 170, 180, 'Arduino / MCU', '115200 bps', '#38bdf8');
+        drawDeviceBox(660, 110, 170, 180, 'GPS / Bluetooth', isErrorMode ? '9600 bps (Farklı!)' : '115200 bps', isErrorMode ? '#f43f5e' : '#34d399');
+
+        drawLabel(225, 149, 'TX', '#38bdf8', 'right');
+        drawLabel(225, 239, 'RX', '#34d399', 'right');
+        drawLabel(225, 278, 'GND', '#94a3b8', 'right');
+
+        drawLabel(675, 149, 'TX', '#38bdf8', 'left');
+        drawLabel(675, 239, 'RX', '#34d399', 'left');
+        drawLabel(675, 278, 'GND', '#94a3b8', 'left');
+
+        if (!isErrorMode) {
+          drawWire([{ x: 240, y: 145 }, { x: 450, y: 145 }, { x: 500, y: 235 }, { x: 660, y: 235 }], '#38bdf8', 3);
+          drawWire([{ x: 660, y: 145 }, { x: 500, y: 145 }, { x: 450, y: 235 }, { x: 240, y: 235 }], '#34d399', 3);
+        } else {
+          drawWire([{ x: 240, y: 145 }, { x: 660, y: 145 }], '#f43f5e', 3.5);
+          drawWire([{ x: 240, y: 235 }, { x: 660, y: 235 }], '#64748b', 2.5, true);
+          drawLabel(450, 128, '⚡ TX → TX ÇAKIŞMASI', '#fda4af');
+        }
+        drawWire([{ x: 240, y: 274 }, { x: 660, y: 274 }], '#64748b', 2.5);
+        drawLabel(450, 294, 'Ortak GND', '#94a3b8');
+      }
+
+      else if (id === 'spi') {
+        drawBanner(isErrorMode ? 'HATA: CS1 ve CS2 Aynı Anda Seçili — Hat Çakışması!' : 'SPI: 4 Hatlı Yüksek Hızlı İletişim (SCK, MOSI, MISO, CS)', isErrorMode);
+        drawDeviceBox(65, 100, 170, 210, 'Ana Birim (MCU)', 'SPI Master', '#38bdf8');
+        drawDeviceBox(655, 85, 175, 105, 'SD Kart', 'CS1: AKTİF', '#34d399');
+        drawDeviceBox(655, 215, 175, 105, 'TFT Ekran', isErrorMode ? 'CS2: AKTİF (Hata!)' : 'CS2: Pasif', isErrorMode ? '#f43f5e' : '#64748b');
+
+        drawWire([{ x: 235, y: 120 }, { x: 655, y: 120 }], '#fbbf24', 2.5);
+        drawWire([{ x: 235, y: 155 }, { x: 655, y: 155 }], '#38bdf8', 3);
+        drawWire([{ x: 235, y: 205 }, { x: 655, y: 205 }], isErrorMode ? '#f43f5e' : '#34d399', 3);
+        drawWire([{ x: 655, y: 135 }, { x: 560, y: 135 }, { x: 560, y: 205 }], isErrorMode ? '#f43f5e' : '#34d399', 2.5);
+        drawWire([{ x: 655, y: 265 }, { x: 560, y: 265 }, { x: 560, y: 205 }], isErrorMode ? '#f43f5e' : '#475569', 2.5);
+
+        // CS hatları
+        drawWire([{ x: 235, y: 250 }, { x: 430, y: 250 }, { x: 430, y: 175 }, { x: 655, y: 175 }], '#34d399', 2.5);
+        drawWire([{ x: 235, y: 285 }, { x: 655, y: 285 }], isErrorMode ? '#f43f5e' : '#475569', 2.5, !isErrorMode);
+
+        drawLabel(320, 112, 'SCK (Saat)', '#fbbf24');
+        drawLabel(320, 147, 'MOSI (Gönder)', '#38bdf8');
+        drawLabel(320, 197, 'MISO (Al)', isErrorMode ? '#fda4af' : '#34d399');
+        drawLabel(320, 243, 'CS1 (LOW)', '#34d399');
+        drawLabel(320, 278, isErrorMode ? 'CS2 (LOW!)' : 'CS2 (HIGH)', isErrorMode ? '#fda4af' : '#94a3b8');
+      }
+
+      else if (id === 'i2c') {
+        drawBanner(isErrorMode ? 'HATA: 4.7 kΩ Pull-up Yok — Sinyal Yukarı Çekilemiyor!' : 'I2C: 2 Kablo (SDA/SCL) + 4.7 kΩ Pull-up ile Adresleme', isErrorMode);
+        drawDeviceBox(65, 115, 170, 180, 'Arduino / ESP32', 'I2C Master', '#38bdf8');
+        drawDeviceBox(655, 100, 175, 95, 'OLED Ekran', 'Adres: 0x3C', '#38bdf8');
+        drawDeviceBox(655, 225, 175, 95, 'BME280 Sensör', 'Adres: 0x76', '#a78bfa');
+
+        // VCC hattı ve Pull-up dirençleri
+        drawLabel(380, 82, 'VCC (+3.3V / 5V)', '#fbbf24');
+        drawWire([{ x: 340, y: 92 }, { x: 420, y: 92 }], '#fbbf24', 2.5);
+        drawWire([{ x: 360, y: 92 }, { x: 360, y: 160 }], isErrorMode ? '#475569' : '#fbbf24', 2);
+        drawWire([{ x: 410, y: 92 }, { x: 410, y: 210 }], isErrorMode ? '#475569' : '#fbbf24', 2);
+        drawResistor(360, 125, '4.7kΩ', !isErrorMode);
+        drawResistor(410, 125, '4.7kΩ', !isErrorMode);
+
+        // SDA ve SCL
+        drawWire([{ x: 235, y: 160 }, { x: 655, y: 160 }], isErrorMode ? '#f43f5e' : '#38bdf8', 3);
+        drawWire([{ x: 540, y: 160 }, { x: 540, y: 265 }, { x: 655, y: 265 }], isErrorMode ? '#f43f5e' : '#38bdf8', 3);
+        drawWire([{ x: 235, y: 210 }, { x: 655, y: 210 }], '#94a3b8', 2.5);
+        drawWire([{ x: 515, y: 210 }, { x: 515, y: 290 }, { x: 655, y: 290 }], '#94a3b8', 2.5);
+
+        drawLabel(275, 152, 'SDA', '#38bdf8');
+        drawLabel(275, 202, 'SCL', '#cbd5e1');
+      }
+
+      else if (id === 'onewire') {
+        drawBanner(isErrorMode ? 'HATA: 4.7 kΩ Pull-up Yok — DS18B20 -127°C Veriyor!' : '1-Wire: Tek Veri Kablosu + Benzersiz Fabrika Kimliği', isErrorMode);
+        drawDeviceBox(65, 125, 170, 160, 'Mikrodenetleyici', '1-Wire Pin', '#38bdf8');
+        drawDeviceBox(400, 215, 150, 95, 'DS18B20 #1', isErrorMode ? '-127°C' : 'ID: ..A1 | 24.5°C', isErrorMode ? '#f43f5e' : '#34d399');
+        drawDeviceBox(620, 215, 150, 95, 'DS18B20 #2', isErrorMode ? '-127°C' : 'ID: ..F9 | 26.1°C', isErrorMode ? '#f43f5e' : '#38bdf8');
+
+        // Pull-up
+        drawLabel(310, 95, 'VCC (+5V)', '#fbbf24');
+        drawWire([{ x: 310, y: 105 }, { x: 310, y: 185 }], isErrorMode ? '#475569' : '#fbbf24', 2);
+        drawResistor(310, 145, '4.7kΩ', !isErrorMode);
+
+        // Tek Veri Hattı
+        drawWire([{ x: 235, y: 185 }, { x: 695, y: 185 }], isErrorMode ? '#f43f5e' : '#34d399', 3.5);
+        drawWire([{ x: 475, y: 185 }, { x: 475, y: 215 }], isErrorMode ? '#f43f5e' : '#34d399', 3);
+        drawWire([{ x: 695, y: 185 }, { x: 695, y: 215 }], isErrorMode ? '#f43f5e' : '#34d399', 3);
+
+        // GND
+        drawWire([{ x: 235, y: 335 }, { x: 695, y: 335 }], '#64748b', 2.5);
+        drawLabel(460, 355, 'Ortak GND Hattı', '#94a3b8');
+        drawLabel(580, 174, 'DATA (Tek Kablo)', '#34d399');
+      }
+
+      else if (id === 'rs232') {
+        drawBanner(isErrorMode ? 'TEHLİKE: MAX232 Yok! ±12V Arduino Pinini Yakabilir!' : 'RS-232: ±12V (Logic 1 = -12V) → MAX232 ile 5V Dönüşüm', isErrorMode);
+        drawDeviceBox(55, 120, 160, 150, 'Endüstriyel Terazi', 'RS-232 (±12V)', '#fbbf24');
+        drawDeviceBox(685, 120, 160, 150, 'Arduino / MCU', isErrorMode ? '⚡ AŞIRI GERİLİM!' : 'TTL UART (0-5V)', isErrorMode ? '#f43f5e' : '#34d399');
+
+        if (!isErrorMode) {
+          drawDeviceBox(405, 130, 110, 130, 'MAX232', 'Dönüştürücü', '#38bdf8');
+          drawWire([{ x: 215, y: 190 }, { x: 405, y: 190 }], '#fbbf24', 3.5);
+          drawWire([{ x: 515, y: 190 }, { x: 685, y: 190 }], '#34d399', 3.5);
+          drawLabel(310, 175, '±12V (Eksi = 1)', '#fde68a');
+          drawLabel(600, 175, '0V / 5V TTL', '#6ee7b7');
+        } else {
+          drawWire([{ x: 215, y: 190 }, { x: 685, y: 190 }], '#f43f5e', 4);
+          drawLabel(450, 170, '⚠️ MAX232 YOK! DOĞRUDAN ±12V BAĞLI!', '#fda4af');
+        }
+      }
+
+      else if (id === 'rs485') {
+        drawBanner(isErrorMode ? 'HATA: 120 Ω Sonlandırma Yok — Sinyal Yansıması ve Parazit!' : 'RS-485: Diferansiyel A/B Hattı (1 km+) ve 120 Ω Sonlandırma', isErrorMode);
+        drawDeviceBox(55, 120, 160, 150, 'PLC / Ana Birim', 'Modbus RTU', '#38bdf8');
+        drawDeviceBox(685, 120, 160, 150, 'Motor Sürücü', '1.2 km Uzakta', '#818cf8');
+
+        // A ve B hatları
+        drawWire([{ x: 215, y: 165 }, { x: 685, y: 165 }], '#38bdf8', 3);
+        drawWire([{ x: 215, y: 225 }, { x: 685, y: 225 }], '#818cf8', 3);
+        drawLabel(450, 150, 'Hat A (+)', '#38bdf8');
+        drawLabel(450, 248, 'Hat B (−)', '#a5b4fc');
+
+        // 120 Ohm sonlandırma dirençleri
+        drawWire([{ x: 255, y: 165 }, { x: 255, y: 225 }], isErrorMode ? '#475569' : '#fbbf24', 2);
+        drawResistor(255, 195, '120Ω', !isErrorMode);
+
+        drawWire([{ x: 645, y: 165 }, { x: 645, y: 225 }], isErrorMode ? '#475569' : '#fbbf24', 2);
+        drawResistor(645, 195, '120Ω', !isErrorMode);
+
+        // Parazit dalgası gösterimi
+        ctx.save();
+        ctx.strokeStyle = isErrorMode ? '#f43f5e' : 'rgba(52, 211, 153, 0.5)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let x = 360; x <= 540; x += 6) {
+          const amp = isErrorMode ? 12 : 4;
+          const y = 305 + Math.sin((x + simTime * 180) * 0.15) * amp;
+          if (x === 360) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.restore();
+        drawLabel(450, 338, isErrorMode ? 'Sinyal Yansıması ve Parazit Bozulması!' : 'Ortam Paraziti (A − B Farkı ile İptal Edildi)', isErrorMode ? '#fda4af' : '#6ee7b7');
+      }
+
+      else if (id === 'can') {
+        drawBanner(isErrorMode ? 'HATA: Bir 120 Ω Direnç Kopuk — Multimetre 120 Ω Gösteriyor!' : 'CAN Bus: Öncelik Temelli İletişim (Fren > Radyo) | 60 Ω', isErrorMode);
+        drawDeviceBox(55, 95, 160, 100, 'ABS Fren', 'ID: 0x01 (Yüksek)', '#f43f5e');
+        drawDeviceBox(55, 220, 160, 100, 'Radyo / Medya', 'ID: 0x50 (Düşük)', '#64748b');
+        drawDeviceBox(685, 145, 160, 110, 'Motor Beyni', 'ECU / OBD-II', '#38bdf8');
+
+        // CAN-H ve CAN-L ana hattı
+        drawWire([{ x: 320, y: 190 }, { x: 685, y: 190 }], '#38bdf8', 3.5);
+        drawWire([{ x: 320, y: 225 }, { x: 685, y: 225 }], '#fbbf24', 3.5);
+        drawWire([{ x: 215, y: 150 }, { x: 350, y: 150 }, { x: 350, y: 190 }], '#f43f5e', 3);
+        drawWire([{ x: 215, y: 265 }, { x: 350, y: 265 }, { x: 350, y: 225 }], '#64748b', 2.5);
+
+        drawLabel(500, 180, 'CAN-H', '#38bdf8');
+        drawLabel(500, 245, 'CAN-L', '#fbbf24');
+
+        // Sonlandırma dirençleri
+        drawResistor(320, 207, '120Ω', true);
+        drawResistor(640, 207, '120Ω', !isErrorMode);
+
+        // Multimetre Göstergesi
+        drawRoundRect(390, 285, 220, 68, 12, '#020617', isErrorMode ? '#f43f5e' : '#34d399', 2);
+        drawLabel(500, 307, 'MULTİMETRE (Enerjisiz)', '#94a3b8');
+        ctx.fillStyle = isErrorMode ? '#fb7185' : '#34d399';
+        ctx.font = '700 22px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(isErrorMode ? '120 Ω (HATA!)' : '60 Ω (SAĞLAM)', 500, 338);
+      }
+
+      else if (id === 'i2s') {
+        drawBanner(isErrorMode ? 'HATA: I2S Ses İçindir, I2C Sensör İçindir!' : 'I2S: 3 Hatlı Dijital Ses Aktarımı (SCK, WS, SD)', isErrorMode);
+        drawDeviceBox(65, 110, 170, 180, 'Dijital Mikrofon', 'INMP441 (I2S)', '#a78bfa');
+        drawDeviceBox(665, 110, 170, 180, 'ESP32', isErrorMode ? 'Wire.h (I2C!)' : 'I2S Sürücüsü', isErrorMode ? '#f43f5e' : '#38bdf8');
+
+        drawWire([{ x: 235, y: 145 }, { x: 665, y: 145 }], '#fbbf24', 2.5);
+        drawWire([{ x: 235, y: 195 }, { x: 665, y: 195 }], '#a78bfa', 2.5);
+        drawWire([{ x: 235, y: 245 }, { x: 665, y: 245 }], isErrorMode ? '#f43f5e' : '#38bdf8', 3.5);
+
+        drawLabel(450, 136, 'SCK (Bit Saati)', '#fbbf24');
+        drawLabel(450, 186, 'WS (Sol / Sağ Kanal)', '#c4b5fd');
+        drawLabel(450, 236, 'SD (Dijital Ses Verisi)', isErrorMode ? '#fda4af' : '#38bdf8');
+
+        if (isErrorMode) {
+          drawRoundRect(295, 285, 310, 44, 10, 'rgba(244,63,94,0.18)', '#f43f5e', 1.8);
+          drawLabel(450, 312, 'I2S ses içindir, I2C sensör içindir!', '#fda4af');
+        }
+      }
+
+      else if (id === 'usb') {
+        drawBanner(isErrorMode ? 'HATA: Sadece Şarj Kablosu — Güç Var Ama Veri Yok!' : 'USB: D+/D− Diferansiyel Veri, Tanıma Süreci ve CH340', isErrorMode);
+        drawDeviceBox(55, 105, 160, 180, 'Bilgisayar', 'USB Host', '#38bdf8');
+        drawDeviceBox(430, 135, 100, 110, 'CH340', 'USB→UART', '#a78bfa');
+        drawDeviceBox(695, 105, 150, 180, 'Arduino Kartı', 'Güç LED: AÇIK', '#34d399');
+
+        // Güç LED'i (Her iki modda da yanar)
+        ctx.beginPath();
+        ctx.arc(770, 130, 6, 0, Math.PI * 2);
+        ctx.fillStyle = '#34d399';
+        ctx.shadowColor = '#34d399';
+        ctx.shadowBlur = 10;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        // VBUS 5V
+        drawWire([{ x: 215, y: 120 }, { x: 695, y: 120 }], '#fbbf24', 2.5);
+        drawLabel(325, 112, 'VBUS (+5V Güç)', '#fde68a');
+
+        // D+ / D-
+        if (!isErrorMode) {
+          drawWire([{ x: 215, y: 175 }, { x: 430, y: 175 }], '#38bdf8', 3);
+          drawWire([{ x: 215, y: 210 }, { x: 430, y: 210 }], '#818cf8', 3);
+          drawWire([{ x: 530, y: 175 }, { x: 695, y: 175 }], '#34d399', 3);
+          drawLabel(325, 167, 'D+ / D− (Veri)', '#38bdf8');
+          drawLabel(615, 167, 'UART TX/RX', '#6ee7b7');
+        } else {
+          drawWire([{ x: 215, y: 175 }, { x: 300, y: 175 }], '#f43f5e', 2.5, true);
+          drawWire([{ x: 350, y: 175 }, { x: 430, y: 175 }], '#475569', 2.5, true);
+          drawLabel(325, 182, '✂️ KESİK', '#fda4af');
+          drawLabel(325, 215, 'D+/D− Veri Hatları Yok!', '#fda4af');
+        }
+
+        // GND
+        drawWire([{ x: 215, y: 265 }, { x: 695, y: 265 }], '#64748b', 2.5);
+        drawLabel(450, 285, 'GND', '#94a3b8');
+      }
+    }
+
+    // =========================================================================
+    // 7. ANİMASYON DÖNGÜSÜ VE DUYARLI (RESPONSIVE) CANVAS
+    // =========================================================================
+    function resizeCanvas() {
+      const container = document.getElementById('canvasContainer');
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = container.getBoundingClientRect();
+      canvas.width = Math.floor(rect.width * dpr);
+      canvas.height = Math.floor(rect.height * dpr);
+    }
+
+    function animate(timestamp) {
+      if (!lastTimestamp) lastTimestamp = timestamp;
+      const dt = Math.min((timestamp - lastTimestamp) / 1000, 0.05);
+      lastTimestamp = timestamp;
+
+      if (isPlaying) {
+        simTime += dt;
+        autoSpawnTimer += dt;
+        if (autoSpawnTimer >= 2.1) {
+          autoSpawnTimer = 0;
+          spawnProtocolPackets();
+        }
+      }
+
+      // Canvas'ı temizle ve sanal koordinatlara ölçekle
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const scaleX = canvas.width / VW;
+      const scaleY = canvas.height / VH;
+      const scale = Math.min(scaleX, scaleY);
+      const offsetX = (canvas.width - VW * scale) / 2;
+      const offsetY = (canvas.height - VH * scale) / 2;
+
+      ctx.translate(offsetX, offsetY);
+      ctx.scale(scale, scale);
+
+      // 1. Protokol şemasını çiz
+      drawScene();
+
+      // 2. Veri paketlerini güncelle ve çiz
+      for (let i = packets.length - 1; i >= 0; i--) {
+        const pkt = packets[i];
+        if (isPlaying) {
+          pkt.progress += pkt.speed * dt;
+        }
+        if (pkt.progress >= 0 && pkt.progress <= 1) {
+          const pos = getPointOnPath(pkt.points, pkt.progress);
+          drawPacketBubble(pos.x, pos.y, pkt.label, pkt.color);
+        }
+        if (pkt.progress > 1.05) {
+          packets.splice(i, 1);
+        }
+      }
+
+      ctx.restore();
+      requestAnimationFrame(animate);
+    }
+
+    // =========================================================================
+    // 8. OLAY DİNLEYİCİLERİ VE BAŞLATMA
+    // =========================================================================
+    btnSend.addEventListener('click', () => {
+      spawnProtocolPackets();
+      if (!isPlaying) {
+        isPlaying = true;
+        playPauseIcon.textContent = '⏸';
+        playPauseText.textContent = 'Duraklat';
+      }
+    });
+
+    btnPlayPause.addEventListener('click', () => {
+      isPlaying = !isPlaying;
+      playPauseIcon.textContent = isPlaying ? '⏸' : '▶';
+      playPauseText.textContent = isPlaying ? 'Duraklat' : 'Oynat';
+    });
+
+    errorToggle.addEventListener('change', (e) => {
+      isErrorMode = e.target.checked;
+      packets = [];
+      updateInfoUI();
+      spawnProtocolPackets();
+    });
+
+    window.addEventListener('resize', resizeCanvas);
+
+    window.onload = function () {
+      resizeCanvas();
+      updateInfoUI();
+      spawnProtocolPackets();
+      requestAnimationFrame(animate);
+    };
+  </script>
+</body>
+</html>
