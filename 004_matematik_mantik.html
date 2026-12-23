@@ -43,9 +43,15 @@
       color: #1a56db;
       font-size: 1.25rem;
     }
+    h3 {
+      margin-top: 24px;
+      margin-bottom: 8px;
+      color: #1e3a8a;
+      font-size: 1.1rem;
+    }
     .table-wrapper {
       overflow-x: auto;
-      margin: 16px 0 24px;
+      margin: 12px 0 24px;
     }
     table {
       width: 100%;
@@ -53,9 +59,14 @@
       text-align: center;
       min-width: 520px;
     }
+    .small-table {
+      min-width: 280px;
+      max-width: 420px;
+      margin: 0 auto;
+    }
     th, td {
       border: 1.5px solid #999;
-      padding: 12px 10px;
+      padding: 10px 10px;
       font-size: 1.05rem;
     }
     th {
@@ -109,6 +120,13 @@
       color: #374151;
       font-style: italic;
     }
+    .single-rule {
+      text-align: center;
+      color: #374151;
+      font-style: italic;
+      margin: 0 0 10px;
+      font-size: 0.98rem;
+    }
     .footer {
       text-align: center;
       margin-top: 28px;
@@ -122,11 +140,127 @@
     <h1>MANTIK BAĞLAÇLAR — HIZLI KISA ÖZET</h1>
     <p class="subtitle">
       "Doğru" ya da "Yanlış" diyebildiğimiz <u>kesin</u> ifadeler<br>
-      <strong>p = İstanbul başkenttir.</strong> <span class="spoken">(İstanbul başkent midir? Değildir, yanlış değerli bir önermedir.)</span>
+      <strong>p = Elektrik tehlikelidir. = 1</strong> <span class="spoken">(Elektrik tehlikeli midir? Evet, doğru değerli bir önermedir.)</span>
     </p>
 
-    <!-- SAYFA BAŞI: BOŞ ÇİZELGE -->
-    <h2>1. Boş Çizelge (Kendiniz Doldurun)</h2>
+    <!-- EN BAŞTA: BAĞLAÇ KURALLARI (2. KISIM AYNEN) -->
+    <h2>1. Bağlaç Kuralları (Anlatımdaki Sözlü İfadeler)</h2>
+    <div class="notes">
+      <ul>
+        <li><strong>Önerme (1 / 0):</strong> <span class="spoken">(Doğruysa 1, yanlışsa 0 diyorduk.)</span></li>
+        <li><strong>Ve (&and;):</strong> <span class="spoken">(Katı bir kurala sahiptir; her ikisi de doğru olmak zorundadır, gerisi 0 olur.)</span></li>
+        <li><strong>Veya (&or;):</strong> <span class="spoken">(Her ikisi yanlış olursa yanlış, bunun dışındaki tüm durumlarda 1 olur.)</span></li>
+        <li><strong>Ya da (&veebar;):</strong> <span class="spoken">(İki seçenekten bir tanesini seçmek zorundasınız; ya 1-0 ya 0-1 olacak.)</span></li>
+        <li><strong>İse (&rArr;):</strong> <span class="spoken">(Birbirine bağlı iki koşul; birinci gerçekleşti, ikinci gerçekleşmezse yanlış olur — 100 kuralı.)</span></li>
+        <li><strong>Ancak ve Ancak (&hArr;):</strong> <span class="spoken">(İki koşul birbirine bağlıdır; her ikisi ya doğru ya da her ikisi yanlış olacak.)</span></li>
+      </ul>
+    </div>
+
+    <!-- TEK TEK BAĞLAÇ TABLOLARI (p, q, Sonuç) -->
+    <h2>2. Bağlaçlara Göre Tek Tek Doğruluk Tabloları</h2>
+
+    <h3>Ve (&and;) Bağlacı</h3>
+    <p class="single-rule">(Katı bir kurala sahiptir; her ikisi de doğru olmak zorundadır, gerisi 0 olur.)</p>
+    <div class="table-wrapper">
+      <table class="small-table">
+        <thead>
+          <tr>
+            <th>p</th>
+            <th>q</th>
+            <th>p &and; q (Sonuç)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>1</strong></td><td><strong>1</strong></td><td><span class="highlight">1</span></td></tr>
+          <tr><td><strong>1</strong></td><td><strong>0</strong></td><td class="val">0</td></tr>
+          <tr><td><strong>0</strong></td><td><strong>1</strong></td><td class="val">0</td></tr>
+          <tr><td><strong>0</strong></td><td><strong>0</strong></td><td class="val">0</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Veya (&or;) Bağlacı</h3>
+    <p class="single-rule">(Her ikisi yanlış olursa yanlış, bunun dışındaki tüm durumlarda 1 olur.)</p>
+    <div class="table-wrapper">
+      <table class="small-table">
+        <thead>
+          <tr>
+            <th>p</th>
+            <th>q</th>
+            <th>p &or; q (Sonuç)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>1</strong></td><td><strong>1</strong></td><td class="val">1</td></tr>
+          <tr><td><strong>1</strong></td><td><strong>0</strong></td><td class="val">1</td></tr>
+          <tr><td><strong>0</strong></td><td><strong>1</strong></td><td class="val">1</td></tr>
+          <tr><td><strong>0</strong></td><td><strong>0</strong></td><td><span class="highlight">0</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Ya da (&veebar;) Bağlacı</h3>
+    <p class="single-rule">(İki seçenekten bir tanesini seçmek zorundasınız; ya 1-0 ya 0-1 olacak.)</p>
+    <div class="table-wrapper">
+      <table class="small-table">
+        <thead>
+          <tr>
+            <th>p</th>
+            <th>q</th>
+            <th>p &veebar; q (Sonuç)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>1</strong></td><td><strong>1</strong></td><td class="val">0</td></tr>
+          <tr><td><strong>1</strong></td><td><strong>0</strong></td><td><span class="highlight">1</span></td></tr>
+          <tr><td><strong>0</strong></td><td><strong>1</strong></td><td><span class="highlight">1</span></td></tr>
+          <tr><td><strong>0</strong></td><td><strong>0</strong></td><td class="val">0</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>İse (&rArr;) Bağlacı</h3>
+    <p class="single-rule">(Birbirine bağlı iki koşul; birinci gerçekleşti, ikinci gerçekleşmezse yanlış olur — 100 kuralı.)</p>
+    <div class="table-wrapper">
+      <table class="small-table">
+        <thead>
+          <tr>
+            <th>p</th>
+            <th>q</th>
+            <th>p &rArr; q (Sonuç)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>1</strong></td><td><strong>1</strong></td><td class="val">1</td></tr>
+          <tr><td><strong>1</strong></td><td><strong>0</strong></td><td><span class="rule-100">100</span><span class="highlight">0</span></td></tr>
+          <tr><td><strong>0</strong></td><td><strong>1</strong></td><td class="val">1</td></tr>
+          <tr><td><strong>0</strong></td><td><strong>0</strong></td><td class="val">1</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Ancak ve Ancak (&hArr;) Bağlacı</h3>
+    <p class="single-rule">(İki koşul birbirine bağlıdır; her ikisi ya doğru ya da her ikisi yanlış olacak.)</p>
+    <div class="table-wrapper">
+      <table class="small-table">
+        <thead>
+          <tr>
+            <th>p</th>
+            <th>q</th>
+            <th>p &hArr; q (Sonuç)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>1</strong></td><td><strong>1</strong></td><td><span class="highlight">1</span></td></tr>
+          <tr><td><strong>1</strong></td><td><strong>0</strong></td><td class="val">0</td></tr>
+          <tr><td><strong>0</strong></td><td><strong>1</strong></td><td class="val">0</td></tr>
+          <tr><td><strong>0</strong></td><td><strong>0</strong></td><td><span class="highlight">1</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- SONDA: ORTAK TABLO (BOŞ) -->
+    <h2>3. Ortak Boş Çizelge (Kendiniz Doldurun)</h2>
     <div class="table-wrapper">
       <table>
         <thead>
@@ -149,23 +283,10 @@
       </table>
     </div>
 
-    <!-- ANLATIMDA VERİLEN BASİT SÖZLÜ CÜMLELER -->
-    <h2>2. Bağlaç Kuralları (Anlatımdaki Sözlü İfadeler)</h2>
-    <div class="notes">
-      <ul>
-        <li><strong>Önerme (1 / 0):</strong> <span class="spoken">(Doğruysa 1, yanlışsa 0 diyorduk.)</span></li>
-        <li><strong>Ve (&and;):</strong> <span class="spoken">(Katı bir kurala sahiptir; her ikisi de doğru olmak zorundadır, gerisi 0 olur.)</span></li>
-        <li><strong>Veya (&or;):</strong> <span class="spoken">(Her ikisi yanlış olursa yanlış, bunun dışındaki tüm durumlarda 1 olur.)</span></li>
-        <li><strong>Ya da (&veebar;):</strong> <span class="spoken">(İki seçenekten bir tanesini seçmek zorundasınız; ya 1-0 ya 0-1 olacak.)</span></li>
-        <li><strong>İse (&rArr;):</strong> <span class="spoken">(Birbirine bağlı iki koşul; birinci gerçekleşti, ikinci gerçekleşmezse yanlış olur — 100 kuralı.)</span></li>
-        <li><strong>Ancak ve Ancak (&hArr;):</strong> <span class="spoken">(İki koşul birbirine bağlıdır; her ikisi ya doğru ya da her ikisi yanlış olacak.)</span></li>
-      </ul>
-    </div>
-
-    <!-- SAYFA SONU: DOLU ÇİZELGE -->
-    <h2>3. Dolu Çizelge (Ayırt Edici Kurallar İşaretli)</h2>
+    <!-- SONDA: ORTAK TABLO (DOLU) -->
+    <h2>4. Ortak Dolu Çizelge (Ayırt Edici Kurallar İşaretli)</h2>
     <p class="subtitle" style="margin-bottom: 10px;">
-      <strong>p = İstanbul başkenttir. = 0</strong>
+      <strong>p = Elektrik tehlikelidir. = 1</strong>
     </p>
     <div class="table-wrapper">
       <table>
