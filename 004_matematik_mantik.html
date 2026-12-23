@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mantık Bağlaçlar - Hızlı Kısa Özet</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    body {
+      background-color: #f4f6f9;
+      color: #222;
+      margin: 0;
+      padding: 20px;
+      line-height: 1.6;
+    }
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      background: #ffffff;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 6px;
+      color: #111;
+      letter-spacing: 0.5px;
+    }
+    .subtitle {
+      text-align: center;
+      font-size: 1.05rem;
+      margin-bottom: 24px;
+      color: #444;
+    }
+    h2 {
+      border-bottom: 2px solid #e0e4e8;
+      padding-bottom: 6px;
+      margin-top: 32px;
+      color: #1a56db;
+      font-size: 1.25rem;
+    }
+    .table-wrapper {
+      overflow-x: auto;
+      margin: 16px 0 24px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: center;
+      min-width: 520px;
+    }
+    th, td {
+      border: 1.5px solid #999;
+      padding: 12px 10px;
+      font-size: 1.05rem;
+    }
+    th {
+      background-color: #f0f4f8;
+      font-weight: 700;
+      color: #111;
+    }
+    .symbol {
+      display: block;
+      font-size: 1.25rem;
+      color: #1a56db;
+      margin-top: 4px;
+    }
+    .val {
+      font-weight: 600;
+      color: #1e3a8a;
+      font-size: 1.15rem;
+    }
+    .highlight {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border: 2.5px solid #dc2626;
+      border-radius: 50%;
+      color: #1e3a8a;
+      font-weight: 700;
+    }
+    .rule-100 {
+      font-size: 0.78rem;
+      color: #555;
+      margin-right: 4px;
+      font-weight: 600;
+    }
+    .notes {
+      background: #f8fafc;
+      border-left: 4px solid #1a56db;
+      padding: 16px 20px;
+      border-radius: 6px;
+      margin: 20px 0;
+    }
+    .notes ul {
+      margin: 0;
+      padding-left: 20px;
+    }
+    .notes li {
+      margin-bottom: 10px;
+    }
+    .spoken {
+      color: #374151;
+      font-style: italic;
+    }
+    .footer {
+      text-align: center;
+      margin-top: 28px;
+      font-size: 0.9rem;
+      color: #666;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>MANTIK BAĞLAÇLAR — HIZLI KISA ÖZET</h1>
+    <p class="subtitle">
+      "Doğru" ya da "Yanlış" diyebildiğimiz <u>kesin</u> ifadeler<br>
+      <strong>p = İstanbul başkenttir.</strong> <span class="spoken">(İstanbul başkent midir? Değildir, yanlış değerli bir önermedir.)</span>
+    </p>
+
+    <!-- SAYFA BAŞI: BOŞ ÇİZELGE -->
+    <h2>1. Boş Çizelge (Kendiniz Doldurun)</h2>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>p</th>
+            <th>q</th>
+            <th>Ve<span class="symbol">&and;</span></th>
+            <th>Veya<span class="symbol">&or;</span></th>
+            <th>Ya da<span class="symbol">&veebar;</span></th>
+            <th>İse<span class="symbol">&rArr;</span></th>
+            <th>Ancak ve Ancak<span class="symbol">&hArr;</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>1</strong></td><td><strong>1</strong></td><td></td><td></td><td></td><td></td><td></td></tr>
+          <tr><td><strong>1</strong></td><td><strong>0</strong></td><td></td><td></td><td></td><td></td><td></td></tr>
+          <tr><td><strong>0</strong></td><td><strong>1</strong></td><td></td><td></td><td></td><td></td><td></td></tr>
+          <tr><td><strong>0</strong></td><td><strong>0</strong></td><td></td><td></td><td></td><td></td><td></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ANLATIMDA VERİLEN BASİT SÖZLÜ CÜMLELER -->
+    <h2>2. Bağlaç Kuralları (Anlatımdaki Sözlü İfadeler)</h2>
+    <div class="notes">
+      <ul>
+        <li><strong>Önerme (1 / 0):</strong> <span class="spoken">(Doğruysa 1, yanlışsa 0 diyorduk.)</span></li>
+        <li><strong>Ve (&and;):</strong> <span class="spoken">(Katı bir kurala sahiptir; her ikisi de doğru olmak zorundadır, gerisi 0 olur.)</span></li>
+        <li><strong>Veya (&or;):</strong> <span class="spoken">(Her ikisi yanlış olursa yanlış, bunun dışındaki tüm durumlarda 1 olur.)</span></li>
+        <li><strong>Ya da (&veebar;):</strong> <span class="spoken">(İki seçenekten bir tanesini seçmek zorundasınız; ya 1-0 ya 0-1 olacak.)</span></li>
+        <li><strong>İse (&rArr;):</strong> <span class="spoken">(Birbirine bağlı iki koşul; birinci gerçekleşti, ikinci gerçekleşmezse yanlış olur — 100 kuralı.)</span></li>
+        <li><strong>Ancak ve Ancak (&hArr;):</strong> <span class="spoken">(İki koşul birbirine bağlıdır; her ikisi ya doğru ya da her ikisi yanlış olacak.)</span></li>
+      </ul>
+    </div>
+
+    <!-- SAYFA SONU: DOLU ÇİZELGE -->
+    <h2>3. Dolu Çizelge (Ayırt Edici Kurallar İşaretli)</h2>
+    <p class="subtitle" style="margin-bottom: 10px;">
+      <strong>p = İstanbul başkenttir. = 0</strong>
+    </p>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>p</th>
+            <th>q</th>
+            <th>Ve<span class="symbol">&and;</span></th>
+            <th>Veya<span class="symbol">&or;</span></th>
+            <th>Ya da<span class="symbol">&veebar;</span></th>
+            <th>İse<span class="symbol">&rArr;</span></th>
+            <th>Ancak ve Ancak<span class="symbol">&hArr;</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1</strong></td>
+            <td><strong>1</strong></td>
+            <td><span class="highlight">1</span></td>
+            <td class="val">1</td>
+            <td class="val">0</td>
+            <td class="val">1</td>
+            <td><span class="highlight">1</span></td>
+          </tr>
+          <tr>
+            <td><strong>1</strong></td>
+            <td><strong>0</strong></td>
+            <td class="val">0</td>
+            <td class="val">1</td>
+            <td><span class="highlight">1</span></td>
+            <td><span class="rule-100">100</span><span class="highlight">0</span></td>
+            <td class="val">0</td>
+          </tr>
+          <tr>
+            <td><strong>0</strong></td>
+            <td><strong>1</strong></td>
+            <td class="val">0</td>
+            <td class="val">1</td>
+            <td><span class="highlight">1</span></td>
+            <td class="val">1</td>
+            <td class="val">0</td>
+          </tr>
+          <tr>
+            <td><strong>0</strong></td>
+            <td><strong>0</strong></td>
+            <td class="val">0</td>
+            <td><span class="highlight">0</span></td>
+            <td class="val">0</td>
+            <td class="val">1</td>
+            <td><span class="highlight">1</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="footer">
+      Kaynak: Kısa Kısa Matematik — Mantık Bağlaçlar Hızlı Kısa Özet
+    </div>
+  </div>
+</body>
+</html>
