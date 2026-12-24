@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fenerbahçe | 30 Yıllık Süper Lig Arşivi (1996-2026)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        fb: {
+                            navy: '#002B5C',
+                            dark: '#001A3A',
+                            darker: '#001126',
+                            yellow: '#FFED00',
+                            gold: '#FBC02D',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #001126;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(0, 43, 92, 0.7) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(255, 237, 0, 0.08) 0px, transparent 40%);
+            color: #f8fafc;
+        }
+        /* Özel kaydırma çubuğu */
+        .custom-scrollbar::-webkit-scrollbar {
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: rgba(0, 26, 58, 0.8);
+            border-radius: 9999px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #FBC02D;
+            border-radius: 9999px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #FFED00;
+        }
+        /* Fenerbahçe satırı parlama efekti */
+        .fb-row-highlight {
+            background: linear-gradient(90deg, rgba(255, 237, 0, 0.18) 0%, rgba(0, 43, 92, 0.85) 100%);
+            border-left: 4px solid #FFED00;
+        }
+    </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-fb-yellow selection:text-fb-darker">
+
+    <!-- Üst Başlık ve Hero Alanı -->
+    <header class="border-b border-white/10 bg-fb-darker/80 backdrop-blur-md sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <!-- Minimalist Sarı-Lacivert Arma SVG -->
+                <div class="w-11 h-11 rounded-full bg-fb-navy border-2 border-fb-yellow flex items-center justify-center shadow-lg shadow-fb-yellow/10 shrink-0">
+                    <svg class="w-6 h-6 text-fb-yellow" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-black tracking-tight text-white">
+                        FENERBAHÇE <span class="text-fb-yellow">30 YILLIK</span> ARŞİV
+                    </h1>
+                    <p class="text-xs sm:text-sm text-slate-300 font-medium">1996-97 / 2025-26 Süper Lig Puan & Sıralama Durumu</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 text-xs font-semibold">
+                <span class="px-3 py-1.5 rounded-full bg-fb-navy border border-fb-yellow/40 text-fb-yellow">
+                    30 Sezon
+                </span>
+                <span class="px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-slate-300">
+                    İlk 10 Takım
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-8">
+
+        <!-- 30 Yıllık Özet İstatistik Kartları -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-4" id="summaryCards">
+            <!-- JS ile doldurulacak -->
+        </section>
+
+        <!-- Etkileşimli Sezon Seçici -->
+        <section class="bg-fb-dark/90 border border-white/10 rounded-2xl p-4 sm:p-5 shadow-xl">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <div class="flex items-center gap-2">
+                    <svg class="w-5 h-5 text-fb-yellow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                    </svg>
+                    <h2 class="text-sm sm:text-base font-bold text-white uppercase tracking-wider">Sezon Seçimi</h2>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button id="prevSeasonBtn" class="px-3 py-1.5 rounded-xl bg-fb-navy hover:bg-fb-yellow hover:text-fb-darker border border-white/15 text-sm font-semibold transition-all flex items-center gap-1 cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                        Önceki
+                    </button>
+                    <button id="nextSeasonBtn" class="px-3 py-1.5 rounded-xl bg-fb-navy hover:bg-fb-yellow hover:text-fb-darker border border-white/15 text-sm font-semibold transition-all flex items-center gap-1 cursor-pointer">
+                        Sonraki
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                    </button>
+                </div>
+            </div>
+            <!-- Kaydırılabilir Yıl Butonları -->
+            <div id="seasonTimeline" class="flex gap-2 overflow-x-auto pb-2 custom-scrollbar scroll-smooth">
+                <!-- JS ile doldurulacak -->
+            </div>
+        </section>
+
+        <!-- Sezonun Yıldızı Kartı (Puan Durumunun Hemen Üstünde) -->
+        <section id="starPlayerCard" class="relative overflow-hidden rounded-2xl border-2 border-fb-yellow/60 bg-gradient-to-r from-fb-navy via-fb-dark to-fb-navy p-5 sm:p-6 shadow-2xl shadow-fb-yellow/5">
+            <!-- Arka plan dekoratif yıldız -->
+            <svg class="absolute -right-8 -top-8 w-44 h-44 text-fb-yellow/5 pointer-events-none" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/>
+            </svg>
+            <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="flex items-start sm:items-center gap-4">
+                    <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-fb-yellow text-fb-darker flex items-center justify-center shrink-0 shadow-lg">
+                        <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 2l2.9 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14 2 9.27l7.1-1.01L12 2z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2 mb-1">
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-fb-yellow text-fb-darker">
+                                Sezonun Yıldızı
+                            </span>
+                            <span id="starSeasonBadge" class="text-xs font-bold text-fb-gold"></span>
+                            <span id="starPositionBadge" class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-white/10 text-slate-200"></span>
+                        </div>
+                        <h3 id="starPlayerName" class="text-2xl sm:text-3xl font-black text-white tracking-tight"></h3>
+                        <p id="starPlayerNote" class="text-sm text-slate-300 mt-1 max-w-2xl"></p>
+                    </div>
+                </div>
+                <div class="flex sm:flex-col items-center sm:items-end justify-between border-t sm:border-t-0 border-white/10 pt-3 sm:pt-0 shrink-0">
+                    <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Fenerbahçe Sırası</span>
+                    <span id="fbSeasonRankBadge" class="text-3xl sm:text-4xl font-black text-fb-yellow"></span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Süper Lig Puan Durumu Tablosu (İlk 10 Takım) -->
+        <section class="bg-fb-dark/95 border border-white/10 rounded-2xl shadow-2xl overflow-hidden">
+            <div class="px-5 py-4 border-b border-white/10 flex flex-wrap items-center justify-between gap-2 bg-fb-navy/60">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-extrabold text-white flex items-center gap-2">
+                        <span id="tableSeasonTitle" class="text-fb-yellow"></span>
+                        <span>Süper Lig Puan Durumu</span>
+                    </h2>
+                    <p class="text-xs text-slate-300 mt-0.5">Sezon sonu ilk 10 takım sıralaması (Fenerbahçe satırı özel vurgulanmıştır)</p>
+                </div>
+                <div class="flex items-center gap-2 text-xs">
+                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-fb-yellow/15 border border-fb-yellow/40 text-fb-yellow font-semibold">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94A5.01 5.01 0 0011 15.9V19H7v2h10v-2h-4v-3.1a5.01 5.01 0 003.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1z"/></svg>
+                        Şampiyon
+                    </span>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-300 bg-fb-darker/80 border-b border-white/10">
+                            <th class="py-3.5 px-3 sm:px-4 text-center w-14">Sıra</th>
+                            <th class="py-3.5 px-3 sm:px-4">Takım</th>
+                            <th class="py-3.5 px-2 sm:px-3 text-center">O</th>
+                            <th class="py-3.5 px-2 sm:px-3 text-center">G</th>
+                            <th class="py-3.5 px-2 sm:px-3 text-center">B</th>
+                            <th class="py-3.5 px-2 sm:px-3 text-center">M</th>
+                            <th class="py-3.5 px-2 sm:px-3 text-center">AV</th>
+                            <th class="py-3.5 px-3 sm:px-4 text-center text-fb-yellow">P</th>
+                        </tr>
+                    </thead>
+                    <tbody id="standingsBody" class="divide-y divide-white/5 text-sm">
+                        <!-- JS ile doldurulacak -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 30 Yıllık Lig Sıralama Grafiği (SVG) -->
+        <section class="bg-fb-dark/95 border border-white/10 rounded-2xl p-5 sm:p-6 shadow-2xl">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-extrabold text-white">Fenerbahçe 30 Yıllık Sıralama Grafiği</h2>
+                    <p class="text-xs text-slate-300 mt-0.5">1996-97'den 2025-26'ya sezon sonu lig sıralaması (Noktalara tıklayarak ilgili sezona gidebilirsiniz)</p>
+                </div>
+                <span class="px-3 py-1 rounded-full bg-fb-navy border border-fb-yellow/30 text-xs font-semibold text-fb-yellow">
+                    1. Sıra = En Üst
+                </span>
+            </div>
+            <div class="w-full overflow-x-auto custom-scrollbar pb-2">
+                <div id="rankChartContainer" class="min-w-[720px] w-full h-64 sm:h-72 relative">
+                    <!-- SVG Grafik JS ile çizilecek -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Alt Bilgi -->
+    <footer class="border-t border-white/10 py-6 mt-8 text-center text-xs text-slate-400">
+        <div class="max-w-6xl mx-auto px-4">
+            <p class="font-semibold text-slate-300">Fenerbahçe 30 Yıllık Süper Lig Arşivi (1996-97 — 2025-26)</p>
+            <p class="mt-1">Sarı-Lacivert Konsept • Tek Sayfa Etkileşimli Uygulama</p>
+        </div>
+    </footer>
+
+    <script>
+        // ==========================================
+        // 30 SEZONLUK SÜPER LİG VERİ SETİ (1996-2026)
+        // ==========================================
+        const seasonsData = [
+            {
+                season: "2025-26",
+                star: { name: "Edin Džeko & Dušan Tadić", pos: "Forvet / Ofansif Orta Saha", note: "Tecrübeleri ve liderlikleriyle takımı 74 puanlık güçlü yarışta sırtlayan ikili." },
+                table: [
+                    { pos: 1, team: "Galatasaray", p: 34, w: 24, d: 5, l: 5, gd: 47, pts: 77 },
+                    { pos: 2, team: "Fenerbahçe", p: 34, w: 21, d: 11, l: 2, gd: 40, pts: 74 },
+                    { pos: 3, team: "Trabzonspor", p: 34, w: 20, d: 9, l: 5, gd: 22, pts: 69 },
+                    { pos: 4, team: "Beşiktaş", p: 34, w: 17, d: 9, l: 8, gd: 19, pts: 60 },
+                    { pos: 5, team: "İstanbul Başakşehir", p: 34, w: 16, d: 9, l: 9, gd: 23, pts: 57 },
+                    { pos: 6, team: "Göztepe", p: 34, w: 14, d: 13, l: 7, gd: 10, pts: 55 },
+                    { pos: 7, team: "Samsunspor", p: 34, w: 13, d: 12, l: 9, gd: 1, pts: 51 },
+                    { pos: 8, team: "Çaykur Rizespor", p: 34, w: 10, d: 11, l: 13, gd: -6, pts: 41 },
+                    { pos: 9, team: "Konyaspor", p: 34, w: 10, d: 10, l: 14, gd: -7, pts: 40 },
+                    { pos: 10, team: "Kocaelispor", p: 34, w: 9, d: 10, l: 15, gd: -12, pts: 37 }
+                ]
+            },
+            {
+                season: "2024-25",
+                star: { name: "Dušan Tadić", pos: "Kanat / Oyun Kurucu", note: "Asist krallığına oynayan oyun zekası ve saha içi liderliğiyle sezonun en etkili isimlerinden." },
+                table: [
+                    { pos: 1, team: "Galatasaray", p: 36, w: 30, d: 5, l: 1, gd: 60, pts: 95 },
+                    { pos: 2, team: "Fenerbahçe", p: 36, w: 26, d: 6, l: 4, gd: 51, pts: 84 },
+                    { pos: 3, team: "Samsunspor", p: 36, w: 19, d: 7, l: 10, gd: 14, pts: 64 },
+                    { pos: 4, team: "Beşiktaş", p: 36, w: 17, d: 11, l: 8, gd: 23, pts: 62 },
+                    { pos: 5, team: "İstanbul Başakşehir", p: 36, w: 16, d: 6, l: 14, gd: 4, pts: 54 },
+                    { pos: 6, team: "Eyüpspor", p: 36, w: 15, d: 8, l: 13, gd: 5, pts: 53 },
+                    { pos: 7, team: "Trabzonspor", p: 36, w: 13, d: 12, l: 11, gd: 13, pts: 51 },
+                    { pos: 8, team: "Göztepe", p: 36, w: 13, d: 11, l: 12, gd: 9, pts: 50 },
+                    { pos: 9, team: "Çaykur Rizespor", p: 36, w: 15, d: 4, l: 17, gd: -4, pts: 49 },
+                    { pos: 10, team: "Kasımpaşa", p: 36, w: 11, d: 14, l: 11, gd: -1, pts: 47 }
+                ]
+            },
+            {
+                season: "2023-24",
+                star: { name: "Edin Džeko", pos: "Santrafor", note: "Kaptanlık pazubandıyla 99 puanlık tarihi sezonda takımın en önemli gol silahı." },
+                table: [
+                    { pos: 1, team: "Galatasaray", p: 38, w: 33, d: 3, l: 2, gd: 66, pts: 102 },
+                    { pos: 2, team: "Fenerbahçe", p: 38, w: 31, d: 6, l: 1, gd: 68, pts: 99 },
+                    { pos: 3, team: "Trabzonspor", p: 38, w: 21, d: 4, l: 13, gd: 19, pts: 67 },
+                    { pos: 4, team: "İstanbul Başakşehir", p: 38, w: 18, d: 7, l: 13, gd: 14, pts: 61 },
+                    { pos: 5, team: "Kasımpaşa", p: 38, w: 16, d: 8, l: 14, gd: -3, pts: 56 },
+                    { pos: 6, team: "Beşiktaş", p: 38, w: 16, d: 8, l: 14, gd: 5, pts: 56 },
+                    { pos: 7, team: "Sivasspor", p: 38, w: 14, d: 12, l: 12, gd: -7, pts: 54 },
+                    { pos: 8, team: "Alanyaspor", p: 38, w: 12, d: 16, l: 10, gd: 3, pts: 52 },
+                    { pos: 9, team: "Çaykur Rizespor", p: 38, w: 14, d: 8, l: 16, gd: -10, pts: 50 },
+                    { pos: 10, team: "Antalyaspor", p: 38, w: 12, d: 13, l: 13, gd: -5, pts: 49 }
+                ]
+            },
+            {
+                season: "2022-23",
+                star: { name: "Arda Güler", pos: "Ofansif Orta Saha", note: "10 numaralı formayla sergilediği büyüleyici futbol ve genç yaşta Avrupa'ya uzanan çıkış." },
+                table: [
+                    { pos: 1, team: "Galatasaray", p: 36, w: 28, d: 4, l: 4, gd: 56, pts: 88 },
+                    { pos: 2, team: "Fenerbahçe", p: 36, w: 25, d: 5, l: 6, gd: 45, pts: 80 },
+                    { pos: 3, team: "Beşiktaş", p: 36, w: 23, d: 9, l: 4, gd: 42, pts: 78 },
+                    { pos: 4, team: "Adana Demirspor", p: 36, w: 20, d: 9, l: 7, gd: 31, pts: 69 },
+                    { pos: 5, team: "İstanbul Başakşehir", p: 36, w: 18, d: 8, l: 10, gd: 17, pts: 62 },
+                    { pos: 6, team: "Trabzonspor", p: 36, w: 17, d: 6, l: 13, gd: 10, pts: 57 },
+                    { pos: 7, team: "Fatih Karagümrük", p: 36, w: 13, d: 12, l: 11, gd: 12, pts: 51 },
+                    { pos: 8, team: "Konyaspor", p: 36, w: 12, d: 15, l: 9, gd: 8, pts: 51 },
+                    { pos: 9, team: "Kayserispor", p: 36, w: 15, d: 5, l: 16, gd: -6, pts: 47 },
+                    { pos: 10, team: "Kasımpaşa", p: 36, w: 12, d: 7, l: 17, gd: -16, pts: 43 }
+                ]
+            },
+            {
+                season: "2021-22",
+                star: { name: "Mesut Özil", pos: "Ofansif Orta Saha", note: "Dünya yıldızı kimliğiyle Kadıköy tribünlerinde büyük heyecan yaratan sezon." },
+                table: [
+                    { pos: 1, team: "Trabzonspor", p: 38, w: 23, d: 12, l: 3, gd: 33, pts: 81 },
+                    { pos: 2, team: "Fenerbahçe", p: 38, w: 21, d: 10, l: 7, gd: 35, pts: 73 },
+                    { pos: 3, team: "Konyaspor", p: 38, w: 20, d: 8, l: 10, gd: 21, pts: 68 },
+                    { pos: 4, team: "İstanbul Başakşehir", p: 38, w: 19, d: 8, l: 11, gd: 20, pts: 65 },
+                    { pos: 5, team: "Alanyaspor", p: 38, w: 19, d: 7, l: 12, gd: 9, pts: 64 },
+                    { pos: 6, team: "Beşiktaş", p: 38, w: 15, d: 14, l: 9, gd: 8, pts: 59 },
+                    { pos: 7, team: "Antalyaspor", p: 38, w: 16, d: 11, l: 11, gd: 7, pts: 59 },
+                    { pos: 8, team: "Fatih Karagümrük", p: 38, w: 16, d: 9, l: 13, gd: -5, pts: 57 },
+                    { pos: 9, team: "Adana Demirspor", p: 38, w: 15, d: 10, l: 13, gd: 13, pts: 55 },
+                    { pos: 10, team: "Sivasspor", p: 38, w: 14, d: 12, l: 12, gd: 2, pts: 54 }
+                ]
+            },
+            {
+                season: "2020-21",
+                star: { name: "Dimitrios Pelkas", pos: "Ofansif Orta Saha", note: "Kritik golleri ve mücadeleci oyunuyla taraftarın sevgilisi haline geldi." },
+                table: [
+                    { pos: 1, team: "Beşiktaş", p: 40, w: 26, d: 6, l: 8, gd: 45, pts: 84 },
+                    { pos: 2, team: "Galatasaray", p: 40, w: 26, d: 6, l: 8, gd: 44, pts: 84 },
+                    { pos: 3, team: "Fenerbahçe", p: 40, w: 25, d: 7, l: 8, gd: 31, pts: 82 },
+                    { pos: 4, team: "Trabzonspor", p: 40, w: 19, d: 14, l: 7, gd: 13, pts: 71 },
+                    { pos: 5, team: "Sivasspor", p: 40, w: 16, d: 17, l: 7, gd: 11, pts: 65 },
+                    { pos: 6, team: "Hatayspor", p: 40, w: 17, d: 10, l: 13, gd: 7, pts: 61 },
+                    { pos: 7, team: "Alanyaspor", p: 40, w: 17, d: 9, l: 14, gd: 13, pts: 60 },
+                    { pos: 8, team: "Fatih Karagümrük", p: 40, w: 16, d: 12, l: 12, gd: 12, pts: 60 },
+                    { pos: 9, team: "Gaziantep FK", p: 40, w: 15, d: 13, l: 12, gd: 8, pts: 58 },
+                    { pos: 10, team: "Göztepe", p: 40, w: 13, d: 12, l: 15, gd: 0, pts: 51 }
+                ]
+            },
+            {
+                season: "2019-20",
+                star: { name: "Vedat Muriqi", pos: "Santrafor", note: "Attığı goller ve hava topu hakimiyetiyle sezonun en çok konuşulan golcüsü oldu." },
+                table: [
+                    { pos: 1, team: "İstanbul Başakşehir", p: 34, w: 20, d: 9, l: 5, gd: 31, pts: 69 },
+                    { pos: 2, team: "Trabzonspor", p: 34, w: 18, d: 11, l: 5, gd: 34, pts: 65 },
+                    { pos: 3, team: "Beşiktaş", p: 34, w: 19, d: 5, l: 10, gd: 19, pts: 62 },
+                    { pos: 4, team: "Sivasspor", p: 34, w: 17, d: 9, l: 8, gd: 17, pts: 60 },
+                    { pos: 5, team: "Alanyaspor", p: 34, w: 16, d: 9, l: 9, gd: 24, pts: 57 },
+                    { pos: 6, team: "Galatasaray", p: 34, w: 15, d: 11, l: 8, gd: 19, pts: 56 },
+                    { pos: 7, team: "Fenerbahçe", p: 34, w: 15, d: 8, l: 11, gd: 12, pts: 53 },
+                    { pos: 8, team: "Gaziantep FK", p: 34, w: 11, d: 13, l: 10, gd: -1, pts: 46 },
+                    { pos: 9, team: "Antalyaspor", p: 34, w: 11, d: 12, l: 11, gd: -11, pts: 45 },
+                    { pos: 10, team: "Kasımpaşa", p: 34, w: 12, d: 7, l: 15, gd: -5, pts: 43 }
+                ]
+            },
+            {
+                season: "2018-19",
+                star: { name: "Mathieu Valbuena", pos: "Kanat / Oyun Kurucu", note: "Zorlu sezonda takımın en yaratıcı ve mücadeleci hücum oyuncusu." },
+                table: [
+                    { pos: 1, team: "Galatasaray", p: 34, w: 20, d: 9, l: 5, gd: 36, pts: 69 },
+                    { pos: 2, team: "İstanbul Başakşehir", p: 34, w: 19, d: 10, l: 5, gd: 27, pts: 67 },
+                    { pos: 3, team: "Beşiktaş", p: 34, w: 19, d: 8, l: 7, gd: 26, pts: 65 },
+                    { pos: 4, team: "Trabzonspor", p: 34, w: 18, d: 9, l: 7, gd: 18, pts: 63 },
+                    { pos: 5, team: "Yeni Malatyaspor", p: 34, w: 13, d: 8, l: 13, gd: 1, pts: 47 },
+                    { pos: 6, team: "Fenerbahçe", p: 34, w: 11, d: 13, l: 10, gd: 0, pts: 46 },
+                    { pos: 7, team: "Antalyaspor", p: 34, w: 13, d: 6, l: 15, gd: -16, pts: 45 },
+                    { pos: 8, team: "Konyaspor", p: 34, w: 9, d: 17, l: 8, gd: 2, pts: 44 },
+                    { pos: 9, team: "Alanyaspor", p: 34, w: 12, d: 8, l: 14, gd: -6, pts: 44 },
+                    { pos: 10, team: "Kayserispor", p: 34, w: 10, d: 11, l: 13, gd: -15, pts: 41 }
+                ]
+            },
+            {
+                season: "2017-18",
+                star: { name: "Giuliano", pos: "Ofansif Orta Saha", note: "Attığı kritik gollerle takımın hücumdaki en güvenilir ismi oldu." },
+                table: [
+                    { pos: 1, team: "Galatasaray", p: 34, w: 24, d: 3, l: 7, gd: 42, pts: 75 },
+                    { pos: 2, team: "Fenerbahçe", p: 34, w: 21, d: 9, l: 4, gd: 42, pts: 72 },
+                    { pos: 3, team: "İstanbul Başakşehir", p: 34, w: 22, d: 6, l: 6, gd: 28, pts: 72 },
+                    { pos: 4, team: "Beşiktaş", p: 34, w: 21, d: 8, l: 5, gd: 39, pts: 71 },
+                    { pos: 5, team: "Trabzonspor", p: 34, w: 15, d: 10, l: 9, gd: 12, pts: 55 },
+                    { pos: 6, team: "Göztepe", p: 34, w: 13, d: 10, l: 11, gd: -1, pts: 49 },
+                    { pos: 7, team: "Sivasspor", p: 34, w: 14, d: 7, l: 13, gd: -8, pts: 49 },
+                    { pos: 8, team: "Kasımpaşa", p: 34, w: 13, d: 7, l: 14, gd: -1, pts: 46 },
+                    { pos: 9, team: "Kayserispor", p: 34, w: 12, d: 8, l: 14, gd: -13, pts: 44 },
+                    { pos: 10, team: "Yeni Malatyaspor", p: 34, w: 11, d: 10, l: 13, gd: -7, pts: 43 }
+                ]
+            },
+            {
+                season: "2016-17",
+                star: { name: "Jeremain Lens", pos: "Kanat", note: "Hızı ve asistleriyle derbilerde ve lig genelinde öne çıkan yıldız." },
+                table: [
+                    { pos: 1, team: "Beşiktaş", p: 34, w: 23, d: 8, l: 3, gd: 43, pts: 77 },
+                    { pos: 2, team: "İstanbul Başakşehir", p: 34, w: 21, d: 10, l: 3, gd: 35, pts: 73 },
+                    { pos: 3, team: "Fenerbahçe", p: 34, w: 18, d: 10, l: 6, gd: 28, pts: 64 },
+                    { pos: 4, team: "Galatasaray", p: 34, w: 20, d: 4, l: 10, gd: 25, pts: 64 },
+                    { pos: 5, team: "Antalyaspor", p: 34, w: 17, d: 7, l: 10, gd: 7, pts: 58 },
+                    { pos: 6, team: "Trabzonspor", p: 34, w: 14, d: 9, l: 11, gd: 5, pts: 51 },
+                    { pos: 7, team: "Akhisarspor", p: 34, w: 14, d: 6, l: 14, gd: 4, pts: 48 },
+                    { pos: 8, team: "Gençlerbirliği", p: 34, w: 12, d: 10, l: 12, gd: -1, pts: 46 },
+                    { pos: 9, team: "Konyaspor", p: 34, w: 11, d: 10, l: 13, gd: -5, pts: 43 },
+                    { pos: 10, team: "Kasımpaşa", p: 34, w: 12, d: 7, l: 15, gd: -3, pts: 43 }
+                ]
+            },
+            {
+                season: "2015-16",
+                star: { name: "Robin van Persie", pos: "Santrafor", note: "İngiltere Premier Lig'den transferiyle tüm dünyada ses getiren dünya yıldızı." },
+                table: [
+                    { pos: 1, team: "Beşiktaş", p: 34, w: 25, d: 4, l: 5, gd: 40, pts: 79 },
+                    { pos: 2, team: "Fenerbahçe", p: 34, w: 22, d: 8, l: 4, gd: 33, pts: 74 },
+                    { pos: 3, team: "Konyaspor", p: 34, w: 19, d: 9, l: 6, gd: 11, pts: 66 },
+                    { pos: 4, team: "İstanbul Başakşehir", p: 34, w: 16, d: 11, l: 7, gd: 18, pts: 59 },
+                    { pos: 5, team: "Osmanlıspor", p: 34, w: 14, d: 10, l: 10, gd: 16, pts: 52 },
+                    { pos: 6, team: "Galatasaray", p: 34, w: 13, d: 12, l: 9, gd: 20, pts: 51 },
+                    { pos: 7, team: "Kasımpaşa", p: 34, w: 14, d: 8, l: 12, gd: 10, pts: 50 },
+                    { pos: 8, team: "Akhisarspor", p: 34, w: 11, d: 13, l: 10, gd: 1, pts: 46 },
+                    { pos: 9, team: "Antalyaspor", p: 34, w: 12, d: 9, l: 13, gd: 1, pts: 45 },
+                    { pos: 10, team: "Gençlerbirliği", p: 34, w: 13, d: 6, l: 15, gd: -1, pts: 45 }
+                ]
+            },
+            {
+                season: "2014-15",
+                star: { name: "Diego Ribas & Fernandão", pos: "Orta Saha / Forvet", note: "Şampiyonluk yarışında son haftaya kadar mücadele eden kadronun öne çıkan isimleri." },
+                table: [
+                    { pos: 1, team: "Galatasaray", p: 34, w: 24, d: 5, l: 5, gd: 25, pts: 77 },
+                    { pos: 2, team: "Fenerbahçe", p: 34, w: 22, d: 8, l: 4, gd: 31, pts: 74 },
+                    { pos: 3, team: "Beşiktaş", p: 34, w: 21, d: 6, l: 7, gd: 23, pts: 69 },
+                    { pos: 4, team: "İstanbul Başakşehir", p: 34, w: 15, d: 14, l: 5, gd: 19, pts: 59 },
+                    { pos: 5, team: "Trabzonspor", p: 34, w: 15, d: 12, l: 7, gd: 10, pts: 57 },
+                    { pos: 6, team: "Bursaspor", p: 34, w: 16, d: 9, l: 9, gd: 25, pts: 57 },
+                    { pos: 7, team: "Mersin İY", p: 34, w: 13, d: 8, l: 13, gd: 6, pts: 47 },
+                    { pos: 8, team: "Konyaspor", p: 34, w: 12, d: 10, l: 12, gd: -21, pts: 46 },
+                    { pos: 9, team: "Gençlerbirliği", p: 34, w: 10, d: 10, l: 14, gd: -3, pts: 40 },
+                    { pos: 10, team: "Gaziantepspor", p: 34, w: 11, d: 7, l: 16, gd: -17, pts: 40 }
+                ]
+            },
+            {
+                season: "2013-14",
+                star: { name: "Moussa Sow", pos: "Santrafor / Kanat", note: "19. şampiyonluk sezonunda röveşataları ve kritik golleriyle ikonlaştı." },
+                table: [
+                    { pos: 1, team: "Fenerbahçe", p: 34, w: 23, d: 5, l: 6, gd: 41, pts: 74 },
+                    { pos: 2, team: "Galatasaray", p: 34, w: 18, d: 11, l: 5, gd: 27, pts: 65 },
+                    { pos: 3, team: "Beşiktaş", p: 34, w: 17, d: 11, l: 6, gd: 20, pts: 62 },
+                    { pos: 4, team: "Trabzonspor", p: 34, w: 14, d: 11, l: 9, gd: 12, pts: 53 },
+                    { pos: 5, team: "Sivasspor", p: 34, w: 16, d: 5, l: 13, gd: 5, pts: 53 },
+                    { pos: 6, team: "Kasımpaşa", p: 34, w: 13, d: 12, l: 9, gd: 17, pts: 51 },
+                    { pos: 7, team: "Kardemir Karabükspor", p: 34, w: 13, d: 11, l: 10, gd: -1, pts: 50 },
+                    { pos: 8, team: "Bursaspor", p: 34, w: 12, d: 10, l: 12, gd: -6, pts: 46 },
+                    { pos: 9, team: "Gençlerbirliği", p: 34, w: 13, d: 6, l: 15, gd: -4, pts: 45 },
+                    { pos: 10, team: "Akhisarspor", p: 34, w: 12, d: 8, l: 14, gd: -11, pts: 44 }
+                ]
+            },
+            {
+                season: "2012-13",
+                star: { name: "Moussa Sow", pos: "Santrafor", note: "Avrupa Ligi yarı finali ve ligdeki etkileyici gol performansıyla sezonun yıldızı." },
+                table: [
+                    { pos: 1, team: "Galatasaray", p: 34, w: 21, d: 8, l: 5, gd: 31, pts: 71 },
+                    { pos: 2, team: "Fenerbahçe", p: 34, w: 18, d: 7, l: 9, gd: 17, pts: 61 },
+                    { pos: 3, team: "Beşiktaş", p: 34, w: 16, d: 10, l: 8, gd: 14, pts: 58 },
+                    { pos: 4, team: "Bursaspor", p: 34, w: 14, d: 13, l: 7, gd: 11, pts: 55 },
+                    { pos: 5, team: "Kayserispor", p: 34, w: 15, d: 7, l: 12, gd: 3, pts: 52 },
+                    { pos: 6, team: "Kasımpaşa", p: 34, w: 14, d: 8, l: 12, gd: 11, pts: 50 },
+                    { pos: 7, team: "Antalyaspor", p: 34, w: 14, d: 5, l: 15, gd: -2, pts: 47 },
+                    { pos: 8, team: "Eskişehirspor", p: 34, w: 11, d: 13, l: 10, gd: 8, pts: 46 },
+                    { pos: 9, team: "Trabzonspor", p: 34, w: 13, d: 7, l: 14, gd: -1, pts: 46 },
+                    { pos: 10, team: "Gaziantepspor", p: 34, w: 12, d: 10, l: 12, gd: -1, pts: 46 }
+                ]
+            },
+            {
+                season: "2011-12",
+                star: { name: "Alex de Souza", pos: "Ofansif Orta Saha", note: "Kaptanlık veda sürecinde bile takımın beyni ve Süper Final'in en etkili ismi." },
+                table: [
+                    { pos: 1, team: "Galatasaray", p: 34, w: 23, d: 8, l: 3, gd: 45, pts: 77 },
+                    { pos: 2, team: "Fenerbahçe", p: 34, w: 20, d: 8, l: 6, gd: 27, pts: 68 },
+                    { pos: 3, team: "Trabzonspor", p: 34, w: 15, d: 11, l: 8, gd: 21, pts: 56 },
+                    { pos: 4, team: "Beşiktaş", p: 34, w: 15, d: 10, l: 9, gd: 11, pts: 55 },
+                    { pos: 5, team: "Eskişehirspor", p: 34, w: 14, d: 8, l: 12, gd: 1, pts: 50 },
+                    { pos: 6, team: "İstanbul BB", p: 34, w: 14, d: 8, l: 12, gd: -1, pts: 50 },
+                    { pos: 7, team: "Sivasspor", p: 34, w: 13, d: 11, l: 10, gd: 3, pts: 50 },
+                    { pos: 8, team: "Bursaspor", p: 34, w: 13, d: 10, l: 11, gd: 9, pts: 49 },
+                    { pos: 9, team: "Gençlerbirliği", p: 34, w: 13, d: 10, l: 11, gd: 1, pts: 49 },
+                    { pos: 10, team: "Gaziantepspor", p: 34, w: 13, d: 9, l: 12, gd: 6, pts: 48 }
+                ]
+            },
+            {
+                season: "2010-11",
+                star: { name: "Alex de Souza", pos: "Ofansif Orta Saha", note: "28 golle gol kralı olarak Fenerbahçe'yi tarihi şampiyonluğa taşıdı." },
+                table: [
+                    { pos: 1, team: "Fenerbahçe", p: 34, w: 26, d: 4, l: 4, gd: 50, pts: 82 },
+                    { pos: 2, team: "Trabzonspor", p: 34, w: 25, d: 7, l: 2, gd: 46, pts: 82 },
+                    { pos: 3, team: "Bursaspor", p: 34, w: 17, d: 10, l: 7, gd: 21, pts: 61 },
+                    { pos: 4, team: "Gaziantepspor", p: 34, w: 17, d: 8, l: 9, gd: 11, pts: 59 },
+                    { pos: 5, team: "Beşiktaş", p: 34, w: 15, d: 9, l: 10, gd: 17, pts: 54 },
+                    { pos: 6, team: "Kayserispor", p: 34, w: 14, d: 9, l: 11, gd: -2, pts: 51 },
+                    { pos: 7, team: "Eskişehirspor", p: 34, w: 12, d: 11, l: 11, gd: 1, pts: 47 },
+                    { pos: 8, team: "Galatasaray", p: 34, w: 14, d: 4, l: 16, gd: -5, pts: 46 },
+                    { pos: 9, team: "Kardemir Karabükspor", p: 34, w: 12, d: 8, l: 14, gd: -7, pts: 44 },
+                    { pos: 10, team: "Manisaspor", p: 34, w: 13, d: 4, l: 17, gd: -7, pts: 43 }
+                ]
+            },
+            {
+                season: "2009-10",
+                star: { name: "Alex de Souza", pos: "Ofansif Orta Saha", note: "11 gol 14 asistlik katkısıyla takımını son dakikaya kadar şampiyonluk potasında tuttu." },
+                table: [
+                    { pos: 1, team: "Bursaspor", p: 34, w: 23, d: 6, l: 5, gd: 39, pts: 75 },
+                    { pos: 2, team: "Fenerbahçe", p: 34, w: 23, d: 5, l: 6, gd: 33, pts: 74 },
+                    { pos: 3, team: "Galatasaray", p: 34, w: 19, d: 7, l: 8, gd: 26, pts: 64 },
+                    { pos: 4, team: "Beşiktaş", p: 34, w: 18, d: 10, l: 6, gd: 22, pts: 64 },
+                    { pos: 5, team: "Trabzonspor", p: 34, w: 16, d: 9, l: 9, gd: 16, pts: 57 },
+                    { pos: 6, team: "İstanbul BB", p: 34, w: 16, d: 8, l: 10, gd: 3, pts: 56 },
+                    { pos: 7, team: "Eskişehirspor", p: 34, w: 15, d: 10, l: 9, gd: 5, pts: 55 },
+                    { pos: 8, team: "Kayserispor", p: 34, w: 14, d: 9, l: 11, gd: 8, pts: 51 },
+                    { pos: 9, team: "Antalyaspor", p: 34, w: 14, d: 7, l: 13, gd: 11, pts: 49 },
+                    { pos: 10, team: "Gençlerbirliği", p: 34, w: 12, d: 11, l: 11, gd: 3, pts: 47 }
+                ]
+            },
+            {
+                season: "2008-09",
+                star: { name: "Alex de Souza", pos: "Ofansif Orta Saha", note: "Attığı goller ve frikikleriyle istikrar abidesi olmaya devam etti." },
+                table: [
+                    { pos: 1, team: "Beşiktaş", p: 34, w: 21, d: 8, l: 5, gd: 30, pts: 71 },
+                    { pos: 2, team: "Sivasspor", p: 34, w: 19, d: 9, l: 6, gd: 26, pts: 66 },
+                    { pos: 3, team: "Trabzonspor", p: 34, w: 19, d: 8, l: 7, gd: 20, pts: 65 },
+                    { pos: 4, team: "Fenerbahçe", p: 34, w: 18, d: 7, l: 9, gd: 24, pts: 61 },
+                    { pos: 5, team: "Galatasaray", p: 34, w: 18, d: 7, l: 9, gd: 18, pts: 61 },
+                    { pos: 6, team: "Bursaspor", p: 34, w: 16, d: 10, l: 8, gd: 11, pts: 58 },
+                    { pos: 7, team: "Kayserispor", p: 34, w: 13, d: 11, l: 10, gd: 12, pts: 50 },
+                    { pos: 8, team: "Gaziantepspor", p: 34, w: 12, d: 11, l: 11, gd: -2, pts: 47 },
+                    { pos: 9, team: "İstanbul BB", p: 34, w: 12, d: 6, l: 16, gd: -9, pts: 42 },
+                    { pos: 10, team: "Ankaraspor", p: 34, w: 11, d: 8, l: 15, gd: -6, pts: 41 }
+                ]
+            },
+            {
+                season: "2007-08",
+                star: { name: "Alex de Souza", pos: "Ofansif Orta Saha", note: "Şampiyonlar Ligi çeyrek finali ve lig yarışında takımın kaptanı ve yıldızı." },
+                table: [
+                    { pos: 1, team: "Galatasaray", p: 34, w: 24, d: 7, l: 3, gd: 41, pts: 79 },
+                    { pos: 2, team: "Fenerbahçe", p: 34, w: 22, d: 7, l: 5, gd: 35, pts: 73 },
+                    { pos: 3, team: "Beşiktaş", p: 34, w: 23, d: 4, l: 7, gd: 26, pts: 73 },
+                    { pos: 4, team: "Sivasspor", p: 34, w: 23, d: 4, l: 7, gd: 28, pts: 73 },
+                    { pos: 5, team: "Kayserispor", p: 34, w: 15, d: 10, l: 9, gd: 19, pts: 55 },
+                    { pos: 6, team: "Trabzonspor", p: 34, w: 14, d: 7, l: 13, gd: 6, pts: 49 },
+                    { pos: 7, team: "Denizlispor", p: 34, w: 13, d: 6, l: 15, gd: -2, pts: 45 },
+                    { pos: 8, team: "Ankaragücü", p: 34, w: 11, d: 10, l: 13, gd: -4, pts: 43 },
+                    { pos: 9, team: "Gaziantepspor", p: 34, w: 11, d: 10, l: 13, gd: -9, pts: 43 },
+                    { pos: 10, team: "Ankaraspor", p: 34, w: 10, d: 11, l: 13, gd: -3, pts: 41 }
+                ]
+            },
+            {
+                season: "2006-07",
+                star: { name: "Alex de Souza", pos: "Ofansif Orta Saha", note: "Fenerbahçe'nin 100. yıl şampiyonluğunda gol kralı olarak tarihe geçti." },
+                table: [
+                    { pos: 1, team: "Fenerbahçe", p: 34, w: 20, d: 10, l: 4, gd: 34, pts: 70 },
+                    { pos: 2, team: "Beşiktaş", p: 34, w: 18, d: 7, l: 9, gd: 11, pts: 61 },
+                    { pos: 3, team: "Galatasaray", p: 34, w: 15, d: 11, l: 8, gd: 14, pts: 56 },
+                    { pos: 4, team: "Trabzonspor", p: 34, w: 15, d: 7, l: 12, gd: 10, pts: 52 },
+                    { pos: 5, team: "Kayserispor", p: 34, w: 13, d: 12, l: 9, gd: 12, pts: 51 },
+                    { pos: 6, team: "Gençlerbirliği", p: 34, w: 14, d: 6, l: 14, gd: 2, pts: 48 },
+                    { pos: 7, team: "Sivasspor", p: 34, w: 14, d: 6, l: 14, gd: -2, pts: 48 },
+                    { pos: 8, team: "Ankaraspor", p: 34, w: 10, d: 17, l: 7, gd: 6, pts: 47 },
+                    { pos: 9, team: "Konyaspor", p: 34, w: 12, d: 9, l: 13, gd: -2, pts: 45 },
+                    { pos: 10, team: "Bursaspor", p: 34, w: 12, d: 9, l: 13, gd: -6, pts: 45 }
+                ]
+            },
+            {
+                season: "2005-06",
+                star: { name: "Alex de Souza", pos: "Ofansif Orta Saha", note: "15 gol 24 asistlik olağanüstü istatistiklerle lige damgasını vurdu." },
+                table: [
+                    { pos: 1, team: "Galatasaray", p: 34, w: 26, d: 5, l: 3, gd: 48, pts: 83 },
+                    { pos: 2, team: "Fenerbahçe", p: 34, w: 25, d: 6, l: 3, gd: 56, pts: 81 },
+                    { pos: 3, team: "Beşiktaş", p: 34, w: 15, d: 9, l: 10, gd: 13, pts: 54 },
+                    { pos: 4, team: "Trabzonspor", p: 34, w: 15, d: 7, l: 12, gd: 9, pts: 52 },
+                    { pos: 5, team: "Kayserispor", p: 34, w: 15, d: 6, l: 13, gd: 7, pts: 51 },
+                    { pos: 6, team: "Gençlerbirliği", p: 34, w: 14, d: 9, l: 11, gd: 8, pts: 51 },
+                    { pos: 7, team: "Konyaspor", p: 34, w: 12, d: 10, l: 12, gd: -3, pts: 46 },
+                    { pos: 8, team: "Sivasspor", p: 34, w: 10, d: 13, l: 11, gd: -10, pts: 43 },
+                    { pos: 9, team: "Çaykur Rizespor", p: 34, w: 10, d: 11, l: 13, gd: -11, pts: 41 },
+                    { pos: 10, team: "Kayseri Erciyesspor", p: 34, w: 9, d: 13, l: 12, gd: -6, pts: 40 }
+                ]
+            },
+            {
+                season: "2004-05",
+                star: { name: "Alex de Souza", pos: "Ofansif Orta Saha", note: "İlk sezonunda 24 gol 16 asist yaparak şampiyonluğun baş mimarı oldu." },
+                table: [
+                    { pos: 1, team: "Fenerbahçe", p: 34, w: 26, d: 2, l: 6, gd: 53, pts: 80 },
+                    { pos: 2, team: "Trabzonspor", p: 34, w: 24, d: 5, l: 5, gd: 44, pts: 77 },
+                    { pos: 3, team: "Galatasaray", p: 34, w: 24, d: 4, l: 6, gd: 39, pts: 76 },
+                    { pos: 4, team: "Beşiktaş", p: 34, w: 20, d: 9, l: 5, gd: 31, pts: 69 },
+                    { pos: 5, team: "Gençlerbirliği", p: 34, w: 14, d: 9, l: 11, gd: 11, pts: 51 },
+                    { pos: 6, team: "Denizlispor", p: 34, w: 13, d: 10, l: 11, gd: 1, pts: 49 },
+                    { pos: 7, team: "Ankaraspor", p: 34, w: 13, d: 9, l: 12, gd: 4, pts: 48 },
+                    { pos: 8, team: "Konyaspor", p: 34, w: 11, d: 12, l: 11, gd: 18, pts: 45 },
+                    { pos: 9, team: "Gaziantepspor", p: 34, w: 13, d: 5, l: 16, gd: -1, pts: 44 },
+                    { pos: 10, team: "Çaykur Rizespor", p: 34, w: 11, d: 10, l: 13, gd: -1, pts: 43 }
+                ]
+            },
+            {
+                season: "2003-04",
+                star: { name: "Pierre van Hooijdonk", pos: "Santrafor", note: "Unutulmaz frikik golleri ve liderliğiyle 15. şampiyonluğu getirdi." },
+                table: [
+                    { pos: 1, team: "Fenerbahçe", p: 34, w: 23, d: 7, l: 4, gd: 41, pts: 76 },
+                    { pos: 2, team: "Trabzonspor", p: 34, w: 22, d: 6, l: 6, gd: 31, pts: 72 },
+                    { pos: 3, team: "Beşiktaş", p: 34, w: 18, d: 8, l: 8, gd: 20, pts: 62 },
+                    { pos: 4, team: "Gaziantepspor", p: 34, w: 18, d: 3, l: 13, gd: 11, pts: 57 },
+                    { pos: 5, team: "Denizlispor", p: 34, w: 17, d: 4, l: 13, gd: 9, pts: 55 },
+                    { pos: 6, team: "Galatasaray", p: 34, w: 15, d: 9, l: 10, gd: 9, pts: 54 },
+                    { pos: 7, team: "Samsunspor", p: 34, w: 13, d: 7, l: 14, gd: -5, pts: 46 },
+                    { pos: 8, team: "Malatyaspor", p: 34, w: 11, d: 12, l: 11, gd: 11, pts: 45 },
+                    { pos: 9, team: "Ankaragücü", p: 34, w: 13, d: 6, l: 15, gd: -5, pts: 45 },
+                    { pos: 10, team: "Gençlerbirliği", p: 34, w: 12, d: 8, l: 14, gd: 2, pts: 44 }
+                ]
+            },
+            {
+                season: "2002-03",
+                star: { name: "Ariel Ortega", pos: "Ofansif Orta Saha", note: "Arjantinli yıldız, 6-0'lık tarihi Galatasaray derbisi başta olmak üzere iz bıraktı." },
+                table: [
+                    { pos: 1, team: "Beşiktaş", p: 34, w: 26, d: 7, l: 1, gd: 42, pts: 85 },
+                    { pos: 2, team: "Galatasaray", p: 34, w: 24, d: 5, l: 5, gd: 34, pts: 77 },
+                    { pos: 3, team: "Gençlerbirliği", p: 34, w: 19, d: 9, l: 6, gd: 33, pts: 66 },
+                    { pos: 4, team: "Gaziantepspor", p: 34, w: 16, d: 9, l: 9, gd: 23, pts: 57 },
+                    { pos: 5, team: "Malatyaspor", p: 34, w: 14, d: 10, l: 10, gd: 11, pts: 52 },
+                    { pos: 6, team: "Fenerbahçe", p: 34, w: 13, d: 12, l: 9, gd: 12, pts: 51 },
+                    { pos: 7, team: "Trabzonspor", p: 34, w: 13, d: 12, l: 9, gd: 11, pts: 51 },
+                    { pos: 8, team: "Ankaragücü", p: 34, w: 15, d: 4, l: 15, gd: -2, pts: 49 },
+                    { pos: 9, team: "İstanbulspor", p: 34, w: 12, d: 7, l: 15, gd: -7, pts: 43 },
+                    { pos: 10, team: "Denizlispor", p: 34, w: 10, d: 10, l: 14, gd: -5, pts: 40 }
+                ]
+            },
+            {
+                season: "2001-02",
+                star: { name: "Haim Revivo", pos: "Ofansif Orta Saha", note: "Şık golleri ve duran toplardaki ustalığıyla taraftarların gözdesi." },
+                table: [
+                    { pos: 1, team: "Galatasaray", p: 34, w: 24, d: 6, l: 4, gd: 44, pts: 78 },
+                    { pos: 2, team: "Fenerbahçe", p: 34, w: 24, d: 3, l: 7, gd: 44, pts: 75 },
+                    { pos: 3, team: "Beşiktaş", p: 34, w: 18, d: 8, l: 8, gd: 30, pts: 62 },
+                    { pos: 4, team: "Ankaragücü", p: 34, w: 15, d: 8, l: 11, gd: 20, pts: 53 },
+                    { pos: 5, team: "Denizlispor", p: 34, w: 12, d: 12, l: 10, gd: 13, pts: 48 },
+                    { pos: 6, team: "Gaziantepspor", p: 34, w: 13, d: 9, l: 12, gd: 5, pts: 48 },
+                    { pos: 7, team: "Göztepe", p: 34, w: 12, d: 9, l: 13, gd: -1, pts: 45 },
+                    { pos: 8, team: "Gençlerbirliği", p: 34, w: 11, d: 12, l: 11, gd: -5, pts: 45 },
+                    { pos: 9, team: "İstanbulspor", p: 34, w: 12, d: 8, l: 14, gd: -5, pts: 44 },
+                    { pos: 10, team: "Bursaspor", p: 34, w: 13, d: 5, l: 16, gd: -12, pts: 44 }
+                ]
+            },
+            {
+                season: "2000-01",
+                star: { name: "Milan Rapaić", pos: "Kanat / Ofansif Orta Saha", note: "Kritik derbi golleri ve olağanüstü sol ayağıyla şampiyonluğa imza attı." },
+                table: [
+                    { pos: 1, team: "Fenerbahçe", p: 34, w: 24, d: 4, l: 6, gd: 43, pts: 76 },
+                    { pos: 2, team: "Galatasaray", p: 34, w: 23, d: 4, l: 7, gd: 42, pts: 73 },
+                    { pos: 3, team: "Gaziantepspor", p: 34, w: 20, d: 8, l: 6, gd: 31, pts: 68 },
+                    { pos: 4, team: "Beşiktaş", p: 34, w: 19, d: 7, l: 8, gd: 33, pts: 64 },
+                    { pos: 5, team: "Trabzonspor", p: 34, w: 17, d: 7, l: 10, gd: 26, pts: 58 },
+                    { pos: 6, team: "Ankaragücü", p: 34, w: 16, d: 8, l: 10, gd: 16, pts: 56 },
+                    { pos: 7, team: "Yimpaş Yozgatspor", p: 34, w: 13, d: 10, l: 11, gd: 9, pts: 49 },
+                    { pos: 8, team: "Samsunspor", p: 34, w: 13, d: 9, l: 12, gd: 3, pts: 48 },
+                    { pos: 9, team: "Çaykur Rizespor", p: 34, w: 13, d: 7, l: 14, gd: 2, pts: 46 },
+                    { pos: 10, team: "Gençlerbirliği", p: 34, w: 14, d: 4, l: 16, gd: -1, pts: 46 }
+                ]
+            },
+            {
+                season: "1999-00",
+                star: { name: "Viorel Moldovan", pos: "Santrafor", note: "Sarı-lacivertli formayla attığı klas gollerle hafızalarda yer etti." },
+                table: [
+                    { pos: 1, team: "Galatasaray", p: 34, w: 24, d: 7, l: 3, gd: 54, pts: 79 },
+                    { pos: 2, team: "Beşiktaş", p: 34, w: 23, d: 6, l: 5, gd: 53, pts: 75 },
+                    { pos: 3, team: "Gaziantepspor", p: 34, w: 17, d: 11, l: 6, gd: 24, pts: 62 },
+                    { pos: 4, team: "Fenerbahçe", p: 34, w: 17, d: 10, l: 7, gd: 26, pts: 61 },
+                    { pos: 5, team: "Gençlerbirliği", p: 34, w: 16, d: 8, l: 10, gd: 16, pts: 56 },
+                    { pos: 6, team: "Trabzonspor", p: 34, w: 15, d: 8, l: 11, gd: 6, pts: 53 },
+                    { pos: 7, team: "Samsunspor", p: 34, w: 16, d: 4, l: 14, gd: 11, pts: 52 },
+                    { pos: 8, team: "Denizlispor", p: 34, w: 13, d: 8, l: 13, gd: -7, pts: 47 },
+                    { pos: 9, team: "Adanaspor", p: 34, w: 13, d: 6, l: 15, gd: -4, pts: 45 },
+                    { pos: 10, team: "Bursaspor", p: 34, w: 12, d: 6, l: 16, gd: -10, pts: 42 }
+                ]
+            },
+            {
+                season: "1998-99",
+                star: { name: "Elvir Balić", pos: "Kanat / Forvet", note: "Muhteşem performansı sonrası Real Madrid'e rekor bedelle transfer oldu." },
+                table: [
+                    { pos: 1, team: "Galatasaray", p: 34, w: 23, d: 9, l: 2, gd: 55, pts: 78 },
+                    { pos: 2, team: "Beşiktaş", p: 34, w: 23, d: 8, l: 3, gd: 31, pts: 77 },
+                    { pos: 3, team: "Fenerbahçe", p: 34, w: 22, d: 6, l: 6, gd: 55, pts: 72 },
+                    { pos: 4, team: "Trabzonspor", p: 34, w: 17, d: 7, l: 10, gd: 11, pts: 58 },
+                    { pos: 5, team: "Kocaelispor", p: 34, w: 14, d: 8, l: 12, gd: 4, pts: 50 },
+                    { pos: 6, team: "Antalyaspor", p: 34, w: 14, d: 7, l: 13, gd: -1, pts: 49 },
+                    { pos: 7, team: "Gaziantepspor", p: 34, w: 12, d: 12, l: 10, gd: 11, pts: 48 },
+                    { pos: 8, team: "Gençlerbirliği", p: 34, w: 12, d: 10, l: 12, gd: 2, pts: 46 },
+                    { pos: 9, team: "İstanbulspor", p: 34, w: 12, d: 7, l: 15, gd: -2, pts: 43 },
+                    { pos: 10, team: "Samsunspor", p: 34, w: 11, d: 8, l: 15, gd: -15, pts: 41 }
+                ]
+            },
+            {
+                season: "1997-98",
+                star: { name: "Jay-Jay Okocha", pos: "Ofansif Orta Saha", note: "Top tekniği ve efsanevi frikikleriyle Türk futboluna damga vurdu." },
+                table: [
+                    { pos: 1, team: "Galatasaray", p: 34, w: 23, d: 6, l: 5, gd: 43, pts: 75 },
+                    { pos: 2, team: "Fenerbahçe", p: 34, w: 21, d: 8, l: 5, gd: 36, pts: 71 },
+                    { pos: 3, team: "Trabzonspor", p: 34, w: 19, d: 9, l: 6, gd: 23, pts: 66 },
+                    { pos: 4, team: "İstanbulspor", p: 34, w: 14, d: 12, l: 8, gd: 13, pts: 54 },
+                    { pos: 5, team: "Samsunspor", p: 34, w: 14, d: 7, l: 13, gd: 0, pts: 49 },
+                    { pos: 6, team: "Beşiktaş", p: 34, w: 13, d: 9, l: 12, gd: 17, pts: 48 },
+                    { pos: 7, team: "Altay", p: 34, w: 12, d: 11, l: 11, gd: -7, pts: 47 },
+                    { pos: 8, team: "Bursaspor", p: 34, w: 12, d: 9, l: 13, gd: -4, pts: 45 },
+                    { pos: 9, team: "Kardemir Karabükspor", p: 34, w: 13, d: 5, l: 16, gd: -16, pts: 44 },
+                    { pos: 10, team: "Kocaelispor", p: 34, w: 12, d: 7, l: 15, gd: -7, pts: 43 }
+                ]
+            },
+            {
+                season: "1996-97",
+                star: { name: "Jay-Jay Okocha", pos: "Ofansif Orta Saha", note: "Süper Lig'e adım attığı ilk sezonda çalımları ve golleriyle büyüledi." },
+                table: [
+                    { pos: 1, team: "Galatasaray", p: 34, w: 25, d: 7, l: 2, gd: 60, pts: 82 },
+                    { pos: 2, team: "Beşiktaş", p: 34, w: 22, d: 8, l: 4, gd: 62, pts: 74 },
+                    { pos: 3, team: "Fenerbahçe", p: 34, w: 22, d: 7, l: 5, gd: 59, pts: 73 },
+                    { pos: 4, team: "Trabzonspor", p: 34, w: 22, d: 6, l: 6, gd: 37, pts: 72 },
+                    { pos: 5, team: "Bursaspor", p: 34, w: 17, d: 8, l: 9, gd: 22, pts: 59 },
+                    { pos: 6, team: "İstanbulspor", p: 34, w: 16, d: 7, l: 11, gd: 16, pts: 55 },
+                    { pos: 7, team: "Kocaelispor", p: 34, w: 12, d: 12, l: 10, gd: 5, pts: 48 },
+                    { pos: 8, team: "Gaziantepspor", p: 34, w: 13, d: 8, l: 13, gd: 0, pts: 47 },
+                    { pos: 9, team: "Samsunspor", p: 34, w: 12, d: 9, l: 13, gd: -12, pts: 45 },
+                    { pos: 10, team: "Antalyaspor", p: 34, w: 13, d: 6, l: 15, gd: -13, pts: 45 }
+                ]
+            }
+        ];
+
+        // Uygulama Durumu
+        let currentIndex = 0; // 0 = 2025-26
+
+        // ==========================================
+        // ÖZET İSTATİSTİK KARTLARINI HESAPLA & ÇİZ
+        // ==========================================
+        function renderSummaryStats() {
+            let titles = 0;
+            let runnersUp = 0;
+            let maxPts = 0;
+            let maxPtsSeason = "";
+            let topThree = 0;
+
+            seasonsData.forEach(s => {
+                const fb = s.table.find(t => t.team === "Fenerbahçe");
+                if (!fb) return;
+                if (fb.pos === 1) titles++;
+                if (fb.pos === 2) runnersUp++;
+                if (fb.pos <= 3) topThree++;
+                if (fb.pts > maxPts) {
+                    maxPts = fb.pts;
+                    maxPtsSeason = s.season;
+                }
+            });
+
+            const cards = [
+                { label: "Şampiyonluk", value: titles, sub: "1996-2026 Arası", color: "text-fb-yellow" },
+                { label: "İkincilik", value: runnersUp, sub: "Zirve Takibi", color: "text-white" },
+                { label: "İlk 3 Bitirme", value: `${topThree}/30`, sub: "Sezon İstikrarı", color: "text-fb-gold" },
+                { label: "En Yüksek Puan", value: maxPts, sub: `${maxPtsSeason} Sezonu`, color: "text-emerald-400" }
+            ];
+
+            const container = document.getElementById("summaryCards");
+            container.innerHTML = cards.map(c => `
+                <div class="bg-fb-dark/90 border border-white/10 rounded-2xl p-4 sm:p-5 shadow-lg hover:border-fb-yellow/40 transition-colors">
+                    <p class="text-xs font-bold uppercase tracking-wider text-slate-400">${c.label}</p>
+                    <p class="text-3xl sm:text-4xl font-black mt-1 ${c.color}">${c.value}</p>
+                    <p class="text-[11px] font-medium text-slate-400 mt-1">${c.sub}</p>
+                </div>
+            `).join("");
+        }
+
+        // ==========================================
+        // SEZON SEÇİCİ (ZAMAN ÇİZELGESİ)
+        // ==========================================
+        function renderTimeline() {
+            const timeline = document.getElementById("seasonTimeline");
+            timeline.innerHTML = seasonsData.map((s, idx) => {
+                const isActive = idx === currentIndex;
+                const fb = s.table.find(t => t.team === "Fenerbahçe");
+                const isChamp = fb && fb.pos === 1;
+                return `
+                    <button 
+                        onclick="selectSeason(${idx})"
+                        id="season-btn-${idx}"
+                        class="shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer border flex items-center gap-1.5
+                        ${isActive 
+                            ? 'bg-fb-yellow text-fb-darker border-fb-yellow shadow-md shadow-fb-yellow/20 scale-105' 
+                            : 'bg-fb-navy/70 text-slate-200 border-white/10 hover:border-fb-yellow/50 hover:text-white'}"
+                    >
+                        <span>${s.season}</span>
+                        ${isChamp ? `<span title="Şampiyon" class="text-[11px]">🏆</span>` : ''}
+                    </button>
+                `;
+            }).join("");
+
+            // Aktif butonu görünür alana kaydır
+            const activeBtn = document.getElementById(`season-btn-${currentIndex}`);
+            if (activeBtn) {
+                activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+            }
+        }
+
+        // ==========================================
+        // SEÇİLİ SEZONU GÖSTER (YILDIZ + TABLO)
+        // ==========================================
+        function renderSeasonDetails() {
+            const data = seasonsData[currentIndex];
+            const fb = data.table.find(t => t.team === "Fenerbahçe");
+
+            // Sezonun Yıldızı Kartı
+            document.getElementById("starSeasonBadge").textContent = `${data.season} Sezonu`;
+            document.getElementById("starPositionBadge").textContent = data.star.pos;
+            document.getElementById("starPlayerName").textContent = data.star.name;
+            document.getElementById("starPlayerNote").textContent = data.star.note;
+            document.getElementById("fbSeasonRankBadge").textContent = fb ? `${fb.pos}.` : "-";
+
+            // Tablo Başlığı
+            document.getElementById("tableSeasonTitle").textContent = data.season;
+
+            // Puan Durumu Satırları
+            const tbody = document.getElementById("standingsBody");
+            tbody.innerHTML = data.table.map(row => {
+                const isFB = row.team === "Fenerbahçe";
+                const isChamp = row.pos === 1;
+                const gdFormatted = row.gd > 0 ? `+${row.gd}` : row.gd;
+
+                return `
+                    <tr class="transition-colors ${isFB ? 'fb-row-highlight font-bold text-white' : 'hover:bg-white/5 text-slate-200'}">
+                        <td class="py-3 px-3 sm:px-4 text-center font-extrabold ${isChamp ? 'text-fb-yellow' : ''}">
+                            <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg ${isChamp ? 'bg-fb-yellow/20 text-fb-yellow' : isFB ? 'bg-fb-yellow text-fb-darker' : 'bg-white/5 text-slate-300'}">
+                                ${row.pos}
+                            </span>
+                        </td>
+                        <td class="py-3 px-3 sm:px-4">
+                            <div class="flex items-center gap-2">
+                                <span class="${isFB ? 'text-fb-yellow font-black tracking-wide' : 'font-semibold'}">${row.team}</span>
+                                ${isChamp ? `
+                                    <svg class="w-4 h-4 text-fb-yellow shrink-0" viewBox="0 0 24 24" fill="currentColor" title="Şampiyon">
+                                        <path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94A5.01 5.01 0 0011 15.9V19H7v2h10v-2h-4v-3.1a5.01 5.01 0 003.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1z"/>
+                                    </svg>
+                                ` : ''}
+                                ${isFB && !isChamp ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-fb-yellow/20 text-fb-yellow font-bold">FB</span>` : ''}
+                            </div>
+                        </td>
+                        <td class="py-3 px-2 sm:px-3 text-center">${row.p}</td>
+                        <td class="py-3 px-2 sm:px-3 text-center text-emerald-300">${row.w}</td>
+                        <td class="py-3 px-2 sm:px-3 text-center text-slate-300">${row.d}</td>
+                        <td class="py-3 px-2 sm:px-3 text-center text-rose-300">${row.l}</td>
+                        <td class="py-3 px-2 sm:px-3 text-center ${row.gd >= 0 ? 'text-slate-200' : 'text-rose-400'}">${gdFormatted}</td>
+                        <td class="py-3 px-3 sm:px-4 text-center font-black text-base ${isFB ? 'text-fb-yellow' : 'text-white'}">${row.pts}</td>
+                    </tr>
+                `;
+            }).join("");
+
+            // Önceki/Sonraki buton durumları
+            document.getElementById("prevSeasonBtn").disabled = currentIndex === seasonsData.length - 1;
+            document.getElementById("nextSeasonBtn").disabled = currentIndex === 0;
+            document.getElementById("prevSeasonBtn").classList.toggle("opacity-40", currentIndex === seasonsData.length - 1);
+            document.getElementById("nextSeasonBtn").classList.toggle("opacity-40", currentIndex === 0);
+        }
+
+        // ==========================================
+        // 30 YILLIK SIRALAMA GRAFİĞİ (SVG)
+        // ==========================================
+        function renderRankChart() {
+            const container = document.getElementById("rankChartContainer");
+            const chronological = [...seasonsData].reverse(); // 1996-97 -> 2025-26
+
+            const width = 920;
+            const height = 240;
+            const padLeft = 36;
+            const padRight = 24;
+            const padTop = 24;
+            const padBottom = 42;
+            const maxRank = 8; // Grafik Y ekseni 1-8 arası
+
+            const xStep = (width - padLeft - padRight) / (chronological.length - 1);
+            const yScale = (rank) => {
+                const clamped = Math.min(Math.max(rank, 1), maxRank);
+                return padTop + ((clamped - 1) / (maxRank - 1)) * (height - padTop - padBottom);
+            };
+
+            let gridLines = "";
+            for (let r = 1; r <= maxRank; r++) {
+                const y = yScale(r);
+                gridLines += `
+                    <line x1="${padLeft}" y1="${y}" x2="${width - padRight}" y2="${y}" stroke="rgba(255,255,255,0.08)" stroke-dasharray="${r === 1 ? '0' : '4 4'}" />
+                    <text x="${padLeft - 10}" y="${y + 4}" fill="${r === 1 ? '#FFED00' : '#94a3b8'}" font-size="11" font-weight="${r === 1 ? '800' : '500'}" text-anchor="end">${r}.</text>
+                `;
+            }
+
+            const points = chronological.map((s, i) => {
+                const fb = s.table.find(t => t.team === "Fenerbahçe");
+                const rank = fb ? fb.pos : 1;
+                return {
+                    x: padLeft + i * xStep,
+                    y: yScale(rank),
+                    rank,
+                    season: s.season,
+                    originalIndex: seasonsData.length - 1 - i
+                };
+            });
+
+            const polylinePts = points.map(p => `${p.x},${p.y}`).join(" ");
+            const areaPts = `${padLeft},${height - padBottom} ${polylinePts} ${width - padRight},${height - padBottom}`;
+
+            const circles = points.map(p => {
+                const isSelected = p.originalIndex === currentIndex;
+                const isChamp = p.rank === 1;
+                return `
+                    <g class="cursor-pointer group" onclick="selectSeason(${p.originalIndex})">
+                        <circle cx="${p.x}" cy="${p.y}" r="${isSelected ? 7 : isChamp ? 5 : 3.5}" 
+                                fill="${isSelected ? '#FFFFFF' : isChamp ? '#FFED00' : '#FBC02D'}" 
+                                stroke="#002B5C" stroke-width="2" />
+                        <title>${p.season}: ${p.rank}. sıra</title>
+                        ${(p.originalIndex % 3 === 0 || isSelected) ? `
+                            <text x="${p.x}" y="${height - padBottom + 18}" fill="${isSelected ? '#FFED00' : '#94a3b8'}" font-size="9.5" font-weight="${isSelected ? '800' : '500'}" text-anchor="middle">
+                                ${p.season.slice(2, 4)}-${p.season.slice(5, 7)}
+                            </text>
+                        ` : ''}
+                    </g>
+                `;
+            }).join("");
+
+            container.innerHTML = `
+                <svg viewBox="0 0 ${width} ${height}" class="w-full h-full overflow-visible">
+                    <defs>
+                        <linearGradient id="fbAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#FFED00" stop-opacity="0.28"/>
+                            <stop offset="100%" stop-color="#002B5C" stop-opacity="0.02"/>
+                        </linearGradient>
+                    </defs>
+                    ${gridLines}
+                    <polygon points="${areaPts}" fill="url(#fbAreaGrad)" />
+                    <polyline fill="none" stroke="#FFED00" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="${polylinePts}" />
+                    ${circles}
+                </svg>
+            `;
+        }
+
+        // ==========================================
+        // ETKİLEŞİM FONKSİYONLARI
+        // ==========================================
+        function selectSeason(idx) {
+            currentIndex = idx;
+            renderTimeline();
+            renderSeasonDetails();
+            renderRankChart();
+        }
+
+        document.getElementById("prevSeasonBtn").addEventListener("click", () => {
+            if (currentIndex < seasonsData.length - 1) {
+                selectSeason(currentIndex + 1);
+            }
+        });
+
+        document.getElementById("nextSeasonBtn").addEventListener("click", () => {
+            if (currentIndex > 0) {
+                selectSeason(currentIndex - 1);
+            }
+        });
+
+        // Başlangıçta Yükle
+        window.onload = function () {
+            renderSummaryStats();
+            renderTimeline();
+            renderSeasonDetails();
+            renderRankChart();
+        };
+    </script>
+</body>
+</html>
