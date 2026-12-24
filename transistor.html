@@ -1,177 +1,1059 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NPN ve PNP Transistör Simülasyonu</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f4f6f8;color:#17202a}
-main{max-width:900px;margin:auto;padding:20px}
-h1{text-align:center}
-.card{background:#fff;border-radius:16px;padding:20px;margin:16px 0;box-shadow:0 2px 12px rgba(0,0,0,.08)}
-.buttons{display:flex;gap:12px;justify-content:center}
-button{padding:12px 30px;border:0;border-radius:999px;font-size:18px;cursor:pointer;background:#dfe6ec}
-button.active{background:#1565c0;color:#fff}
-label{display:block;margin:18px 0 6px;font-weight:bold}
-input[type=range]{width:100%}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
-.value{background:#eef4f8;border-radius:12px;padding:14px;text-align:center}
-.value b{display:block;font-size:22px;margin-top:6px}
-#region{text-align:center;font-size:22px;font-weight:bold;padding:14px;border-radius:12px;background:#e8f5e9}
-#lamp{width:54px;height:54px;border-radius:50%;margin:14px auto;border:2px solid #999;background:rgba(255,176,0,.1)}
-svg{display:block;margin:auto;max-width:100%}
-svg text{font-size:14px;fill:#17202a}
-.center{text-align:center}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NPN & PNP Transistör Laboratuvarı ve Uç Tespiti</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        lab: {
+                            950: '#060b14',
+                            900: '#0b1120',
+                            800: '#131c31',
+                            700: '#1e293b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #060b14;
+            color: #e2e8f0;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Özel Range Slider Tasarımı */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 8px;
+            border-radius: 999px;
+            background: #1e293b;
+            border: 1px solid #334155;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 22px;
+            width: 22px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 3px solid #0f172a;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.7);
+            margin-top: -8px;
+            transition: transform 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+
+        /* Dijital LCD Ekran Efekti */
+        .lcd-screen {
+            background: linear-gradient(180deg, #8da389 0%, #7d9678 100%);
+            color: #122111;
+            box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.35);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Akış Şeması Vurgulama (Highlight) Stilleri */
+        .flow-node {
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .flow-dimmed {
+            opacity: 0.28;
+            filter: grayscale(60%);
+        }
+        .flow-active-npn {
+            opacity: 1 !important;
+            filter: none !important;
+            border-color: #ef4444 !important;
+            box-shadow: 0 0 20px rgba(239, 68, 68, 0.35), inset 0 0 12px rgba(239, 68, 68, 0.15);
+            transform: translateY(-2px);
+        }
+        .flow-active-pnp {
+            opacity: 1 !important;
+            filter: none !important;
+            border-color: #38bdf8 !important;
+            box-shadow: 0 0 20px rgba(56, 189, 248, 0.35), inset 0 0 12px rgba(56, 189, 248, 0.15);
+            transform: translateY(-2px);
+        }
+        .flow-active-common {
+            opacity: 1 !important;
+            filter: none !important;
+            border-color: #f59e0b !important;
+            box-shadow: 0 0 18px rgba(245, 158, 11, 0.3);
+        }
+
+        /* SVG Akım Yolu Çizgileri */
+        .wire-base {
+            fill: none;
+            stroke: #334155;
+            stroke-width: 4;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+        .current-flow-ib {
+            fill: none;
+            stroke: #fbbf24;
+            stroke-width: 4;
+            stroke-dasharray: 6 14;
+            stroke-linecap: round;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+        .current-flow-ic {
+            fill: none;
+            stroke: #38bdf8;
+            stroke-width: 5;
+            stroke-dasharray: 8 14;
+            stroke-linecap: round;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+        .current-flow-ie {
+            fill: none;
+            stroke: #34d399;
+            stroke-width: 5.5;
+            stroke-dasharray: 8 14;
+            stroke-linecap: round;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        /* Yumuşak Arka Plan Izgarası */
+        .lab-grid {
+            background-image: radial-gradient(rgba(56, 189, 248, 0.08) 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+    </style>
 </head>
-<body>
-<main>
-<h1>NPN ve PNP Transistör Simülasyonu</h1>
+<body class="lab-grid min-h-screen antialiased selection:bg-sky-500/30 selection:text-sky-200">
 
-<div class="buttons">
-<button id="btnNpn" class="active" type="button">NPN</button>
-<button id="btnPnp" type="button">PNP</button>
-</div>
+    <!-- Üst Gezinme Çubuğu (Header) -->
+    <header class="sticky top-0 z-50 border-b border-slate-800/80 bg-lab-950/85 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/20">
+                    <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="9" stroke-opacity="0.4"/>
+                        <line x1="9" y1="7" x2="9" y2="17" stroke-width="2.5"/>
+                        <line x1="3" y1="12" x2="9" y2="12"/>
+                        <line x1="9" y1="10" x2="16" y2="6"/>
+                        <line x1="9" y1="14" x2="16" y2="18"/>
+                        <polyline points="13 18 16 18 15 15"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white">Transistör Laboratuvarı</h1>
+                    <p class="text-xs text-slate-400">Elektrik-Elektronik Teknolojisi İnteraktif Eğitim Modülü</p>
+                </div>
+            </div>
+            <nav class="flex items-center gap-2 text-sm font-medium">
+                <a href="#bolum-1" class="px-3.5 py-2 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-sky-300 transition">1. Çalışma Simülasyonu</a>
+                <a href="#bolum-2" class="px-3.5 py-2 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-amber-300 transition">2. Multimetre Akış Şeması</a>
+            </nav>
+        </div>
+    </header>
 
-<section class="card">
-<svg viewBox="0 0 340 230" width="340" height="230" aria-label="Transistör şeması">
-<path d="M170 10 V55 L125 88" stroke="#17202a" stroke-width="3" fill="none"/>
-<path d="M125 75 V145" stroke="#17202a" stroke-width="4" fill="none"/>
-<path d="M30 110 H125" stroke="#17202a" stroke-width="3" fill="none"/>
-<path d="M125 132 L170 165 V215" stroke="#17202a" stroke-width="3" fill="none"/>
-<polygon id="arrowNpn" points="156,150 170,165 151,163" fill="#17202a"/>
-<polygon id="arrowPnp" points="141,141 125,132 144,127" fill="#17202a" style="display:none"/>
-<text id="topLabel" x="180" y="24"></text>
-<text id="topTerm" x="180" y="62"></text>
-<text x="5" y="98">B (Baz)</text>
-<text id="bottomTerm" x="180" y="172"></text>
-<text id="bottomLabel" x="180" y="218"></text>
-</svg>
-<div id="lamp"></div>
-<p class="center">Lamba parlaklığı kolektör akımını gösterir.</p>
-<p id="note" class="center"></p>
-</section>
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-14">
 
-<section class="card">
-<label>Baz akımı Ib: <span id="ibVal"></span></label>
-<input id="ib" type="range" min="0" max="100" step="1" value="20">
+        <!-- =====================================================================
+             BÖLÜM 1: İNTERAKTİF NPN & PNP TRANSİSTÖR ÇALIŞMA MANTIĞI SİMÜLASYONU
+             ===================================================================== -->
+        <section id="bolum-1" class="space-y-6">
+            <!-- Bölüm Başlığı ve Tip Seçici -->
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-800 pb-5">
+                <div>
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-sky-500/15 text-sky-400 border border-sky-500/30 mb-2">
+                        BÖLÜM 1 • İNTERAKTİF SİMÜLASYON
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">NPN ve PNP Transistör Çalışma Mantığı</h2>
+                    <p class="text-slate-400 text-sm sm:text-base mt-1">Beyz tetiklemesini değiştirerek kesim, aktif ve doyum bölgelerini canlı gözlemleyin.</p>
+                </div>
 
-<label>Besleme gerilimi Vcc: <span id="vccVal"></span></label>
-<input id="vcc" type="range" min="3" max="12" step="0.5" value="9">
+                <!-- NPN / PNP Geçiş Butonları -->
+                <div class="inline-flex p-1 rounded-xl bg-lab-800 border border-slate-700/80 self-start md:self-auto">
+                    <button id="btn-npn" onclick="setTransistorType('NPN')" class="px-5 py-2.5 rounded-lg text-sm font-bold transition-all bg-sky-500 text-slate-950 shadow-md shadow-sky-500/25">
+                        NPN Transistör
+                    </button>
+                    <button id="btn-pnp" onclick="setTransistorType('PNP')" class="px-5 py-2.5 rounded-lg text-sm font-bold transition-all text-slate-300 hover:text-white">
+                        PNP Transistör
+                    </button>
+                </div>
+            </div>
 
-<label>Kolektör direnci Rc: <span id="rcVal"></span></label>
-<input id="rc" type="range" min="100" max="2000" step="10" value="470">
+            <!-- Ana Simülasyon Izgarası -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                
+                <!-- SOL PANEL: Etkileşimli Devre Şeması (SVG) -->
+                <div class="lg:col-span-7 bg-lab-900 border border-slate-800 rounded-2xl p-4 sm:p-6 flex flex-col justify-between shadow-xl">
+                    <!-- Üst Araç Çubuğu -->
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                        <div class="flex items-center gap-2">
+                            <span id="circuit-badge" class="px-3 py-1 rounded-lg text-xs font-bold bg-sky-500/20 text-sky-300 border border-sky-500/30">
+                                NPN Ortak Emiterli Devre
+                            </span>
+                        </div>
+                        <!-- İç Yarı İletken Yapısı Toggle -->
+                        <label class="inline-flex items-center gap-2.5 cursor-pointer select-none bg-lab-800 px-3 py-1.5 rounded-xl border border-slate-700 hover:border-slate-600 transition">
+                            <input type="checkbox" id="toggle-semiconductor" onchange="updateSimulation()" class="sr-only peer">
+                            <div class="w-9 h-5 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all relative peer-checked:bg-indigo-500"></div>
+                            <span class="text-xs font-semibold text-slate-300">İç Yarı İletken Yapısı (N-P-N / P-N-P)</span>
+                        </label>
+                    </div>
 
-<label>Akım kazancı beta: <span id="betaVal"></span></label>
-<input id="beta" type="range" min="50" max="400" step="10" value="200">
-</section>
+                    <!-- SVG Devre Alanı -->
+                    <div class="relative w-full bg-lab-950/90 rounded-xl border border-slate-800/90 overflow-hidden flex items-center justify-center p-2">
+                        <svg id="circuit-svg" viewBox="0 0 600 420" class="w-full h-auto max-h-[430px] select-none">
+                            <defs>
+                                <!-- LED Parlama Filtresi -->
+                                <filter id="led-glow" x="-50%" y="-50%" width="200%" height="200%">
+                                    <feGaussianBlur stdDeviation="8" result="blur" />
+                                    <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                                </filter>
+                                <!-- Ok Uçları -->
+                                <marker id="arrow-ib" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" />
+                                </marker>
+                                <marker id="arrow-ic" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+                                </marker>
+                            </defs>
 
-<section class="card">
-<div id="region"></div>
-<div class="grid" style="margin-top:14px">
-<div class="value">Ib<b id="outIb"></b></div>
-<div class="value">Ic<b id="outIc"></b></div>
-<div class="value">Ie<b id="outIe"></b></div>
-<div class="value"><span id="vceName">Vce</span><b id="outVce"></b></div>
-<div class="value"><span id="vbeName">Vbe</span><b id="outVbe"></b></div>
-</div>
-</section>
-</main>
+                            <!-- Besleme Hatları Etiketleri -->
+                            <g id="power-rails">
+                                <!-- +5V Vcc Hattı -->
+                                <line x1="60" y1="35" x2="520" y2="35" stroke="#ef4444" stroke-width="3" stroke-opacity="0.6" stroke-dasharray="6 4"/>
+                                <rect x="255" y="16" width="90" height="24" rx="6" fill="#450a0a" stroke="#ef4444" stroke-width="1.5"/>
+                                <text x="300" y="32" text-anchor="middle" fill="#fca5a5" font-size="12" font-weight="700" font-family="JetBrains Mono">+Vcc (+5V)</text>
 
-<script>
-let type = "NPN";
-const $ = id => document.getElementById(id);
-const fmt = (n, d) => n.toFixed(d).replace(".", ",");
+                                <!-- GND Hattı -->
+                                <line x1="60" y1="385" x2="520" y2="385" stroke="#64748b" stroke-width="3" stroke-opacity="0.6"/>
+                                <!-- GND Sembolü -->
+                                <line x1="390" y1="385" x2="390" y2="398" stroke="#94a3b8" stroke-width="3"/>
+                                <line x1="376" y1="398" x2="404" y2="398" stroke="#94a3b8" stroke-width="3"/>
+                                <line x1="381" y1="404" x2="399" y2="404" stroke="#94a3b8" stroke-width="2.5"/>
+                                <line x1="386" y1="410" x2="394" y2="410" stroke="#94a3b8" stroke-width="2"/>
+                                <text x="415" y="405" fill="#94a3b8" font-size="11" font-weight="700" font-family="JetBrains Mono">GND (0V)</text>
+                            </g>
 
-function update() {
-  const ibUa = Number($("ib").value);
-  const vcc = Number($("vcc").value);
-  const rc = Number($("rc").value);
-  const beta = Number($("beta").value);
+                            <!-- ================= DEVRE TELLERİ (TEMEL) ================= -->
+                            <!-- Sağ Ana Kol (Vcc -> Transistör -> GND) -->
+                            <path d="M 390 35 L 390 85" class="wire-base"/>
+                            <path d="M 390 135 L 390 175" class="wire-base"/>
+                            <path d="M 390 255 L 390 295" class="wire-base"/>
+                            <path d="M 390 345 L 390 385" class="wire-base"/>
 
-  $("ibVal").textContent = ibUa + " µA";
-  $("vccVal").textContent = fmt(vcc, 1) + " V";
-  $("rcVal").textContent = rc + " Ω";
-  $("betaVal").textContent = beta;
+                            <!-- Beyz Kontrol Kolu (Sol Taraf) -->
+                            <!-- Besleme bağlantısı (NPN'de Vb kaynağı, PNP'de GND'ye çekme) -->
+                            <path d="M 90 215 L 155 215" class="wire-base"/>
+                            <path d="M 205 215 L 250 215" class="wire-base"/>
+                            <path d="M 310 215 L 350 215" class="wire-base"/>
 
-  const ibMa = ibUa / 1000;
-  const icActiveMa = beta * ibMa;
-  const icSatMa = (vcc - 0.2) / rc * 1000;
-  let icMa = Math.min(icActiveMa, icSatMa);
-  let vce = vcc;
-  let region = "Kesim bölgesi";
-  let color = "#eceff1";
+                            <!-- ================= AKIM ANİMASYON YOLLARI ================= -->
+                            <!-- I_B Akım Yolu (JS ile yönü NPN/PNP'ye göre ayarlanır) -->
+                            <path id="flow-path-ib" d="M 90 215 L 350 215" class="current-flow-ib"/>
+                            <!-- I_C Akım Yolu -->
+                            <path id="flow-path-ic" d="M 390 35 L 390 185" class="current-flow-ic"/>
+                            <!-- I_E Akım Yolu -->
+                            <path id="flow-path-ie" d="M 390 245 L 390 385" class="current-flow-ie"/>
 
-  if (ibUa === 0) {
-    icMa = 0;
-    vce = vcc;
-  } else if (icActiveMa >= icSatMa) {
-    region = "Doyum bölgesi";
-    color = "#fff3e0";
-    vce = 0.2;
-  } else {
-    region = "Aktif bölge";
-    color = "#e8f5e9";
-    vce = vcc - icMa / 1000 * rc;
-  }
+                            <!-- ================= SOL TARAF: BEYZ KONTROL ELEMANLARI ================= -->
+                            <!-- V_B Gerilim Kaynağı Kutusu -->
+                            <g id="vb-source-group">
+                                <rect x="35" y="185" width="75" height="60" rx="10" fill="#0f172a" stroke="#fbbf24" stroke-width="2"/>
+                                <text x="72.5" y="207" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">V_B Kaynak</text>
+                                <text id="svg-vb-val" x="72.5" y="230" text-anchor="middle" fill="#fbbf24" font-size="14" font-weight="700" font-family="JetBrains Mono">0.0 V</text>
+                            </g>
 
-  const ieMa = icMa + ibMa;
-  const vbe = ibUa > 0 ? 0.7 : 0;
-  const ratio = icSatMa > 0 ? icMa / icSatMa : 0;
+                            <!-- Beyz Tetikleme Anahtarı (SW1) -->
+                            <g id="base-switch-group" class="cursor-pointer" onclick="toggleBaseSwitch()">
+                                <circle cx="155" cy="215" r="4" fill="#e2e8f0"/>
+                                <circle cx="205" cy="215" r="4" fill="#e2e8f0"/>
+                                <!-- Anahtar Kolu -->
+                                <line id="svg-switch-arm" x1="155" y1="215" x2="200" y2="192" stroke="#f8fafc" stroke-width="3.5" stroke-linecap="round"/>
+                                <text x="180" y="242" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="600">Anahtar</text>
+                                <text id="svg-switch-state" x="180" y="256" text-anchor="middle" fill="#f87171" font-size="10" font-weight="700">(AÇIK)</text>
+                            </g>
 
-  $("outIb").textContent = ibUa + " µA";
-  $("outIc").textContent = fmt(icMa, 2) + " mA";
-  $("outIe").textContent = fmt(ieMa, 2) + " mA";
-  $("outVce").textContent = fmt(vce, 2) + " V";
-  $("outVbe").textContent = fmt(vbe, 1) + " V";
-  $("region").textContent = region;
-  $("region").style.background = color;
-  $("lamp").style.background = "rgba(255,176,0," + (0.08 + ratio * 0.92) + ")";
-  $("lamp").style.boxShadow = "0 0 " + Math.round(ratio * 45) + "px rgba(255,176,0,.9)";
+                            <!-- Beyz Direnci (R_B = 10 kΩ) -->
+                            <g id="resistor-rb">
+                                <rect x="250" y="203" width="60" height="24" rx="4" fill="#1e293b" stroke="#94a3b8" stroke-width="2"/>
+                                <path d="M 255 215 L 262 208 L 270 222 L 278 208 L 286 222 L 294 208 L 302 215" fill="none" stroke="#cbd5e1" stroke-width="1.8"/>
+                                <text x="280" y="194" text-anchor="middle" fill="#cbd5e1" font-size="11" font-weight="600" font-family="JetBrains Mono">R_B = 10kΩ</text>
+                            </g>
 
-  if (type === "NPN") {
-    $("topLabel").textContent = "+Vcc: " + fmt(vcc, 1) + " V, Rc üzerinden";
-    $("topTerm").textContent = "C (Kolektör)";
-    $("bottomTerm").textContent = "E (Emiter)";
-    $("bottomLabel").textContent = "GND: 0 V";
-    $("vceName").textContent = "Vce";
-    $("vbeName").textContent = "Vbe";
-    $("arrowNpn").style.display = "block";
-    $("arrowPnp").style.display = "none";
-    $("note").textContent = "NPN: Baz akımı içeri girer. Aktif bölgede Ic = beta x Ib olur.";
-  } else {
-    $("topLabel").textContent = "+Vcc: " + fmt(vcc, 1) + " V";
-    $("topTerm").textContent = "E (Emiter)";
-    $("bottomTerm").textContent = "C (Kolektör)";
-    $("bottomLabel").textContent = "Rc üzerinden GND: 0 V";
-    $("vceName").textContent = "Vec";
-    $("vbeName").textContent = "Veb";
-    $("arrowNpn").style.display = "none";
-    $("arrowPnp").style.display = "block";
-    $("note").textContent = "PNP: Emiter, bazdan yaklaşık 0,7 V yüksek olmalı. Akım yönleri terstir.";
-  }
-}
+                            <!-- ================= ÜST VE ALT YÜK ELEMANLARI (LED & R_C) ================= -->
+                            <!-- NPN modunda ÜSTTE, PNP modunda ALTTA olacak şekilde iki grup tanımlayıp görünürlük değiştiriyoruz -->
+                            
+                            <!-- ÜST KONUM (NPN için LED + R_C burada) -->
+                            <g id="load-top">
+                                <!-- R_C Direnci -->
+                                <rect x="378" y="60" width="24" height="44" rx="4" fill="#1e293b" stroke="#94a3b8" stroke-width="2"/>
+                                <text x="412" y="86" fill="#cbd5e1" font-size="11" font-weight="600" font-family="JetBrains Mono">R_C</text>
+                                <!-- LED -->
+                                <circle id="led-glow-top" cx="390" cy="135" r="24" fill="#ef4444" opacity="0" filter="url(#led-glow)"/>
+                                <polygon id="led-body-top" points="376,123 404,123 390,147" fill="#450a0a" stroke="#f87171" stroke-width="2"/>
+                                <line x1="376" y1="147" x2="404" y2="147" stroke="#f87171" stroke-width="2.5"/>
+                                <text x="418" y="139" fill="#fca5a5" font-size="11" font-weight="700">LED Yükü</text>
+                            </g>
 
-$("btnNpn").addEventListener("click", () => {
-  type = "NPN";
-  $("btnNpn").classList.add("active");
-  $("btnPnp").classList.remove("active");
-  update();
-});
+                            <!-- ALT KONUM (PNP için LED + R_C burada) -->
+                            <g id="load-bottom" class="hidden">
+                                <!-- LED -->
+                                <circle id="led-glow-bottom" cx="390" cy="300" r="24" fill="#38bdf8" opacity="0" filter="url(#led-glow)"/>
+                                <polygon id="led-body-bottom" points="376,288 404,288 390,312" fill="#0c4a6e" stroke="#38bdf8" stroke-width="2"/>
+                                <line x1="376" y1="312" x2="404" y2="312" stroke="#38bdf8" stroke-width="2.5"/>
+                                <text x="418" y="304" fill="#7dd3fc" font-size="11" font-weight="700">LED Yükü</text>
+                                <!-- R_C Direnci -->
+                                <rect x="378" y="328" width="24" height="40" rx="4" fill="#1e293b" stroke="#94a3b8" stroke-width="2"/>
+                                <text x="412" y="352" fill="#cbd5e1" font-size="11" font-weight="600" font-family="JetBrains Mono">R_C</text>
+                            </g>
 
-$("btnPnp").addEventListener("click", () => {
-  type = "PNP";
-  $("btnPnp").classList.add("active");
-  $("btnNpn").classList.remove("active");
-  update();
-});
+                            <!-- ================= TRANSİSTÖR SEMBOLÜ (STANDART) ================= -->
+                            <g id="transistor-symbol">
+                                <!-- Dış Daire -->
+                                <circle cx="380" cy="215" r="38" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"/>
+                                <!-- Beyz Çubuğu -->
+                                <line x1="365" y1="192" x2="365" y2="238" stroke="#f8fafc" stroke-width="4" stroke-linecap="round"/>
+                                <!-- Beyz Girişi -->
+                                <line x1="342" y1="215" x2="365" y2="215" stroke="#f8fafc" stroke-width="3"/>
+                                <!-- Üst Bacak (NPN'de C, PNP'de E) -->
+                                <line x1="365" y1="203" x2="390" y2="185" stroke="#f8fafc" stroke-width="3"/>
+                                <line x1="390" y1="175" x2="390" y2="185" stroke="#f8fafc" stroke-width="3"/>
+                                <!-- Alt Bacak (NPN'de E, PNP'de C) -->
+                                <line x1="365" y1="227" x2="390" y2="245" stroke="#f8fafc" stroke-width="3"/>
+                                <line x1="390" y1="245" x2="390" y2="255" stroke="#f8fafc" stroke-width="3"/>
 
-document.querySelectorAll("input").forEach(el => {
-  el.addEventListener("input", update);
-});
+                                <!-- NPN Oku (Emiter'den DIŞARI - Alt bacakta) -->
+                                <polygon id="arrow-npn" points="390,245 377,242 384,232" fill="#38bdf8"/>
 
-update();
-</script>
+                                <!-- PNP Oku (Emiter'den İÇERİ - Üst bacakta) -->
+                                <polygon id="arrow-pnp" points="367,201 380,198 374,209" fill="#f43f5e" class="hidden"/>
+                            </g>
+
+                            <!-- ================= İÇ YARI İLETKEN YAPISI (N-P-N / P-N-P) ================= -->
+                            <g id="transistor-semiconductor" class="hidden">
+                                <!-- Dış Çerçeve -->
+                                <rect x="352" y="172" width="76" height="86" rx="10" fill="#0f172a" stroke="#6366f1" stroke-width="2.5"/>
+                                <!-- Üst Bölge -->
+                                <rect id="semi-top-rect" x="358" y="178" width="64" height="24" rx="4" fill="#1d4ed8"/>
+                                <text id="semi-top-text" x="390" y="194" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">N (C)</text>
+                                <!-- Orta Bölge (Beyz) -->
+                                <rect id="semi-mid-rect" x="358" y="204" width="64" height="22" rx="3" fill="#be123c"/>
+                                <text id="semi-mid-text" x="390" y="219" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800">P (B)</text>
+                                <!-- Alt Bölge -->
+                                <rect id="semi-bot-rect" x="358" y="228" width="64" height="24" rx="4" fill="#1d4ed8"/>
+                                <text id="semi-bot-text" x="390" y="244" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">N (E)</text>
+                            </g>
+
+                            <!-- B, C, E Uç Etiketleri -->
+                            <g font-family="JetBrains Mono" font-weight="700" font-size="14">
+                                <text x="330" y="205" fill="#fbbf24">B</text>
+                                <text id="label-top-pin" x="435" y="188" fill="#38bdf8">C (Kollektör)</text>
+                                <text id="label-bot-pin" x="435" y="252" fill="#34d399">E (Emiter)</text>
+                            </g>
+
+                            <!-- Canlı Akım Etiketleri (SVG Üzerinde) -->
+                            <g font-family="JetBrains Mono" font-size="11" font-weight="700">
+                                <text id="svg-ib-label" x="280" y="242" text-anchor="middle" fill="#fbbf24">I_B = 0 µA</text>
+                                <text id="svg-ic-label" x="470" y="110" fill="#38bdf8">I_C = 0.0 mA</text>
+                                <text id="svg-ie-label" x="470" y="330" fill="#34d399">I_E = 0.0 mA</text>
+                            </g>
+                        </svg>
+                    </div>
+
+                    <!-- Akım Renk Göstergesi (Lejant) -->
+                    <div class="flex flex-wrap items-center justify-center gap-4 mt-3 text-xs text-slate-400">
+                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-amber-400 inline-block"></span> Beyz Akımı (I_B)</span>
+                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-sky-400 inline-block"></span> Kollektör Akımı (I_C)</span>
+                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-emerald-400 inline-block"></span> Emiter Akımı (I_E)</span>
+                    </div>
+                </div>
+
+                <!-- SAĞ PANEL: Kontroller, Dijital Göstergeler ve Bilgi Paneli -->
+                <div class="lg:col-span-5 flex flex-col gap-5">
+                    
+                    <!-- 1. Kontrol Kartı -->
+                    <div class="bg-lab-900 border border-slate-800 rounded-2xl p-5 space-y-5 shadow-xl">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-300">Devre Kontrolleri</h3>
+                            <span class="text-xs font-mono text-slate-400 bg-slate-800 px-2.5 py-1 rounded-md">Kazanç β = 100</span>
+                        </div>
+
+                        <!-- Beyz Tetikleme Anahtarı -->
+                        <div class="flex items-center justify-between bg-lab-800/80 p-3.5 rounded-xl border border-slate-700/70">
+                            <div>
+                                <div class="text-sm font-bold text-white">Beyz Tetikleme Anahtarı</div>
+                                <div class="text-xs text-slate-400">Devreye tetikleme sinyali uygular</div>
+                            </div>
+                            <button id="btn-switch" onclick="toggleBaseSwitch()" class="px-4 py-2 rounded-lg text-xs font-bold transition-all bg-rose-500/20 text-rose-400 border border-rose-500/40 hover:bg-rose-500/30 min-w-[96px]">
+                                AÇIK (0)
+                            </button>
+                        </div>
+
+                        <!-- Beyz Gerilim/Akım Sürgüsü -->
+                        <div class="space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <label for="vb-slider" class="text-sm font-bold text-white">Beyz Kontrol Sürgüsü (<span id="slider-label-type">V_B</span>)</label>
+                                <span id="slider-val-display" class="font-mono text-sm font-bold text-amber-400 bg-amber-500/10 px-2.5 py-0.5 rounded-md border border-amber-500/20">0.00 V</span>
+                            </div>
+                            <input type="range" id="vb-slider" min="0" max="5" step="0.05" value="0" oninput="updateSimulation()" class="w-full">
+                            <div class="flex justify-between text-[11px] font-mono text-slate-400">
+                                <span id="slider-min-hint">0.0V (Kesim)</span>
+                                <span id="slider-mid-hint">0.7V - 2.7V (Aktif)</span>
+                                <span id="slider-max-hint">5.0V (Doyum)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2. Anlık Çalışma Bölgesi ve Açıklama -->
+                    <div id="region-card" class="bg-lab-900 border border-slate-800 rounded-2xl p-5 space-y-3 shadow-xl transition-colors">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Çalışma Bölgesi</span>
+                            <span id="region-badge" class="px-3 py-1 rounded-full text-xs font-extrabold tracking-wide bg-rose-500/20 text-rose-400 border border-rose-500/40">
+                                KESİM (YALITIM)
+                            </span>
+                        </div>
+                        <p id="region-desc" class="text-sm text-slate-300 leading-relaxed">
+                            Beyz anahtarı açık veya tetikleme gerilimi 0.7V altında. Transistör açık anahtar gibi davranır, kollektör akımı akmaz ve LED sönüktür.
+                        </p>
+                    </div>
+
+                    <!-- 3. Canlı Dijital Göstergeler -->
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="bg-lab-900 border border-slate-800 rounded-xl p-3.5">
+                            <div class="text-xs text-slate-400 font-medium">Beyz Akımı (I_B)</div>
+                            <div id="meter-ib" class="text-xl font-mono font-bold text-amber-400 mt-1">0 µA</div>
+                        </div>
+                        <div class="bg-lab-900 border border-slate-800 rounded-xl p-3.5">
+                            <div class="text-xs text-slate-400 font-medium">Kollektör Akımı (I_C)</div>
+                            <div id="meter-ic" class="text-xl font-mono font-bold text-sky-400 mt-1">0.0 mA</div>
+                        </div>
+                        <div class="bg-lab-900 border border-slate-800 rounded-xl p-3.5">
+                            <div class="text-xs text-slate-400 font-medium">Emiter Akımı (I_E)</div>
+                            <div id="meter-ie" class="text-xl font-mono font-bold text-emerald-400 mt-1">0.0 mA</div>
+                        </div>
+                        <div class="bg-lab-900 border border-slate-800 rounded-xl p-3.5">
+                            <div id="meter-vbe-title" class="text-xs text-slate-400 font-medium">Jonksiyon (V_BE)</div>
+                            <div id="meter-vbe" class="text-xl font-mono font-bold text-indigo-400 mt-1">0.00 V</div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- NPN vs PNP Kısa Karşılaştırma Kartı -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-lab-900/80 border border-slate-800 rounded-2xl p-5 flex gap-4 items-start">
+                    <div class="w-10 h-10 rounded-xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center shrink-0 font-mono font-bold text-sky-400">NPN</div>
+                    <div>
+                        <h4 class="font-bold text-white text-sm">NPN Transistör Mantığı</h4>
+                        <p class="text-xs sm:text-sm text-slate-400 mt-1 leading-relaxed">
+                            Sembolde ok <strong class="text-slate-200">Emiter'den dışarı</strong> doğrudur. İletime geçmesi için Beyz ucuna Emiter'e göre <strong class="text-amber-300">pozitif (+0.7V üzeri)</strong> gerilim uygulanır. Akım C'den E'ye doğru akar.
+                        </p>
+                    </div>
+                </div>
+                <div class="bg-lab-900/80 border border-slate-800 rounded-2xl p-5 flex gap-4 items-start">
+                    <div class="w-10 h-10 rounded-xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center shrink-0 font-mono font-bold text-rose-400">PNP</div>
+                    <div>
+                        <h4 class="font-bold text-white text-sm">PNP Transistör Mantığı</h4>
+                        <p class="text-xs sm:text-sm text-slate-400 mt-1 leading-relaxed">
+                            Sembolde ok <strong class="text-slate-200">Emiter'den içeri</strong> doğrudur. Emiter +Vcc'ye bağlıdır; iletime geçmesi için Beyz gerilimi Emiter'e göre <strong class="text-sky-300">düşürülür (GND'ye çekilir, V_EB ≥ 0.7V)</strong>. Akım E'den C'ye doğru akar.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             BÖLÜM 2: ÖLÇÜ ALETİ (MULTİMETRE) İLE B-E-C UÇ TESPİTİ AKIŞ ŞEMASI
+             ===================================================================== -->
+        <section id="bolum-2" class="space-y-6 pt-4">
+            <!-- Bölüm Başlığı ve Senaryo Vurgulama Seçici -->
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-slate-800 pb-5">
+                <div>
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30 mb-2">
+                        BÖLÜM 2 • ÖLÇÜM VE TESPİT REHBERİ
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Multimetre (Diyot Kademesi) ile Uç Tespiti Akış Şeması</h2>
+                    <p class="text-slate-400 text-sm sm:text-base mt-1">Bilinmeyen bir transistörün NPN/PNP tipini, Beyz-Emiter-Kollektör uçlarını ve sağlamlığını adım adım bulun.</p>
+                </div>
+
+                <!-- Bonus: Senaryo Vurgula Seçici -->
+                <div class="inline-flex flex-wrap p-1 rounded-xl bg-lab-800 border border-slate-700/80 gap-1 self-start lg:self-auto">
+                    <button id="scen-all" onclick="setScenario('all')" class="px-3.5 py-2 rounded-lg text-xs font-bold transition bg-amber-500 text-slate-950">
+                        Tüm Akış
+                    </button>
+                    <button id="scen-npn" onclick="setScenario('npn')" class="px-3.5 py-2 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white">
+                        Örnek: NPN Tespiti
+                    </button>
+                    <button id="scen-pnp" onclick="setScenario('pnp')" class="px-3.5 py-2 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white">
+                        Örnek: PNP Tespiti
+                    </button>
+                </div>
+            </div>
+
+            <!-- Akış Şeması ve Örnek Multimetre Paneli -->
+            <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+
+                <!-- SOL/ANA ALAN: Görsel Akış Şeması (Flowchart) -->
+                <div class="xl:col-span-8 bg-lab-900 border border-slate-800 rounded-2xl p-5 sm:p-8 shadow-xl">
+                    <div class="flex flex-col items-center space-y-4">
+
+                        <!-- ADIM 1: BAŞLANGIÇ -->
+                        <div id="node-start" class="flow-node w-full max-w-lg bg-slate-800/90 border-2 border-slate-600 rounded-2xl p-4 text-center">
+                            <span class="text-[11px] font-mono uppercase tracking-wider text-amber-400 font-bold">Adım 1 • Hazırlık</span>
+                            <h3 class="text-base font-bold text-white mt-0.5">Multimetreyi Diyot Kademesine (<span class="font-mono text-amber-300">-▷|-</span>) Al</h3>
+                            <p class="text-xs text-slate-300 mt-1">Transistör bacaklarını soldan sağa <strong>1, 2, 3</strong> şeklinde numaralandır.</p>
+                        </div>
+
+                        <!-- Aşağı Ok -->
+                        <div class="text-slate-500 font-bold text-xl leading-none">↓</div>
+
+                        <!-- KARAR 1: BEYZ VE TİP TESPİTİ -->
+                        <div class="w-full flex flex-col md:flex-row items-center justify-center gap-4">
+                            <!-- Karar Kutusu -->
+                            <div id="node-decision" class="flow-node w-full max-w-lg bg-indigo-950/60 border-2 border-indigo-500/70 rounded-2xl p-4 text-center relative">
+                                <span class="inline-block px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 text-[11px] font-bold mb-1">KARAR 1 • BEYZ TESPİTİ</span>
+                                <p class="text-sm font-semibold text-white">Bir probu bir bacağa sabitle, diğer probu kalan iki bacağa sırayla değdir.</p>
+                                <p class="text-xs text-indigo-200 mt-1.5 font-medium">Her iki bacakta da değer (500–800 mV) okunuyor mu?</p>
+                            </div>
+
+                            <!-- HAYIR Kolu (Geri Dönüş) -->
+                            <div id="node-no" class="flow-node md:w-52 bg-slate-800/70 border border-dashed border-rose-500/50 rounded-xl p-3 text-center">
+                                <span class="text-xs font-extrabold text-rose-400">HAYIR (OL / Tek Değer)</span>
+                                <p class="text-[11px] text-slate-300 mt-1">Sabit probu değiştir veya başka bir bacağa geçip tekrar dene ↺</p>
+                            </div>
+                        </div>
+
+                        <!-- EVET Ayrım Oku -->
+                        <div class="flex flex-col items-center w-full max-w-xl">
+                            <span class="px-3 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-xs font-extrabold border border-emerald-500/30">EVET (İki bacakta da değer okundu)</span>
+                            <div class="w-3/4 h-5 border-x-2 border-t-2 border-slate-600 rounded-t-xl mt-2"></div>
+                        </div>
+
+                        <!-- İKİ KOL: NPN (Sol) ve PNP (Sağ) -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full max-w-2xl">
+                            <!-- Sol Kol: NPN -->
+                            <div id="node-npn" class="flow-node bg-lab-800 border-2 border-slate-700 rounded-2xl p-4 text-center">
+                                <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-red-500/20 text-red-400 text-xs font-bold mb-2">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-red-500"></span> Sabit Prob KIRMIZI (+)
+                                </div>
+                                <h4 class="text-base font-extrabold text-white">Transistör Tipi: NPN</h4>
+                                <p class="text-xs text-slate-300 mt-1">Kırmızı probun sabit tutulduğu bacak <strong class="text-amber-300">BEYZ (B)</strong> ucudur.</p>
+                            </div>
+
+                            <!-- Sağ Kol: PNP -->
+                            <div id="node-pnp" class="flow-node bg-lab-800 border-2 border-slate-700 rounded-2xl p-4 text-center">
+                                <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-700 text-slate-200 text-xs font-bold mb-2 border border-slate-500">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-slate-950 border border-slate-400"></span> Sabit Prob SİYAH (-)
+                                </div>
+                                <h4 class="text-base font-extrabold text-white">Transistör Tipi: PNP</h4>
+                                <p class="text-xs text-slate-300 mt-1">Siyah probun sabit tutulduğu bacak <strong class="text-amber-300">BEYZ (B)</strong> ucudur.</p>
+                            </div>
+                        </div>
+
+                        <!-- Birleşme Oku -->
+                        <div class="flex flex-col items-center w-full max-w-xl">
+                            <div class="w-3/4 h-5 border-x-2 border-b-2 border-slate-600 rounded-b-xl"></div>
+                            <div class="text-slate-500 font-bold text-xl leading-none mt-1">↓</div>
+                        </div>
+
+                        <!-- ADIM 2: EMİTER VE KOLLEKTÖR TESPİTİ -->
+                        <div id="node-ec" class="flow-node w-full max-w-2xl bg-slate-800/90 border-2 border-slate-600 rounded-2xl p-5">
+                            <div class="text-center mb-3">
+                                <span class="text-[11px] font-mono uppercase tracking-wider text-sky-400 font-bold">Adım 2 • Bacak Karşılaştırması</span>
+                                <h3 class="text-base font-bold text-white">Emiter (E) ve Kollektör (C) Tespiti</h3>
+                                <p class="text-xs text-slate-300 mt-0.5">Sabit prob Beyz (B) ucunda kalırken, diğer iki bacakta okunan mV değerlerini karşılaştır:</p>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-left">
+                                <div class="bg-lab-950/70 border border-emerald-500/40 rounded-xl p-3">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-xs font-extrabold text-emerald-400">DAHA BÜYÜK DEĞER</span>
+                                        <span class="font-mono text-xs bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded">örn: 688 mV</span>
+                                    </div>
+                                    <div class="text-sm font-bold text-white mt-1.5">→ EMİTER (E) Ucudur</div>
+                                    <p class="text-[11px] text-slate-400 mt-1">Yoğun katkılama nedeniyle B-E jonksiyon gerilim düşümü birkaç mV daha yüksektir.</p>
+                                </div>
+                                <div class="bg-lab-950/70 border border-sky-500/40 rounded-xl p-3">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-xs font-extrabold text-sky-400">DAHA KÜÇÜK DEĞER</span>
+                                        <span class="font-mono text-xs bg-sky-500/20 text-sky-300 px-2 py-0.5 rounded">örn: 680 mV</span>
+                                    </div>
+                                    <div class="text-sm font-bold text-white mt-1.5">→ KOLLEKTÖR (C) Ucudur</div>
+                                    <p class="text-[11px] text-slate-400 mt-1">B-C jonksiyonu daha geniş yüzeyli ve az katkılı olduğu için gerilim düşümü hafifçe düşüktür.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Aşağı Ok -->
+                        <div class="text-slate-500 font-bold text-xl leading-none">↓</div>
+
+                        <!-- ADIM 3: SAĞLAMLIK KONTROLÜ -->
+                        <div id="node-health" class="flow-node w-full max-w-2xl bg-slate-800/90 border-2 border-slate-600 rounded-2xl p-5">
+                            <div class="text-center mb-3">
+                                <span class="text-[11px] font-mono uppercase tracking-wider text-emerald-400 font-bold">Adım 3 • Son Kontrol</span>
+                                <h3 class="text-base font-bold text-white">Sağlamlık Kontrolü</h3>
+                                <p class="text-xs text-slate-300 mt-0.5">Probları ters çevirip <strong>B-E</strong>, <strong>B-C</strong> ve her iki yönde <strong>C-E</strong> arası ölçüm yap:</p>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-center">
+                                <div class="bg-emerald-950/50 border border-emerald-500/40 rounded-xl p-3">
+                                    <div class="font-mono text-sm font-extrabold text-emerald-400">Ekranda "OL" (Açık Devre)</div>
+                                    <div class="text-xs text-emerald-200 mt-1 font-semibold">Transistör SAĞLAMDIR ✓</div>
+                                </div>
+                                <div class="bg-rose-950/50 border border-rose-500/40 rounded-xl p-3">
+                                    <div class="font-mono text-sm font-extrabold text-rose-400">Değer veya 000 (Kısa Devre)</div>
+                                    <div class="text-xs text-rose-200 mt-1 font-semibold">Transistör ARIZALIDIR ✕</div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- SAĞ ALAN: İnteraktif Dijital Multimetre Örnek Ekranı -->
+                <div class="xl:col-span-4 bg-lab-900 border border-slate-800 rounded-2xl p-5 shadow-xl sticky top-24 space-y-5">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-bold uppercase tracking-wider text-slate-300">Örnek Multimetre Ekranı</h3>
+                        <span id="dmm-mode-tag" class="px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-amber-500/20 text-amber-300">DİYOT (-▷|-)</span>
+                    </div>
+
+                    <!-- Multimetre Gövdesi -->
+                    <div class="bg-slate-800 border-4 border-slate-700 rounded-3xl p-4 shadow-inner space-y-4">
+                        <!-- LCD Ekran -->
+                        <div class="lcd-screen rounded-xl p-4 border-2 border-slate-900">
+                            <div class="flex justify-between text-[10px] font-bold opacity-75">
+                                <span>AUTO • DIODE</span>
+                                <span>-▷|- V</span>
+                            </div>
+                            <div id="dmm-reading" class="text-4xl font-bold text-right tracking-tight my-2">0.688 V</div>
+                            <div id="dmm-subtext" class="text-[11px] font-bold text-right opacity-80">B - E Jonksiyonu</div>
+                        </div>
+
+                        <!-- Örnek Ölçüm Adımları Seçici (Örnek Senaryo Aktifken) -->
+                        <div class="space-y-2">
+                            <div class="text-xs font-semibold text-slate-400">Örnek Ölçüm Değerleri:</div>
+                            <div class="grid grid-cols-1 gap-2">
+                                <button onclick="setDmmSample('be')" id="dmm-btn-be" class="w-full text-left px-3 py-2.5 rounded-xl bg-lab-900 hover:bg-slate-700/80 border border-emerald-500/40 transition flex items-center justify-between">
+                                    <div>
+                                        <div class="text-xs font-bold text-white">1. Ölçüm: Bacak 2 - Bacak 3</div>
+                                        <div id="dmm-probe-be" class="text-[11px] text-slate-400">Kırmızı(2) - Siyah(3) → EMİTER</div>
+                                    </div>
+                                    <span class="font-mono text-sm font-bold text-emerald-400">0.688 V</span>
+                                </button>
+                                <button onclick="setDmmSample('bc')" id="dmm-btn-bc" class="w-full text-left px-3 py-2.5 rounded-xl bg-lab-900 hover:bg-slate-700/80 border border-slate-700 transition flex items-center justify-between">
+                                    <div>
+                                        <div class="text-xs font-bold text-white">2. Ölçüm: Bacak 2 - Bacak 1</div>
+                                        <div id="dmm-probe-bc" class="text-[11px] text-slate-400">Kırmızı(2) - Siyah(1) → KOLLEKTÖR</div>
+                                    </div>
+                                    <span class="font-mono text-sm font-bold text-sky-400">0.680 V</span>
+                                </button>
+                                <button onclick="setDmmSample('rev')" id="dmm-btn-rev" class="w-full text-left px-3 py-2.5 rounded-xl bg-lab-900 hover:bg-slate-700/80 border border-slate-700 transition flex items-center justify-between">
+                                    <div>
+                                        <div class="text-xs font-bold text-white">3. Ölçüm: Ters & C-E Kontrolü</div>
+                                        <div id="dmm-probe-rev" class="text-[11px] text-slate-400">Ters problar & Bacak 1 - 3</div>
+                                    </div>
+                                    <span class="font-mono text-sm font-bold text-amber-400">OL</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Prob Girişleri Görseli -->
+                        <div class="flex items-center justify-around pt-2 border-t border-slate-700">
+                            <div class="flex flex-col items-center">
+                                <div class="w-7 h-7 rounded-full bg-red-600 border-4 border-slate-900 shadow"></div>
+                                <span class="text-[10px] font-mono text-red-400 mt-1 font-bold">VΩmA (+)</span>
+                            </div>
+                            <div class="flex flex-col items-center">
+                                <div class="w-7 h-7 rounded-full bg-slate-950 border-4 border-slate-600 shadow"></div>
+                                <span class="text-[10px] font-mono text-slate-400 mt-1 font-bold">COM (-)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Senaryo Bilgi Notu -->
+                    <div id="scenario-note" class="bg-lab-800/80 border border-slate-700 rounded-xl p-3.5 text-xs text-slate-300 leading-relaxed">
+                        Yukarıdan <strong>"Örnek: NPN Tespiti"</strong> veya <strong>"Örnek: PNP Tespiti"</strong> seçerek akış şemasındaki ilgili yolu canlı olarak vurgulayabilirsiniz.
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Alt Bilgi -->
+    <footer class="border-t border-slate-800/80 mt-12 py-6 text-center text-xs text-slate-500">
+        Elektrik-Elektronik Teknolojisi Eğitim Simülasyonu • NPN & PNP Transistörler ve Multimetre Ölçüm Rehberi
+    </footer>
+
+    <!-- =====================================================================
+         JAVASCRIPT: SİMÜLASYON FİZİĞİ, AKIM ANİMASYONU VE AKIŞ ŞEMASI KONTROLÜ
+         ===================================================================== -->
+    <script>
+        // --- SİMÜLASYON DURUM DEĞİŞKENLERİ ---
+        let transistorType = 'NPN'; // 'NPN' veya 'PNP'
+        let isSwitchClosed = false; // Beyz tetikleme anahtarı
+        let currentIB_uA = 0;       // Beyz akımı (µA)
+        let currentIC_mA = 0;       // Kollektör akımı (mA)
+        let currentIE_mA = 0;       // Emiter akımı (mA)
+        let dashOffsetIB = 0;
+        let dashOffsetIC = 0;
+        let dashOffsetIE = 0;
+
+        // Sabit Devre Parametreleri
+        const VCC = 5.0;            // Besleme gerilimi (V)
+        const V_BE_ON = 0.7;        // Silisyum jonksiyon eşik gerilimi (V)
+        const RB_KOHM = 10.0;       // Beyz direnci (kΩ)
+        const BETA = 100;           // Akım kazancı (hFE)
+        const IC_SAT_MA = 20.0;     // Doyum kollektör akımı (mA)
+
+        // --- TRANSİSTÖR TİPİ DEĞİŞTİRME (NPN / PNP) ---
+        function setTransistorType(type) {
+            transistorType = type;
+            const btnNpn = document.getElementById('btn-npn');
+            const btnPnp = document.getElementById('btn-pnp');
+            const slider = document.getElementById('vb-slider');
+
+            if (type === 'NPN') {
+                btnNpn.className = "px-5 py-2.5 rounded-lg text-sm font-bold transition-all bg-sky-500 text-slate-950 shadow-md shadow-sky-500/25";
+                btnPnp.className = "px-5 py-2.5 rounded-lg text-sm font-bold transition-all text-slate-300 hover:text-white";
+                
+                document.getElementById('circuit-badge').textContent = "NPN Ortak Emiterli Devre";
+                document.getElementById('circuit-badge').className = "px-3 py-1 rounded-lg text-xs font-bold bg-sky-500/20 text-sky-300 border border-sky-500/30";
+                
+                // Sürgü etiketleri
+                document.getElementById('slider-min-hint').textContent = "0.0V (Kesim)";
+                document.getElementById('slider-mid-hint').textContent = "0.7V - 2.7V (Aktif)";
+                document.getElementById('slider-max-hint').textContent = "5.0V (Doyum)";
+                document.getElementById('meter-vbe-title').textContent = "Jonksiyon (V_BE)";
+
+                // SVG Elemanları (NPN: LED üstte, ok dışarı)
+                document.getElementById('load-top').classList.remove('hidden');
+                document.getElementById('load-bottom').classList.add('hidden');
+                document.getElementById('arrow-npn').classList.remove('hidden');
+                document.getElementById('arrow-pnp').classList.add('hidden');
+                document.getElementById('label-top-pin').textContent = "C (Kollektör)";
+                document.getElementById('label-bot-pin').textContent = "E (Emiter)";
+
+                // Yarı iletken görünümü (N-P-N)
+                document.getElementById('semi-top-rect').setAttribute('fill', '#1d4ed8');
+                document.getElementById('semi-top-text').textContent = "N (C)";
+                document.getElementById('semi-mid-rect').setAttribute('fill', '#be123c');
+                document.getElementById('semi-mid-text').textContent = "P (B)";
+                document.getElementById('semi-bot-rect').setAttribute('fill', '#1d4ed8');
+                document.getElementById('semi-bot-text').textContent = "N (E)";
+
+                // Sürgüyü güvenli kesim değerine (0V) al
+                slider.value = 0;
+            } else {
+                btnPnp.className = "px-5 py-2.5 rounded-lg text-sm font-bold transition-all bg-rose-500 text-white shadow-md shadow-rose-500/25";
+                btnNpn.className = "px-5 py-2.5 rounded-lg text-sm font-bold transition-all text-slate-300 hover:text-white";
+                
+                document.getElementById('circuit-badge').textContent = "PNP Emiter +Vcc Bağlı Devre";
+                document.getElementById('circuit-badge').className = "px-3 py-1 rounded-lg text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30";
+
+                // Sürgü etiketleri (PNP'de V_B 5V'tan 0V'a düştükçe tetiklenir)
+                document.getElementById('slider-min-hint').textContent = "0.0V (Doyum / GND)";
+                document.getElementById('slider-mid-hint').textContent = "2.3V - 4.3V (Aktif)";
+                document.getElementById('slider-max-hint').textContent = "5.0V (Kesim)";
+                document.getElementById('meter-vbe-title').textContent = "Jonksiyon (V_EB)";
+
+                // SVG Elemanları (PNP: LED altta, ok içeri)
+                document.getElementById('load-top').classList.add('hidden');
+                document.getElementById('load-bottom').classList.remove('hidden');
+                document.getElementById('arrow-npn').classList.add('hidden');
+                document.getElementById('arrow-pnp').classList.remove('hidden');
+                document.getElementById('label-top-pin').textContent = "E (Emiter)";
+                document.getElementById('label-bot-pin').textContent = "C (Kollektör)";
+
+                // Yarı iletken görünümü (P-N-P)
+                document.getElementById('semi-top-rect').setAttribute('fill', '#be123c');
+                document.getElementById('semi-top-text').textContent = "P (E)";
+                document.getElementById('semi-mid-rect').setAttribute('fill', '#1d4ed8');
+                document.getElementById('semi-mid-text').textContent = "N (B)";
+                document.getElementById('semi-bot-rect').setAttribute('fill', '#be123c');
+                document.getElementById('semi-bot-text').textContent = "P (C)";
+
+                // Sürgüyü güvenli kesim değerine (5V) al
+                slider.value = 5;
+            }
+
+            updateSimulation();
+        }
+
+        // --- BEYZ ANAHTARI AÇ/KAPA ---
+        function toggleBaseSwitch() {
+            isSwitchClosed = !isSwitchClosed;
+            const btn = document.getElementById('btn-switch');
+            const arm = document.getElementById('svg-switch-arm');
+            const stateTxt = document.getElementById('svg-switch-state');
+
+            if (isSwitchClosed) {
+                btn.textContent = "KAPALI (1)";
+                btn.className = "px-4 py-2 rounded-lg text-xs font-bold transition-all bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 hover:bg-emerald-500/30 min-w-[96px]";
+                arm.setAttribute('y2', '215');
+                arm.setAttribute('stroke', '#34d399');
+                stateTxt.textContent = "(KAPALI)";
+                stateTxt.setAttribute('fill', '#34d399');
+            } else {
+                btn.textContent = "AÇIK (0)";
+                btn.className = "px-4 py-2 rounded-lg text-xs font-bold transition-all bg-rose-500/20 text-rose-400 border border-rose-500/40 hover:bg-rose-500/30 min-w-[96px]";
+                arm.setAttribute('y2', '192');
+                arm.setAttribute('stroke', '#f8fafc');
+                stateTxt.textContent = "(AÇIK)";
+                stateTxt.setAttribute('fill', '#f87171');
+            }
+
+            updateSimulation();
+        }
+
+        // --- ANA SİMÜLASYON HESAPLAMASI VE ARAYÜZ GÜNCELLEME ---
+        function updateSimulation() {
+            const vbVal = parseFloat(document.getElementById('vb-slider').value);
+            const showSemi = document.getElementById('toggle-semiconductor').checked;
+
+            // Sembol / İç Yapı Görünümü
+            document.getElementById('transistor-symbol').classList.toggle('hidden', showSemi);
+            document.getElementById('transistor-semiconductor').classList.toggle('hidden', !showSemi);
+
+            // Sürgü Değer Gösterimi
+            document.getElementById('slider-val-display').textContent = vbVal.toFixed(2) + " V";
+            document.getElementById('svg-vb-val').textContent = vbVal.toFixed(1) + " V";
+
+            // Etkili tetikleme gerilimi (NPN için V_B, PNP için Vcc - V_B)
+            let vDrive = (transistorType === 'NPN') ? vbVal : (VCC - vbVal);
+            let vJunction = 0;
+            let region = 'CUTOFF';
+
+            if (!isSwitchClosed || vDrive < V_BE_ON) {
+                // KESİM BÖLGESİ
+                region = 'CUTOFF';
+                currentIB_uA = 0;
+                currentIC_mA = 0;
+                currentIE_mA = 0;
+                vJunction = isSwitchClosed ? vDrive : 0;
+            } else {
+                // İletimde: Jonksiyon gerilimi ~0.7V sabitlenir
+                vJunction = V_BE_ON;
+                // I_B = (V_drive - 0.7V) / R_B (kΩ cinsinden bölersek mA, 1000 ile çarparsak µA)
+                currentIB_uA = ((vDrive - V_BE_ON) / RB_KOHM) * 1000;
+                let idealIC_mA = (currentIB_uA * BETA) / 1000;
+
+                if (idealIC_mA >= IC_SAT_MA) {
+                    // DOYUM (SATURASYON) BÖLGESİ
+                    region = 'SATURATION';
+                    currentIC_mA = IC_SAT_MA;
+                } else {
+                    // AKTİF BÖLGE (YÜKSELTEÇ)
+                    region = 'ACTIVE';
+                    currentIC_mA = idealIC_mA;
+                }
+                currentIE_mA = currentIC_mA + (currentIB_uA / 1000);
+            }
+
+            // Dijital Göstergeleri Güncelle
+            document.getElementById('meter-ib').textContent = Math.round(currentIB_uA) + " µA";
+            document.getElementById('meter-ic').textContent = currentIC_mA.toFixed(1) + " mA";
+            document.getElementById('meter-ie').textContent = currentIE_mA.toFixed(1) + " mA";
+            document.getElementById('meter-vbe').textContent = vJunction.toFixed(2) + " V";
+
+            // SVG Etiketlerini Güncelle
+            document.getElementById('svg-ib-label').textContent = `I_B = ${Math.round(currentIB_uA)} µA`;
+            document.getElementById('svg-ic-label').textContent = `I_C = ${currentIC_mA.toFixed(1)} mA`;
+            document.getElementById('svg-ie-label').textContent = `I_E = ${currentIE_mA.toFixed(1)} mA`;
+
+            // Çalışma Bölgesi Rozeti ve Açıklaması
+            const badge = document.getElementById('region-badge');
+            const desc = document.getElementById('region-desc');
+            const card = document.getElementById('region-card');
+
+            if (region === 'CUTOFF') {
+                badge.textContent = "KESİM (YALITIM)";
+                badge.className = "px-3 py-1 rounded-full text-xs font-extrabold tracking-wide bg-rose-500/20 text-rose-400 border border-rose-500/40";
+                card.className = "bg-lab-900 border border-rose-500/30 rounded-2xl p-5 space-y-3 shadow-xl transition-colors";
+                desc.textContent = !isSwitchClosed
+                    ? "Beyz anahtarı AÇIK konumda. Beyz akımı (I_B) akamadığı için transistör yalıtımdadır ve LED yanmaz."
+                    : (transistorType === 'NPN'
+                        ? "Beyz gerilimi 0.7V eşik değerinin altında (V_BE < 0.7V). Transistör açık anahtar gibi davranır, LED sönüktür."
+                        : "Beyz gerilimi Emiter'e (+5V) çok yakın (V_EB < 0.7V). PNP transistörü tetiklemek için V_B sürgüsünü 4.3V altına indirin.");
+            } else if (region === 'ACTIVE') {
+                badge.textContent = "AKTİF BÖLGE (YÜKSELTEÇ)";
+                badge.className = "px-3 py-1 rounded-full text-xs font-extrabold tracking-wide bg-amber-500/20 text-amber-300 border border-amber-500/40";
+                card.className = "bg-lab-900 border border-amber-500/30 rounded-2xl p-5 space-y-3 shadow-xl transition-colors";
+                desc.textContent = `Transistör yükselteç modunda! Küçük Beyz akımı (${Math.round(currentIB_uA)} µA), kazanç (β=100) ile çarpılarak ${currentIC_mA.toFixed(1)} mA Kollektör akımını kontrol ediyor. LED orta parlaklıkta yanar.`;
+            } else {
+                badge.textContent = "DOYUM (TAM İLETİM)";
+                badge.className = "px-3 py-1 rounded-full text-xs font-extrabold tracking-wide bg-emerald-500/20 text-emerald-400 border border-emerald-500/40";
+                card.className = "bg-lab-900 border border-emerald-500/40 rounded-2xl p-5 space-y-3 shadow-xl transition-colors";
+                desc.textContent = `Transistör tam iletimde (kapalı anahtar gibi)! Kollektör akımı devre direnciyle sınırlı maksimum değere (${IC_SAT_MA.toFixed(1)} mA) ulaştı. LED tam parlaklıkta yanıyor.`;
+            }
+
+            // LED Parlaklığını Güncelle
+            const brightness = Math.min(1, currentIC_mA / IC_SAT_MA);
+            if (transistorType === 'NPN') {
+                document.getElementById('led-glow-top').setAttribute('opacity', (brightness * 0.95).toFixed(2));
+                document.getElementById('led-body-top').setAttribute('fill', brightness > 0.05 ? `rgba(239, 68, 68, ${0.3 + brightness * 0.7})` : '#450a0a');
+            } else {
+                document.getElementById('led-glow-bottom').setAttribute('opacity', (brightness * 0.95).toFixed(2));
+                document.getElementById('led-body-bottom').setAttribute('fill', brightness > 0.05 ? `rgba(56, 189, 248, ${0.3 + brightness * 0.7})` : '#0c4a6e');
+            }
+
+            // Akım Çizgilerinin Görünürlüğü
+            document.getElementById('flow-path-ib').style.opacity = currentIB_uA > 1 ? '1' : '0';
+            document.getElementById('flow-path-ic').style.opacity = currentIC_mA > 0.1 ? '1' : '0';
+            document.getElementById('flow-path-ie').style.opacity = currentIE_mA > 0.1 ? '1' : '0';
+        }
+
+        // --- AKIM NOKTALARI ANİMASYON DÖNGÜSÜ ---
+        function animateCurrents() {
+            const pathIB = document.getElementById('flow-path-ib');
+            const pathIC = document.getElementById('flow-path-ic');
+            const pathIE = document.getElementById('flow-path-ie');
+
+            // Hızları akım şiddetine göre ölçekle
+            const speedIB = Math.min(2.5, (currentIB_uA / 200) * 1.4);
+            const speedIC = Math.min(3.5, (currentIC_mA / IC_SAT_MA) * 2.8);
+            const speedIE = Math.min(3.6, (currentIE_mA / IC_SAT_MA) * 2.9);
+
+            // Konvansiyonel Akım Yönü:
+            // NPN: I_B soldan sağa (B'ye girer), I_C yukarıdan aşağı (C'ye girer), I_E yukarıdan aşağı (E'den çıkar)
+            // PNP: I_B sağdan sola (B'den çıkar), I_E yukarıdan aşağı (E'ye girer), I_C yukarıdan aşağı (C'den çıkar)
+            if (transistorType === 'NPN') {
+                dashOffsetIB -= speedIB;
+            } else {
+                dashOffsetIB += speedIB; // PNP'de Beyz'den dışarı akar
+            }
+            dashOffsetIC -= speedIC;
+            dashOffsetIE -= speedIE;
+
+            pathIB.style.strokeDashoffset = dashOffsetIB;
+            pathIC.style.strokeDashoffset = dashOffsetIC;
+            pathIE.style.strokeDashoffset = dashOffsetIE;
+
+            requestAnimationFrame(animateCurrents);
+        }
+
+        // =====================================================================
+        // BÖLÜM 2: AKIŞ ŞEMASI SENARYO VURGULAMA VE MULTİMETRE ÖRNEĞİ
+        // =====================================================================
+        let activeScenario = 'all';
+
+        function setScenario(scen) {
+            activeScenario = scen;
+            
+            // Buton stilleri
+            ['all', 'npn', 'pnp'].forEach(key => {
+                const btn = document.getElementById(`scen-${key}`);
+                if (key === scen) {
+                    btn.className = "px-3.5 py-2 rounded-lg text-xs font-bold transition bg-amber-500 text-slate-950";
+                } else {
+                    btn.className = "px-3.5 py-2 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white";
+                }
+            });
+
+            const nodes = ['node-start', 'node-decision', 'node-no', 'node-npn', 'node-pnp', 'node-ec', 'node-health'];
+            nodes.forEach(id => {
+                const el = document.getElementById(id);
+                el.classList.remove('flow-dimmed', 'flow-active-npn', 'flow-active-pnp', 'flow-active-common');
+            });
+
+            const note = document.getElementById('scenario-note');
+
+            if (scen === 'all') {
+                note.innerHTML = 'Yukarıdan <strong>"Örnek: NPN Tespiti"</strong> veya <strong>"Örnek: PNP Tespiti"</strong> seçerek akış şemasındaki ilgili yolu canlı olarak vurgulayabilirsiniz.';
+                updateDmmProbes('NPN');
+            } else if (scen === 'npn') {
+                document.getElementById('node-start').classList.add('flow-active-common');
+                document.getElementById('node-decision').classList.add('flow-active-common');
+                document.getElementById('node-no').classList.add('flow-dimmed');
+                document.getElementById('node-npn').classList.add('flow-active-npn');
+                document.getElementById('node-pnp').classList.add('flow-dimmed');
+                document.getElementById('node-ec').classList.add('flow-active-npn');
+                document.getElementById('node-health').classList.add('flow-active-common');
+
+                note.innerHTML = '<strong class="text-red-400">NPN Senaryosu:</strong> Kırmızı (+) prob 2. bacakta sabitken 1. bacakta <strong>680 mV</strong>, 3. bacakta <strong>688 mV</strong> okundu. Sonuç: <strong>2=Beyz, 3=Emiter, 1=Kollektör (NPN)</strong>.';
+                updateDmmProbes('NPN');
+                setDmmSample('be');
+            } else if (scen === 'pnp') {
+                document.getElementById('node-start').classList.add('flow-active-common');
+                document.getElementById('node-decision').classList.add('flow-active-common');
+                document.getElementById('node-no').classList.add('flow-dimmed');
+                document.getElementById('node-npn').classList.add('flow-dimmed');
+                document.getElementById('node-pnp').classList.add('flow-active-pnp');
+                document.getElementById('node-ec').classList.add('flow-active-pnp');
+                document.getElementById('node-health').classList.add('flow-active-common');
+
+                note.innerHTML = '<strong class="text-sky-400">PNP Senaryosu:</strong> Siyah (-) prob 2. bacakta sabitken 1. bacakta <strong>680 mV</strong>, 3. bacakta <strong>688 mV</strong> okundu. Sonuç: <strong>2=Beyz, 3=Emiter, 1=Kollektör (PNP)</strong>.';
+                updateDmmProbes('PNP');
+                setDmmSample('be');
+            }
+        }
+
+        function updateDmmProbes(type) {
+            if (type === 'NPN') {
+                document.getElementById('dmm-probe-be').textContent = "Kırmızı(2) - Siyah(3) → EMİTER";
+                document.getElementById('dmm-probe-bc').textContent = "Kırmızı(2) - Siyah(1) → KOLLEKTÖR";
+            } else {
+                document.getElementById('dmm-probe-be').textContent = "Siyah(2) - Kırmızı(3) → EMİTER";
+                document.getElementById('dmm-probe-bc').textContent = "Siyah(2) - Kırmızı(1) → KOLLEKTÖR";
+            }
+        }
+
+        function setDmmSample(sample) {
+            const reading = document.getElementById('dmm-reading');
+            const subtext = document.getElementById('dmm-subtext');
+            const btns = ['be', 'bc', 'rev'];
+
+            btns.forEach(b => {
+                const el = document.getElementById(`dmm-btn-${b}`);
+                el.classList.remove('border-emerald-500/40', 'border-sky-500/40', 'border-amber-500/40');
+                el.classList.add('border-slate-700');
+            });
+
+            if (sample === 'be') {
+                reading.textContent = "0.688 V";
+                subtext.textContent = "B - E Jonksiyonu (Büyük Değer = EMİTER)";
+                document.getElementById('dmm-btn-be').classList.replace('border-slate-700', 'border-emerald-500/40');
+            } else if (sample === 'bc') {
+                reading.textContent = "0.680 V";
+                subtext.textContent = "B - C Jonksiyonu (Küçük Değer = KOLLEKTÖR)";
+                document.getElementById('dmm-btn-bc').classList.replace('border-slate-700', 'border-sky-500/40');
+            } else {
+                reading.textContent = "OL";
+                subtext.textContent = "Açık Devre / Sonsuz Direnç (SAĞLAM)";
+                document.getElementById('dmm-btn-rev').classList.replace('border-slate-700', 'border-amber-500/40');
+            }
+        }
+
+        // Sayfa Yüklendiğinde Başlat
+        window.onload = function() {
+            setTransistorType('NPN');
+            animateCurrents();
+        };
+    </script>
 </body>
 </html>
