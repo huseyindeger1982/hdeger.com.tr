@@ -1,0 +1,2591 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Elektronik Kart Tamiri: 50 Arıza Senaryosu - /öğren Rehberi & Simülasyon Laboratuvarı</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            slate: {
+              950: '#070b14',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* Özel kaydırma çubuğu ve animasyonlar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+    .dark ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    html:not(.dark) ::-webkit-scrollbar-thumb { background: #cbd5e1; }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 8px rgba(239, 68, 68, 0.5); }
+      50% { box-shadow: 0 0 22px rgba(239, 68, 68, 0.95); }
+    }
+    .thermal-hot { animation: pulseGlow 1.1s infinite; }
+
+    @keyframes lcdFlicker {
+      0%, 100% { opacity: 1; }
+      25% { opacity: 0.25; }
+      50% { opacity: 0.85; }
+      75% { opacity: 0.15; }
+    }
+    .flicker-anim { animation: lcdFlicker 0.35s infinite; }
+
+    /* Markdown benzeri AI yanıt biçimlendirmesi */
+    .ai-prose p { margin-bottom: 0.6rem; line-height: 1.6; }
+    .ai-prose ul, .ai-prose ol { margin-left: 1.25rem; margin-bottom: 0.6rem; list-style-type: disc; }
+    .ai-prose ol { list-style-type: decimal; }
+    .ai-prose li { margin-bottom: 0.25rem; }
+    .ai-prose strong { font-weight: 700; }
+    .ai-prose code { font-family: 'JetBrains Mono', monospace; font-size: 0.85em; padding: 0.1rem 0.35rem; border-radius: 0.25rem; background: rgba(100,116,139,0.2); }
+    .ai-prose table { width: 100%; border-collapse: collapse; margin: 0.75rem 0; font-size: 0.85rem; }
+    .ai-prose th, .ai-prose td { border: 1px solid rgba(148,163,184,0.3); padding: 0.4rem 0.6rem; text-align: left; }
+    .ai-prose th { background: rgba(148,163,184,0.12); font-weight: 600; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased selection:bg-emerald-500/30 selection:text-emerald-300 overflow-x-hidden">
+
+  <!-- Üst Gezinme Çubuğu -->
+  <header class="sticky top-0 z-40 h-16 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-3 sm:px-5 flex items-center justify-between gap-2">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <!-- Mobil Menü Butonu -->
+      <button id="mobileMenuBtn" class="lg:hidden p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 focus:outline-none" aria-label="Menüyü Aç">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-cyan-600 flex items-center justify-center text-white font-bold shadow-lg shadow-emerald-500/20 shrink-0">
+          ⚡
+        </div>
+        <div class="truncate">
+          <h1 class="text-sm sm:text-base font-extrabold tracking-tight truncate">Kart Tamir Laboratuvarı</h1>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block truncate">50 Arıza Senaryosu • /öğren Rehberi & Simülasyon</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sekmeler -->
+    <nav class="flex items-center bg-slate-100 dark:bg-slate-800/80 p-1 rounded-xl border border-slate-200 dark:border-slate-700/60 shrink-0">
+      <button data-tab="guide" class="tab-btn px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white dark:bg-slate-700 text-emerald-600 dark:text-emerald-400 shadow-sm">
+        📚 <span class="hidden md:inline">Senaryo Rehberi</span><span class="md:hidden">Rehber</span>
+      </button>
+      <button data-tab="sim" class="tab-btn px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
+        🔬 <span class="hidden md:inline">Simülasyon Lab</span><span class="md:hidden">Sim</span>
+      </button>
+      <button data-tab="ai" class="tab-btn px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
+        🤖 <span class="hidden md:inline">AI Tamir Asistanı</span><span class="md:hidden">AI</span>
+      </button>
+    </nav>
+
+    <!-- İlerleme & Tema -->
+    <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+      <div class="hidden xl:flex flex-col items-end w-36">
+        <div class="flex justify-between w-full text-[11px] font-semibold mb-1">
+          <span class="text-slate-500 dark:text-slate-400">İlerleme</span>
+          <span id="progressText" class="text-emerald-600 dark:text-emerald-400 font-mono">0/50</span>
+        </div>
+        <div class="w-full h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+          <div id="progressBar" class="h-full bg-gradient-to-r from-emerald-500 to-cyan-400 transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+      <button id="themeToggle" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition-colors" title="Tema Değiştir">
+        <span id="themeIcon" class="text-base">☀️</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Ana Gövde -->
+  <div class="flex relative min-h-[calc(100vh-4rem)]">
+
+    <!-- Mobil Arka Plan Karartma -->
+    <div id="sidebarOverlay" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-30 hidden lg:hidden"></div>
+
+    <!-- Sol Kenar Çubuğu (50 Senaryo Listesi) -->
+    <aside id="sidebar" class="fixed lg:sticky top-16 left-0 z-30 w-80 sm:w-84 h-[calc(100vh-4rem)] bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 shrink-0">
+      <!-- Arama ve Filtre -->
+      <div class="p-3 border-b border-slate-200 dark:border-slate-800 space-y-2.5">
+        <div class="relative">
+          <input id="searchInput" type="text" placeholder="Senaryo, parça veya arıza ara: 100 nF, 7805..." class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 placeholder:text-slate-400" />
+          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        </div>
+
+        <!-- Mobil İlerleme Özeti -->
+        <div class="flex xl:hidden items-center justify-between text-xs px-1">
+          <span class="text-slate-500 dark:text-slate-400">Öğrenilen Senaryo:</span>
+          <span id="progressTextMobile" class="font-mono font-bold text-emerald-600 dark:text-emerald-400">0/50</span>
+        </div>
+
+        <!-- Kategori Filtreleri -->
+        <div id="categoryFilters" class="flex flex-wrap gap-1.5">
+          <!-- JS ile doldurulacak -->
+        </div>
+      </div>
+
+      <!-- Senaryo Listesi -->
+      <div id="scenarioList" class="flex-1 overflow-y-auto p-2 space-y-1">
+        <!-- JS ile doldurulacak -->
+      </div>
+    </aside>
+
+    <!-- Ana İçerik Alanı -->
+    <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto w-full">
+
+      <!-- SEKME 1: SENARYO REHBERİ (/öğren) -->
+      <section id="tab-guide" class="tab-panel space-y-6">
+        <!-- Senaryo Başlık Kartı -->
+        <div id="scenarioHeader" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm">
+          <!-- JS ile doldurulacak -->
+        </div>
+
+        <!-- 3 Aşamalı /öğren Kartları -->
+        <div id="scenarioContent" class="space-y-5">
+          <!-- JS ile doldurulacak -->
+        </div>
+
+        <!-- Alt Gezinme (Önceki / Sonraki Senaryo) -->
+        <div class="flex items-center justify-between pt-4 border-t border-slate-200 dark:border-slate-800 gap-3">
+          <button id="prevScenarioBtn" class="px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-emerald-500 text-xs sm:text-sm font-semibold transition-colors flex items-center gap-2">
+            ← Önceki Senaryo
+          </button>
+          <button id="nextScenarioBtn" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold transition-colors flex items-center gap-2 shadow-md shadow-emerald-600/20">
+            Sonraki Senaryo →
+          </button>
+        </div>
+      </section>
+
+      <!-- SEKME 2: SİMÜLASYON LABORATUVARI -->
+      <section id="tab-sim" class="tab-panel hidden space-y-6">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="text-lg sm:text-xl font-extrabold flex items-center gap-2">🔬 İnteraktif Simülasyon Laboratuvarı</h2>
+              <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Gerçek atölye senaryolarını canlı multimetre, termal kamera ve osiloskop ile deneyimleyin.</p>
+            </div>
+          </div>
+          <!-- 6 Simülasyon Seçici -->
+          <div id="simSelector" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+            <!-- JS ile doldurulacak -->
+          </div>
+        </div>
+
+        <!-- Aktif Simülasyon Sahnesi -->
+        <div id="simStage" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-6 shadow-sm">
+          <!-- JS ile ilgili simülasyon render edilecek -->
+        </div>
+      </section>
+
+      <!-- SEKME 3: AI TAMİR ASİSTANI -->
+      <section id="tab-ai" class="tab-panel hidden space-y-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-6 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200 dark:border-slate-800">
+            <div>
+              <h2 class="text-lg sm:text-xl font-extrabold flex items-center gap-2">🤖 AI Kart Tamir Asistanı</h2>
+              <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Aktif bağlam: <span id="aiContextBadge" class="font-semibold text-emerald-600 dark:text-emerald-400">Senaryo #1</span></p>
+            </div>
+            <button id="clearChatBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 self-start sm:self-auto">
+              🗑️ Sohbeti Temizle
+            </button>
+          </div>
+
+          <!-- Hızlı Görev Butonları -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 my-4">
+            <button data-ai-action="trap" class="ai-quick-btn p-3 rounded-xl text-left bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 transition-all">
+              <div class="text-xs font-bold text-amber-600 dark:text-amber-400">🎯 Yeni Tuzak Soru Üret</div>
+              <div class="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">Seçili senaryodan zorlayıcı sınır durum sorusu</div>
+            </button>
+            <button data-ai-action="diagnose" class="ai-quick-btn p-3 rounded-xl text-left bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 transition-all">
+              <div class="text-xs font-bold text-emerald-600 dark:text-emerald-400">🔎 Adım Adım Teşhis (Agent)</div>
+              <div class="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">Ölçüm değerlerini sorarak arızayı buldurur</div>
+            </button>
+            <button data-ai-action="meter" class="ai-quick-btn p-3 rounded-xl text-left bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/30 transition-all">
+              <div class="text-xs font-bold text-cyan-600 dark:text-cyan-400">📏 Ölçü Aleti & Prob Rehberi</div>
+              <div class="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">Kademe, kırmızı/siyah prob ve sağlam değer tablosu</div>
+            </button>
+          </div>
+
+          <!-- Sohbet Mesaj Alanı -->
+          <div id="chatMessages" class="h-[420px] overflow-y-auto rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 p-4 space-y-4">
+            <!-- Başlangıç mesajı -->
+            <div class="flex gap-3">
+              <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0 text-sm">🤖</div>
+              <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl rounded-tl-none p-3.5 text-sm max-w-[90%] shadow-xs ai-prose">
+                <p>Merhaba usta! Ben <strong>AI Kart Tamir Asistanın</strong>. Sol menüden seçtiğin arıza senaryosunu otomatik olarak takip ediyorum.</p>
+                <p>Yukarıdaki hızlı görev butonlarını kullanabilir ya da elindeki arızalı kartın belirtilerini (ör. <em>"7805 çıkışında 1.8V var ve çok ısınıyor"</em>) doğrudan yazarak adım adım teşhis başlatabilirsin.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mesaj Gönderme Formu -->
+          <form id="chatForm" class="mt-3 flex gap-2">
+            <input id="chatInput" type="text" placeholder="Karttaki belirtiyi, ölçüm değerini veya sorunu yaz..." class="flex-1 px-4 py-2.5 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500" autocomplete="off" />
+            <button type="submit" id="chatSendBtn" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-sm font-bold transition-colors shrink-0">
+              Gönder
+            </button>
+          </form>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Bilgilendirme Bildirim Kutusu (Toast - alert() yerine) -->
+  <div id="toastBox" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-slate-900 dark:bg-slate-800 text-white border border-slate-700 px-4 py-3 rounded-xl shadow-2xl text-sm flex items-center gap-2.5">
+    <span id="toastIcon">✅</span>
+    <span id="toastMsg">Bildirim</span>
+  </div>
+
+<script>
+/* ============================================================================
+   1. KATEGORİLER VE 50 ARIZA SENARYOSU VERİ TABANI (/öğren 3 Aşamalı Yapı)
+   ============================================================================ */
+const CATEGORIES = [
+  { id: 'all', label: 'Tümü (50)' },
+  { id: 'sim', label: '🔬 Simülasyonlular' },
+  { id: 1, label: '1. Besleme & Güç' },
+  { id: 2, label: '2. Kondansatör & Dekuplaj' },
+  { id: 3, label: '3. Bobin, Röle & Diyot' },
+  { id: 4, label: '4. Anahtarlama & Sürücü' },
+  { id: 5, label: '5. MCU & Haberleşme' },
+  { id: 6, label: '6. PCB & Fiziksel' }
+];
+
+// 50 Senaryonun tamamı eksiksiz ve teknik doğrulukla tanımlanmıştır
+const SCENARIOS = [
+  // --- KATEGORİ 1: BESLEME VE GÜÇ KATI (1-10) ---
+  {
+    id: 1, cat: 1, simId: 1,
+    title: "5V Hattı Kısa Devre (100 nF SMD Seramik Kondansatör)",
+    summary: "Besleme ile şase arasındaki 100 nF dekuplaj kondansatörlerinden birinin kısa devreye düşerek tüm 5V hattını 0V'a çekmesi.",
+    amaci: {
+      aciklama: "Mikrodenetleyici ve sensörlerin besleme (5V) ile şase (GND) hatları arasına çok sayıda 100 nF SMD seramik kondansatör bağlanır. Bunlar yüksek frekanslı parazitleri süzerek işlemcinin kararlı çalışmasını sağlar.",
+      olmasaydi: "Kısa devre olan hattı doğru yöntemle ayırmayı bilmezsek, paralel bağlı sağlam entegreleri veya regülatörleri boşuna söküp takarak karta zarar veririz."
+    },
+    adimlar: [
+      { baslik: "Enerjiyi kes ve kısa devreyi doğrula", detay: "Multimetreyi buzzer/ohm kademesine alıp 5V hattı ile GND arasını ölç.", dogrulama: "0–2 Ω arası değer görüyorsan hatta kesin kısa devre vardır." },
+      { baslik: "Gözle ve termal/ısı kontrolü yap", detay: "Çatlak veya kararmış SMD kondansatör ara. Görünmüyorsa 1V–2V, maks 1A akım sınırlı güç kaynağıyla 5V hattına enjeksiyon yap.", dogrulama: "Termal kamera, alkol buharı veya parmakla 70–90°C'ye fırlayan tek parçayı yakala." },
+      { baslik: "Şüpheli kondansatörü izole et", detay: "Isınan 100 nF kondansatörü sök veya tek bacağını lehimden kaldır.", dogrulama: "5V–GND arası direnç kΩ seviyesine fırladıysa arızalı parça budur." },
+      { baslik: "Aynı değerde yeni parça tak", detay: "Yeri boş bırakma; en az 10V–16V gerilimli 100 nF seramik kondansatör lehimle.", dogrulama: "Kart açıldığında 5.0V sabit okunmalı ve ısınma olmamalıdır." }
+    ],
+    tuzaklar: [
+      { ornek: "5V hattındaki 10 adet 100 nF kondansatörün hepsi multimetrede 'bip' sesi veriyor.", karisan: "10 kondansatörün hepsinin aynı anda bozulduğu sanılır.", cozum: "Hepsi paralel bağlı olduğu için tek bir kısa devre tüm hattı öttürür. Suçlu akım enjeksiyonu ve ısı ile bulunur." },
+      { ornek: "Akım enjeksiyonunda 5V regülatör de ısınıyor.", karisan: "Kısa devrenin regülatörde olduğu düşünülüp hemen regülatör sökülür.", cozum: "Önce regülatör çıkışını ayırıp ölç; kısa devre çıkış tarafındaysa regülatör sağlamdır." }
+    ]
+  },
+  {
+    id: 2, cat: 1, simId: 2,
+    title: "Lineer Regülatör (7805 / AMS1117) Aşırı Isınması",
+    summary: "Lineer regülatörün çıkış kısa devresi, yüksek giriş gerilimi veya iç arıza nedeniyle el yakacak kadar ısınması.",
+    amaci: {
+      aciklama: "Lineer regülatörler yüksek DC gerilimi (12V–24V) sabit 5V/3.3V'a düşürürken aradaki voltaj farkını doğrudan ısıya dönüştürür.",
+      olmasaydi: "Isınan her regülatörü doğrudan değiştirirsek, çıkış hattındaki gerçek kısa devreyi görmezden gelir ve yeni taktığımız regülatörü de saniyeler içinde yakarız."
+    },
+    adimlar: [
+      { baslik: "Enerjisiz çıkış hattı kontrolü", detay: "Gücü kesip regülatör OUT bacağı ile GND arasını ohm kademesinde ölç.", dogrulama: "Kısa devre varsa sorun regülatörde değil beslediği devrededir." },
+      { baslik: "Giriş ve çıkış gerilimini ölç", detay: "Kısa süreli enerji verip DC voltaj kademesinde Vin ve Vout değerlerini oku.", dogrulama: "Vin 12V iken Vout 1–2V'a çöküyorsa aşırı yük çekiliyordur." },
+      { baslik: "Çıkış bacağını devreden izole et", detay: "OUT bacağını havaya kaldır (veya seri köprüyü aç) ve tekrar enerji ver.", dogrulama: "Boşta tam 5.0V verip soğuyorsa regülatör %100 sağlamdır." },
+      { baslik: "Giriş voltajı ve yük akımını denetle", detay: "Çıkış sağlamsa giriş voltajının normalden fazla (ör. 24V) olup olmadığını kontrol et.", dogrulama: "P = (Vin - Vout) × I formülüyle aşırı güç harcaması doğrulanır." }
+    ],
+    tuzaklar: [
+      { ornek: "7805 el değmeyecek kadar sıcak ama çıkışta tam 5.0V veriyor.", karisan: "Voltaj doğru olduğu için regülatörün kendi kendine bozulduğu sanılır.", cozum: "Regülatör 5V'u koruyabiliyorsa sağlamdır; ya giriş voltajı çok yüksektir ya da yük normalden fazla akım çekiyordur." },
+      { ornek: "AMS1117-3.3 çıkışında 3.3V yerine girişteki 5V aynen görünüyor.", karisan: "Çıkışta kısa devre olduğu düşünülür.", cozum: "Regülatör içten delinmiştir (Vin-Vout kısa devre). 3.3V ile çalışan MCU da zarar görmüş olabilir, mutlaka kontrol et." }
+    ]
+  },
+  {
+    id: 3, cat: 1, simId: null,
+    title: "Giriş Sigortası veya Sigorta Direnci (Fusible Resistor) Atık",
+    summary: "Kart girişindeki cam/SMD sigortanın veya alev almaz düşük değerli sigorta direncinin açık devre olması.",
+    amaci: {
+      aciklama: "Sigorta ve sigorta dirençleri, kartın güç katında büyük bir kısa devre oluştuğunda şebeke veya güç kaynağını korumak için kendini feda eden ilk savunma hattıdır.",
+      olmasaydi: "Atık sigortayı arkasındaki kısa devreyi araştırmadan yenisiyle (veya kalın telle!) değiştirirsek, kart enerji verildiği an patlar ve bakır yollar buharlaşır."
+    },
+    adimlar: [
+      { baslik: "Sigortayı süreklilik kademesinde ölç", detay: "Enerjisiz kartta sigortanın iki ucu arasını buzzer kademesinde kontrol et.", dogrulama: "OL (sonsuz) gösteriyorsa sigorta atmıştır." },
+      { baslik: "Sigorta sonrasını kısa devreye karşı tara", detay: "Sigortanın devreye giden ucundan itibaren varistör, köprü diyot ve SMPS entegresini ölç.", dogrulama: "Kısa devre yapan ana suçlu bulunmadan asla yeni sigorta takılmaz." },
+      { baslik: "Seri lamba testi ile ilk enerjiyi ver", detay: "Arızalı parçayı ve sigortayı değiştirdikten sonra AC girişe seri 60W–100W akkor ampul bağlayarak enerji ver.", dogrulama: "Lamba bir an yanıp sönüyorsa kısa devre kalkmıştır; parlak yanık kalırsa kısa devre devam ediyordur." },
+      { baslik: "Doğru değerde sigorta kullan", detay: "Orijinal akım ve gecikme (T: yavaş, F: hızlı) değerinde sigorta tak.", dogrulama: "Kart yük altında normal çalışırken sigorta ısınmamalıdır." }
+    ],
+    tuzaklar: [
+      { ornek: "Sigorta direnci dıştan tertemiz görünüyor ama kart hiç açılmıyor.", karisan: "Yanık izi olmadığı için direncin sağlam olduğu varsayılır.", cozum: "Fusible dirençler alev almadan içten kopar; mutlaka ohm kademesinde ölçülerek doğrulanmalıdır." },
+      { ornek: "Sigorta yerine ince bakır tel sarıp deneme yapmak.", karisan: "Sadece test amaçlı tel takmanın zararsız olduğu düşünülür.", cozum: "Kısa devre varsa tel eriyene kadar PCB yolları ve köprü diyot tamamen yanar; daima seri lamba kullan." }
+    ]
+  },
+  {
+    id: 4, cat: 1, simId: null,
+    title: "SMPS Anahtarlama Entegresi Patlak (TNY / LNK Serisi)",
+    summary: "Anahtarlamalı güç kaynağındaki TNY268, LNK304 gibi entegrelerin yüksek gerilim darbesi sonrası patlaması.",
+    amaci: {
+      aciklama: "SMPS entegreleri, 310V DC gerilimi yüksek frekansta anahtarlayarak küçük bir trafo üzerinden düşük voltajlı (5V/12V) besleme üretir.",
+      olmasaydi: "Sadece patlak SMPS entegresini değiştirip etrafındaki şönt direnç, diyot ve optokuplörü kontrol etmezsek, yeni entegre enerji verildiği saniye tekrar patlar."
+    },
+    adimlar: [
+      { baslik: "Büyük filtre kondansatörünü deşarj et", detay: "400V'luk ana elektrolitik kondansatörde gerilim kalıp kalmadığını ölç ve gerekirse 1kΩ dirençle boşalt.", dogrulama: "Kondansatör uçlarında <2V görülmeden karta dokunulmaz." },
+      { baslik: "Drain-Source kısa devresini doğrula", detay: "Entegrenin Drain bacağı ile Source (GND) bacağı arasını ölç.", dogrulama: "0 Ω kısa devre veya gövdede çatlak/patlak varsa entegre arızalıdır." },
+      { baslik: "Çevre elemanlarını tek tek kontrol et", detay: "Giriş sigorta direnci, köprü diyot, snubber diyotu (UF4007), geri besleme optokuplörü ve sekonder çıkış diyotunu ölç.", dogrulama: "Yanık direnç veya kısa devre diyot kalmadığından emin ol." },
+      { baslik: "Seri lamba ile test et", detay: "Yeni entegreyi lehimle, seri lamba düzeneğiyle enerji verip sekonder çıkış voltajlarını ölç.", dogrulama: "Çıkış voltajı kararlı (ör. 12.0V / 5.0V) ve dalgalanmasız olmalıdır." }
+    ],
+    tuzaklar: [
+      { ornek: "Yeni TNY/LNK entegresi takıldı, seri lamba yanmıyor ama çıkış voltajı hiç yok.", karisan: "Yeni takılan entegrenin bozuk olduğu sanılır.", cozum: "Entegrenin BP/M (Bypass) bacağındaki 100 nF veya 10 µF kondansatör kurumuşsa entegre start almaz." },
+      { ornek: "Çıkış voltajı 5V yerine 2V–4V arası sürekli inip çıkıyor (hıçkırık modu).", karisan: "SMPS entegresinin arızalı olduğu düşünülür.", cozum: "Hıçkırık modu (hiccup) genellikle sekonder tarafta kısa devre veya optokuplör/TL431 geri besleme arızası olduğunu gösterir." }
+    ]
+  },
+  {
+    id: 5, cat: 1, simId: 4,
+    title: "Filtre Elektrolitik Kondansatör Şişmesi (Ripple Artışı)",
+    summary: "Güç katı çıkışındaki elektrolitik kondansatörün ömrünü doldurup şişmesi ve DC hatta aşırı dalgalanma oluşması.",
+    amaci: {
+      aciklama: "Elektrolitik kondansatörler doğrultulmuş gerilimi düzleştirerek (filtreleyerek) pürüzsüz bir DC gerilim elde edilmesini sağlar.",
+      olmasaydi: "Multimetreyle ortalama DC voltaj normal göründüğü için güç kaynağını sağlam sanır, kartın neden reset attığını veya geç açıldığını saatlerce bulamayız."
+    },
+    adimlar: [
+      { baslik: "Görsel inceleme yap", detay: "Kondansatörlerin üst alüminyum kapaklarında kabarma, sızıntı veya alt lastik tıpasında dışa itilme var mı bak.", dogrulama: "Hafif bile şişmiş kondansatör mutlaka değiştirilmelidir." },
+      { baslik: "AC kademesinde ripple (dalgalanma) ölç", detay: "Kart çalışırken multimetreyi AC voltaj kademesine alıp DC besleme hattını ölç (veya osiloskop kullan).", dogrulama: "5V/12V hatta 100 mV üzeri AC dalgalanma görüyorsan filtreleme zayıftır." },
+      { baslik: "Low-ESR ve 105°C parça ile değiştir", detay: "Aynı kapasitede, eşit veya bir üst voltaj değerinde, mutlaka 105°C Low-ESR kondansatör tak.", dogrulama: "Kutup yönüne (+/-) dikkat et; ters bağlanırsa patlar." },
+      { baslik: "Yük altında voltaj kararlılığını test et", detay: "Kartı tam yükte (röleler/ekran açıkken) çalıştırıp voltaj düşümünü izle.", dogrulama: "Voltaj sabit kalmalı ve ekran titremesi kaybolmalıdır." }
+    ],
+    tuzaklar: [
+      { ornek: "5V hattını DC kademesinde ölçtüğünde 4.9V çıkıyor ama kart sürekli kapanıp açılıyor.", karisan: "DC voltaj normal olduğu için besleme sağlam kabul edilir.", cozum: "Multimetre ortalamayı gösterir; derin ripple çukurları 4.2V altına inip işlemciyi resetliyordur. Osiloskop veya AC mV kademesiyle bak." },
+      { ornek: "Şişmiş 1000 µF 10V kondansatör yerine standart 85°C kondansatör takmak.", karisan: "Kapasite ve voltaj aynıysa fark etmeyeceği sanılır.", cozum: "SMPS çıkışlarında yüksek frekanslı akım geçer; 85°C standart kondansatör birkaç ayda tekrar şişer. 105°C Low-ESR kullan." }
+    ]
+  },
+  {
+    id: 6, cat: 1, simId: 4,
+    title: "Kondansatörün ESR Değerinin Yükselmesi",
+    summary: "Fiziksel olarak tamamen sağlam ve şişmemiş görünen kondansatörün iç direncinin (ESR) artarak yük altında çökmesi.",
+    amaci: {
+      aciklama: "ESR (Eşdeğer Seri Direnç), kondansatörün içindeki elektrolit sıvısının kurumasıyla artan dirençtir. Yüksek ESR, kondansatörü devre için adeta bir dirence dönüştürür.",
+      olmasaydi: "Sadece gözle bakarak veya standart kapasite ölçerle ölçerek arızalı kondansatörleri 'sağlam' diye geçer, soğukken açılmayan ama ısınınca çalışan kartları tamir edemeyiz."
+    },
+    adimlar: [
+      { baslik: "Isı tabancası (saç kurutma) testi uygula", detay: "Soğukken açılmayan kartın besleme kondansatörlerine hafif sıcak hava (60°C) tut.", dogrulama: "Isınınca kart aniden çalışmaya başlıyorsa ESR yükselmiş kondansatör vardır." },
+      { baslik: "ESR metre ile ölçüm yap", detay: "Kondansatörlerin ESR değerini devre içi/dışı ESR metre ile ölç.", dogrulama: "1000 µF bir kondansatörde ESR genellikle <0.2 Ω olmalıdır; 2–5 Ω üzeri bozuktur." },
+      { baslik: "Özellikle küçük besleme kondansatörlerini (10–47 µF) unutma", detay: "SMPS entegresinin VCC start kondansatörleri şişmeden kurur.", dogrulama: "Bu küçük kondansatörler yenilendiğinde start sorunu anında çözülür." },
+      { baslik: "Değişim sonrası soğuk start testi yap", detay: "Kart soğuduktan sonra enerji verip tek seferde açıldığını doğrula.", dogrulama: "Gecikmesiz ve kararlı açılış sağlanmalıdır." }
+    ],
+    tuzaklar: [
+      { ornek: "Kapasite ölçer 470 µF kondansatörü 450 µF (sağlam) gösteriyor ama devre çalışmıyor.", karisan: "Kapasite değeri tuttuğu için kondansatör sağlam sanılır.", cozum: "Kapasite normal görünse bile ESR değeri 10 Ω olmuş olabilir; yüksek frekansta akım veremez." },
+      { ornek: "Sadece büyük kondansatörleri değiştirip 22 µF / 47 µF olanları bırakmak.", karisan: "Küçük kondansatörlerin önemsiz olduğu düşünülür.", cozum: "Küçük elektrolitikler ısıya maruz kaldığında büyüklerden çok daha çabuk kurur." }
+    ]
+  },
+  {
+    id: 7, cat: 1, simId: null,
+    title: "Köprü Diyot Kısa Devresi",
+    summary: "AC girişi DC'ye çeviren köprü diyotun içindeki 4 diyottan bir veya birkaçının delinip sigorta attırması.",
+    amaci: {
+      aciklama: "Köprü diyot, şebeke veya trafo AC gerilimini tam dalga doğrultarak DC barasına aktarır.",
+      olmasaydi: "Kısa devre yapan köprü diyot fark edilmezse her yeni sigorta takıldığında şiddetli arkla tekrar atar."
+    },
+    adimlar: [
+      { baslik: "Enerjiyi kes ve diyot kademesine al", detay: "Multimetreyi diyot test kademesine getir.", dogrulama: "Kartın tamamen enerjisiz olduğundan emin ol." },
+      { baslik: "AC (~) uçları ile (+) ve (-) uçları ölç", detay: "Her iki AC bacağından (+) ve (-) bacaklarına iki yönlü ölçüm yap.", dogrulama: "Bir yönde 0.45–0.65V, ters yönde OL görmelisin. 0.00V görüyorsan diyot delinmiştir." },
+      { baslik: "AC bacakları kendi arasını ölç", detay: "İki (~) bacağı arasını kontrol et.", dogrulama: "Burada kısa devre (0 Ω) varsa köprü diyot kesin bozuktur." },
+      { baslik: "Yenisini takarken akım/voltaj sınıfına bak", detay: "En az orijinal voltaj (ör. 600V–1000V) ve akım değerinde köprü diyot tak.", dogrulama: "Seri lamba testinde lamba sönmeli, DC çıkışta ~310V (şebeke için) okunmalıdır." }
+    ],
+    tuzaklar: [
+      { ornek: "Köprü diyotun (+) ve (-) uçları kısa devre gösteriyor.", karisan: "Kesinlikle köprü diyotun bozuk olduğu düşünülür.", cozum: "Kısa devre köprü diyottan sonraki SMPS MOSFET'inde veya filtre kondansatöründe olabilir; diyotu söküp dışarıda doğrula." },
+      { ornek: "4 diyottan sadece biri açık devre olmuş, sigorta atmıyor ama kart yükte çöküyor.", karisan: "Sigorta sağlam olduğu için köprü diyot kontrol edilmez.", cozum: "Tek diyot koptuğunda yarım dalga doğrultma olur ve ripple iki katına çıkar; 4 diyotun tamamı ölçülmelidir." }
+    ]
+  },
+  {
+    id: 8, cat: 1, simId: null,
+    title: "Varistör (MOV) Patlaması",
+    summary: "Şebekeden gelen aşırı gerilim darbesinde (ör. nötr kopması, yıldırım) varistörün kısa devreye düşerek sigortayı attırması.",
+    amaci: {
+      aciklama: "Varistör (MOV), normal şebeke geriliminde yalıtkan olup, gerilim sınırın (ör. 275V AC) üzerine çıktığında aniden iletime geçerek kartın geri kalanını korur.",
+      olmasaydi: "Patlamış varistörü söküp yerine yenisini takmazsak kart çalışır ama bir sonraki voltaj dalgalanmasında tüm kart kurtarılamaz şekilde yanar."
+    },
+    adimlar: [
+      { baslik: "Fiziksel hasarı kontrol et", detay: "Girişteki mavi/sarı/turuncu disk şeklindeki varistörde çatlak, is veya patlama var mı bak.", dogrulama: "Yanık kokusu ve siyah is genellikle varistör kaynaklıdır." },
+      { baslik: "Ohm kademesinde ölç", detay: "Sigorta atıksa varistörün iki bacağı arasını ölç.", dogrulama: "Sağlam varistör sonsuz direnç (OL) gösterir; düşük ohm veya kısa devre ise bozuktur." },
+      { baslik: "Varistörü sök ve kartı test et", detay: "Arızalı varistörü söküp sigortayı yenileyerek seri lamba ile kartın geri kalanının sağlamlığını kontrol et.", dogrulama: "Kart normal çalışıyorsa varistör görevini başarıyla yapıp kartı kurtarmıştır." },
+      { baslik: "Doğru voltajlı yeni varistör tak", detay: "220V AC şebeke için genellikle 10D471K veya 14D431K (275V–300V AC) varistör lehimle.", dogrulama: "Koruma olmadan kartı müşteriye teslim etme." }
+    ],
+    tuzaklar: [
+      { ornek: "Varistörü söktüm, yeni sigorta taktım ve kart çalıştı; yenisini takmasam olur mu?", karisan: "Kart çalıştığı için varistörün gereksiz olduğu düşünülür.", cozum: "Varistör emniyet kemeri gibidir; takılmazsa ilk şebeke pikinde SMPS ve işlemci tamamen yanar." },
+      { ornek: "Varistörün yanındaki NTC (termistör) ile karıştırılması.", karisan: "İkisi de disk şeklinde olduğu için yanlış parça sökülür/takılır.", cozum: "Varistör girişe PARALEL bağlanır (OL ölçer); NTC ise girişe SERİ bağlanır (5–20 Ω ölçer)." }
+    ]
+  },
+  {
+    id: 9, cat: 1, simId: 2,
+    title: "Ters Polarite Koruma Diyotu Yanık",
+    summary: "DC girişe artı-eksi ters bağlandığında girişe paralel bağlı koruma diyotunun kısa devreye düşmesi.",
+    amaci: {
+      aciklama: "DC beslemeli kartlarda yanlış kablo bağlantısını önlemek için girişe seri veya sigorta arkasına paralel (crowbar) koruma diyotu konur.",
+      olmasaydi: "Ters voltaj verildiğinde mikrodenetleyici ve tüm elektrolitik kondansatörler anında yanardı."
+    },
+    adimlar: [
+      { baslik: "Giriş soketinden kısa devre ölç", detay: "DC giriş (+) ve (-) uçları arasını buzzer kademesinde ölç.", dogrulama: "0 Ω görüyorsan paralel koruma diyotu delinmiş olabilir." },
+      { baslik: "Giriş sigortasını ve seri diyotu kontrol et", detay: "Varsa giriş sigortasını ve ilk diyotu diyot kademesinde iki yönlü ölç.", dogrulama: "İki yönde de 0.00V veren diyot kısa devredir." },
+      { baslik: "Diyotu söküp hattı tekrar ölç", detay: "Kısa devre diyotu devreden çıkar ve giriş uçlarını tekrar kontrol et.", dogrulama: "Kısa devre kalktıysa kartın geri kalanı kurtulmuştur." },
+      { baslik: "Yeni diyot ve sigortayı tak", detay: "Aynı akım değerinde (ör. 1N4007, SS34) diyot takıp doğru kutuplama ile enerji ver.", dogrulama: "Kart normal akım çekip çalışmalıdır." }
+    ],
+    tuzaklar: [
+      { ornek: "Diyotu söktükten sonra enerji verdim ama kart yine de çalışmıyor.", karisan: "İşlemcinin yandığı sanılır.", cozum: "Paralel koruma diyotu kısa devre olduğunda önündeki sigortayı veya ince PCB bakır yolunu da koparmıştır; yol takibi yap." },
+      { ornek: "Seri koruma diyotunun anot-katot yönünü ters lehimlemek.", karisan: "Kartın hala arızalı olduğu düşünülür.", cozum: "Seri diyotta katot (çizgili uç) devreye, anot giriş (+) ucuna bakmalıdır." }
+    ]
+  },
+  {
+    id: 10, cat: 1, simId: 2,
+    title: "Voltaj Bölücü Direnç Değer Kayması",
+    summary: "Geri besleme (feedback) veya voltaj algılama hattındaki yüksek değerli SMD direncin açık devre olması ya da direncinin büyümesi.",
+    amaci: {
+      aciklama: "Ayarlı regülatörler (LM317, TL431, Buck IC) ve MCU voltaj okuma pinleri çıkış gerilimini iki dirençten oluşan voltaj bölücü ile takip eder.",
+      olmasaydi: "Üst direnç açık devre olduğunda çıkış voltajı kontrolsüzce fırlayıp kartı yakar veya MCU 'düşük/yüksek voltaj hatası' verip cihazı kilitler."
+    },
+    adimlar: [
+      { baslik: "Geri besleme (FB) pin voltajını ölç", detay: "Kart enerjiliyken regülatörün FB veya TL431 Ref bacağındaki voltajı ölç.", dogrulama: "Genellikle 0.8V, 1.25V veya 2.5V referans değeri okunmalıdır." },
+      { baslik: "Yüksek değerli dirençleri (100k–1MΩ) kontrol et", detay: "Özellikle yüksek voltaj hattından (310V DC / 220V AC) gelen seri SMD dirençleri ölç.", dogrulama: "Üzerindeki koda (ör. 474 = 470 kΩ) göre %5'ten fazla sapma varsa arızalıdır." },
+      { baslik: "Şüpheli direnci tek ucundan kaldırıp ölç", detay: "Devre içi paralel yollar ölçümü düşük gösterebilir; net sonuç için tek ucunu ayır.", dogrulama: "Açık devre (OL) veya meg-ohm'lara çıkmış direnci değiştir." },
+      { baslik: "Aynı tolerans (%1) ile değiştir", detay: "Voltaj bölücülerde hassasiyet için %1 toleranslı direnç kullan.", dogrulama: "Çıkış voltajı veya MCU ekranındaki voltaj okuması normale dönmelidir." }
+    ],
+    tuzaklar: [
+      { ornek: "Devre üzerinde 100 kΩ direnci ölçtüm, 45 kΩ çıktı; direnç bozuk mu?", karisan: "Devre içi paralel direnç etkisi yüzünden sağlam direnç bozuk sanılır.", cozum: "Bir direnç devre içinde etiket değerinden DÜŞÜK ölçülebilir (paralel yollar yüzünden), ama etiket değerinden YÜKSEK ölçülüyorsa kesin bozuktur." },
+      { ornek: "Yüksek voltaj bölücüdeki 3 seri dirençten sadece biri bozulmuş, yerine tek bir büyük direnç takmak.", karisan: "Toplam ohm aynıysa tek direncin yeteceği sanılır.", cozum: "SMD dirençlerin voltaj dayanımı düşüktür (~150V); gerilimi paylaştırmak için mutlaka seri olarak aynı sayıda direnç takılmalıdır." }
+    ]
+  },
+
+  // --- KATEGORİ 2: KONDANSATÖR VE PARAZİT/DEKUPLAJ ARIZALARI (11-18) ---
+  {
+    id: 11, cat: 2, simId: 1,
+    title: "Rastgele Reset Atan Mikrodenetleyici (100 nF Dekuplaj)",
+    summary: "İşlemci besleme bacaklarına en yakın 100 nF dekuplaj kondansatörünün çatlaması veya soğuk lehim olması sonucu rastgele resetler.",
+    amaci: {
+      aciklama: "Mikrodenetleyiciler saat hızında anahtarlama yaparken anlık akım darbeleri çeker. Hemen yanlarındaki 100 nF kondansatör bu darbeleri anında karşılar ve paraziti şaseye atar.",
+      olmasaydi: "Kart masada saatlerce düzgün çalışır ama sahada rastgele donar, ekran silinir veya kendi kendine başa döner."
+    },
+    adimlar: [
+      { baslik: "İşlemci VDD–VSS bacaklarını tespit et", detay: "MCU'nun tüm besleme ve şase bacak çiftlerini datasheet veya yol takibiyle bul.", dogrulama: "Her besleme çiftinin hemen yanında 100 nF seramik kondansatör olmalıdır." },
+      { baslik: "Lehim ve fiziksel çatlak kontrolü yap", detay: "Büyüteçle kondansatör uçlarında soğuk lehim veya kılcal çatlak ara.", dogrulama: "Cımbızla hafif dokunduğunda oynayan veya lehim çatlağı olan parçayı yenile." },
+      { baslik: "Kapasite ve parazit kontrolü", detay: "Osiloskopta (AC kuplaj) MCU besleme bacağında yüksek frekanslı iğne darbeleri (spike) var mı bak.", dogrulama: "Temiz 5V çizgisinde keskin parazitler görünüyorsa dekuplaj zayıftır." },
+      { baslik: "Doğrudan bacaklara 100 nF ekle/yenile", detay: "Şüpheli 100 nF kondansatörü değiştir; eksikse doğrudan MCU besleme-şase bacaklarına en yakın noktadan lehimle.", dogrulama: "Uzun süreli testte ve yük anahtarlamalarında reset tamamen kesilmelidir." }
+    ],
+    tuzaklar: [
+      { ornek: "5V hattında zaten büyük 1000 µF kondansatör var, 100 nF şart mı?", karisan: "Büyük kondansatörün küçük olanın işini de yapacağı sanılır.", cozum: "Büyük elektrolitikler yüksek frekansta (MHz) endüktif davranır ve paraziti süzemez; 100 nF seramik şarttır." },
+      { ornek: "100 nF kondansatörü işlemciden 5 cm uzağa lehimlemek.", karisan: "Aynı hatta bağlı olduğu için mesafenin önemsiz olduğu düşünülür.", cozum: "Uzun bakır yol endüktans yaratır; dekuplaj kondansatörü MCU bacağına mümkün olan en kısa mesafede olmalıdır." }
+    ]
+  },
+  {
+    id: 12, cat: 2, simId: 4,
+    title: "Röle Çektiğinde Kartın Kilitlenmesi (Endüktif Parazit)",
+    summary: "Röle, kontaktör veya motor devreye girip çıkarken oluşan elektromanyetik parazitin besleme hattına binerek MCU'yu kilitlemesi.",
+    amaci: {
+      aciklama: "Endüktif yükler anahtarlanırken besleme hattında ani voltaj çökmesi ve yüksek frekanslı ark paraziti oluşturur.",
+      olmasaydi: "Röle çıkışları boştayken sorunsuz çalışan kart, sahada gerçek yüke bağlandığında her röle çekişinde donar."
+    },
+    adimlar: [
+      { baslik: "Yüksüz ve yüklü test farkını gör", detay: "Röle kontaklarına bağlı motor/valf kablolarını ayırıp kartı test et.", dogrulama: "Yüksüzken kilitlenmiyorsa sorun kontak arkı/EMI parazitidir; yüksüzken de kilitleniyorsa besleme akımı yetmiyordur." },
+      { baslik: "Ters diyot ve RC snubber kontrolü", detay: "DC röle bobininde ters diyot, AC yük kontaklarında RC snubber/varistör sağlam mı kontrol et.", dogrulama: "Kopuk diyot veya yanık snubber yenilenmelidir." },
+      { baslik: "Besleme filtre kondansatörlerini ölç", detay: "12V (röle) ve 5V (MCU) hatlarındaki elektrolitik ve 100 nF kondansatörlerin ESR'sini kontrol et.", dogrulama: "Röle çektiği an 5V hattı 4.5V altına düşmemelidir." },
+      { baslik: "Şase (GND) ayrımını kontrol et", detay: "Güç şasesi ile işlemci şasesi arasındaki yolların sağlam ve düşük dirençli olduğunu doğrula.", dogrulama: "Röle art arda 20 kez açılıp kapandığında MCU hiç reset atmamalıdır." }
+    ],
+    tuzaklar: [
+      { ornek: "Yazılım hatası sanılıp işlemciye tekrar yazılım atılması.", karisan: "Kartın kilitlenmesi yazılımsal bug zannedilir.", cozum: "Yük bağlandığında olan donmalar %95 donanımsal besleme çökmesi veya EMI parazitidir." },
+      { ornek: "Sadece 5V hattına bakıp 12V röle beslemesindeki kurumuş kondansatörü atlamak.", karisan: "5V regülatörün her şeyi düzelteceği sanılır.", cozum: "12V hattı anlık 6V'a çökerse 7805 regülatör çıkışı da anlık düşer ve MCU resetler." }
+    ]
+  },
+  {
+    id: 13, cat: 2, simId: 1,
+    title: "Mekanik Stres Kaynaklı Seramik Kondansatör Çatlağı",
+    summary: "Kartın montaj vidaları sıkılırken veya PCB esnerken SMD seramik kondansatörde oluşan kılcal çatlağın ısınınca kısa devre yapması.",
+    amaci: {
+      aciklama: "Çok katmanlı seramik kondansatörler (MLCC) kırılgandır; esneme anında iç elektrot katmanları mikroskobik olarak çatlar.",
+      olmasaydi: "Kart soğukken tüm ölçümler normal çıkar, cihaz 15 dakika çalışıp ısınınca aniden kısa devreye düşer ve arıza masada yakalanamaz."
+    },
+    adimlar: [
+      { baslik: "Vida delikleri ve soket kenarlarını incele", detay: "Mekanik baskının en yoğun olduğu kart kenarları ve konnektör çevresindeki MLCC'lere odaklan.", dogrulama: "Kılcal çatlaklar çoğu zaman kart kenarındaki büyük (0805/1206) seramiklerde olur." },
+      { baslik: "Isı ve hafif esnetme testi yap", detay: "Şüpheli bölgeye sıcak hava tutarken veya plastik çubukla hafif baskı uygularken besleme akımını izle.", dogrulama: "Akım aniden fırlıyorsa çatlak kondansatör o bölgededir." },
+      { baslik: "Kısa devre anında termal tespit", detay: "Kısa devre oluştuğu an termal kamera veya alkol ile ısınan kondansatörü belirle.", dogrulama: "Parça söküldüğünde dışarıda normal ölçülse bile yenisiyle değiştir." },
+      { baslik: "Montajda esnemeyi önle", detay: "Yeni kondansatörü aşırı ısıtmadan lehimle ve kartı kutuya takarken vidaları dengeli sık.", dogrulama: "Kart ısındığında akım çekimi sabit kalmalıdır." }
+    ],
+    tuzaklar: [
+      { ornek: "Şüpheli kondansatörü söktüm, masada ölçtüm kısa devre değil; geri taktım.", karisan: "Lehimleme ısısı veya mekanik rahatlama çatlağı geçici olarak açtığı için parça sağlam sanılır.", cozum: "Çatlak MLCC'ler ısı/baskı değişiminde düzelmiş gibi görünür ama sahada tekrar yanar; şüpheli olanı asla geri takma." },
+      { ornek: "Çatlak kondansatörün alev alabileceğini göz ardı etmek.", karisan: "Sadece kartı kapatacağı düşünülür.", cozum: "Yüksek akımlı (12V–24V) hatta çatlak MLCC kızarıp PCB'yi delebilir; korumasız bırakılmamalıdır." }
+    ]
+  },
+  {
+    id: 14, cat: 2, simId: 1,
+    title: "Sıvı Teması Sonrası Kondansatör Sızıntısı",
+    summary: "Su, nem veya deterjan teması sonrası SMD kondansatör bacakları arasında oksit/korozyon oluşarak düşük dirençli kaçak yapması.",
+    amaci: {
+      aciklama: "Sıvı kalıntıları ve tuzlar, enerjili kartta elektroliz yoluyla iletken köprüler oluşturur; tam kısa devre olmasa da hattı yükler.",
+      olmasaydi: "Sadece kuru bezle silinen kart birkaç hafta sonra oksitlenmenin ilerlemesiyle tamamen susar veya yanlış sensör değerleri okur."
+    },
+    adimlar: [
+      { baslik: "Korozyonlu bölgeleri büyüteçle tespit et", detay: "Yeşilimsi/beyazımsı oksit tabakası ve matlaşmış gri lehimleri işaretle.", dogrulama: "Özellikle besleme hatlarındaki SMD kondansatör altları en çok etkilenir." },
+      { baslik: "İzopropil alkol (IPA) ile temizle", detay: "Antistatik fırça ve %99 IPA kullanarak tüm oksit kalıntılarını temizle.", dogrulama: "Görünür tuz ve tortu tamamen yok olmalıdır." },
+      { baslik: "Sızıntılı parçaları söküp altını temizle", detay: "Ohm kademesinde hala düşük direnç (ör. 50–500 Ω) varsa kondansatörü sök ve pedlerin altını temizle.", dogrulama: "Kondansatörün altı temizlendiğinde direnç normale dönüyorsa sızıntı altındaydı." },
+      { baslik: "Lehimleri tazele ve koruma uygula", detay: "Matlaşmış lehimleri flux ve taze lehimle yenile; gerekirse kartı kurutup vernikle.", dogrulama: "Hattın direnci ve bekleme akımı normal seviyede olmalıdır." }
+    ],
+    tuzaklar: [
+      { ornek: "Kartı yıkayıp hemen enerji verdim, daha kötü bozuldu.", karisan: "Yüzey kuru göründüğü için altının da kuruduğu sanılır.", cozum: "Entegre ve SMD kondansatörlerin altında sıvı kalır; mutlaka sıcak hava ile tamamen kurutulmalıdır." },
+      { ornek: "Buzzer ötmediği için kaçak olmadığını varsaymak.", karisan: "Sadece kısa devre bip sesine güvenilir.", cozum: "Buzzer genellikle <50 Ω altında öter; 200 Ω'luk bir sıvı kaçağı buzzerı öttürmez ama hassas analog/reset hatlarını çökertir. Ohm kademesiyle ölç." }
+    ]
+  },
+  {
+    id: 15, cat: 2, simId: 1,
+    title: "Tantal Kondansatör Alev Alması / Yanması",
+    summary: "Sarı veya siyah kutuplu SMD tantal kondansatörlerin aşırı voltaj veya kutup tersliği nedeniyle kararıp kısa devre yapması.",
+    amaci: {
+      aciklama: "Tantal kondansatörler küçük boyutta yüksek kapasite ve düşük ESR sunar ancak gerilim yükselmelerine ve ters kutuplamaya karşı son derece hassastır.",
+      olmasaydi: "Yanan tantal kondansatör doğrudan 0 Ω kısa devre olur ve hattaki sigortayı/regülatörü kilitler."
+    },
+    adimlar: [
+      { baslik: "Kararmış/yanmış gövdeyi tespit et", detay: "Sarı veya siyah dikdörtgen SMD tantal kondansatörlerde yanık izi, çatlak veya kahverengileşme ara.", dogrulama: "Tantal arızaları çoğu zaman gözle fark edilebilir." },
+      { baslik: "Kısa devreyi doğrula ve parçayı sök", detay: "İki ucu arasında 0 Ω görüyorsan parçayı sıcak hava veya havya ile sök.", dogrulama: "Söküldükten sonra besleme hattındaki kısa devre kalkmalıdır." },
+      { baslik: "Kutup işaretine DİKKAT et", detay: "Tantal kondansatörlerde çizgili taraf ARTI (+), elektrolitiklerde ise EKSİ (-) uçtur!", dogrulama: "PCB üzerindeki (+) işaretiyle çizgili ucu mutlaka eşleştir." },
+      { baslik: "Yüksek voltaj toleranslı parça seç", detay: "12V hatta en az 25V–35V'luk tantal (veya uygun seramik/polimer) kondansatör tak.", dogrulama: "Güvenlik payı (derating) en az 2 kat olmalıdır." }
+    ],
+    tuzaklar: [
+      { ornek: "Yeni tantal kondansatörü taktım, enerji verince duman çıkarıp patladı.", karisan: "Elektrolitik kondansatör alışkanlığıyla çizgili tarafın eksi (-) olduğu sanılır.", cozum: "Tantal kondansatörde çizgili taraf ARTI (+) kutuptur! Ters takıldığında saniyeler içinde alev alır." },
+      { ornek: "5V hatta 6.3V tantal kondansatör takmak.", karisan: "6.3V > 5V olduğu için yeterli olacağı düşünülür.", cozum: "Tantallarda anlık pikler yüzünden en az 2 katı (5V için 10V–16V) gerilim seçilmelidir." }
+    ]
+  },
+  {
+    id: 16, cat: 2, simId: 4,
+    title: "X2 / Y1 Güvenlik Kondansatörü Kapasite Kaybı",
+    summary: "Trafosuz (kapasitif) güç kaynaklarında gerilim düşürücü olarak kullanılan X2 kondansatörün kapasitesini yitirip röleyi çektirememesi.",
+    amaci: {
+      aciklama: "Kombi, beyaz eşya ve zaman rölesi gibi ucuz kartlarda 220V AC'yi düşürmek için büyük sarı/gri X2 kondansatörler (ör. 1 µF / 275V AC) kullanılır.",
+      olmasaydi: "Kartın LED'leri yandığı için beslemenin sağlam olduğu sanılır, rölenin neden çekmediği veya ekranın neden söndüğü anlaşılamaz."
+    },
+    adimlar: [
+      { baslik: "Yük altında DC voltajı ölç", detay: "Kart çalışırken ve röle çekmeye çalışırken 24V/12V/5V hatlarını ölç.", dogrulama: "Boşta normal olan voltaj röle devreye girerken yarıya düşüyorsa akım yetmiyordur." },
+      { baslik: "X2 kondansatörü devreden söküp kapasitesini ölç", detay: "Kapasite ölçer (LCR metre) ile X2 kondansatörün gerçek µF değerini ölç.", dogrulama: "Üzerinde 1 µF (105K) yazan parça 0.3–0.5 µF'a düştüyse ömrünü bitirmiştir." },
+      { baslik: "Paralel deşarj direncini ve Zener diyotu kontrol et", detay: "X2'ye paralel 470k–1MΩ direnci ve devredeki 24V/12V Zener diyotu ölç.", dogrulama: "Zener kısa devre değilse sadece X2 değişimi yeterlidir." },
+      { baslik: "Mutlaka X2 sınıfı (275V–310V AC) parça tak", detay: "Standart DC kondansatör değil, güvenlik sertifikalı X2 polipropilen kondansatör kullan.", dogrulama: "Röle net bir 'tık' sesiyle çekmeli ve voltaj çökmemelidir." }
+    ],
+    tuzaklar: [
+      { ornek: "Kartın ışıkları yanıyor, demek ki güç katı sağlam!", karisan: "LED'ler çok az akım (5 mA) çektiği için kapasitesi düşmüş X2 onları yakmaya yeter.", cozum: "Röle 30–50 mA çektiğinde voltaj çöker. Kapasitif beslemeli kartlarda ilk bakılacak parça X2 kondansatördür." },
+      { ornek: "X2 yerine standart 400V DC kutupsuz kondansatör takmak.", karisan: "Voltajı yüksek olduğu için daha iyi olacağı sanılır.", cozum: "X2 kondansatörler kendi kendini onaran (self-healing) ve alev almayan yapıdadır; standart kondansatör şebekede yangın riski taşır." }
+    ]
+  },
+  {
+    id: 17, cat: 2, simId: 4,
+    title: "Buzzer veya Röle Aktifken Ekranın Titremesi",
+    summary: "Anlık akım çeken elemanlar (buzzer, röle, arka ışık) devreye girdiğinde zayıflamış besleme kondansatörü yüzünden ekranın kararması.",
+    amaci: {
+      aciklama: "Besleme hattındaki depo (bulk) kondansatörleri, ani yük değişikliklerinde voltajın sabit kalmasını sağlayan enerji tamponudur.",
+      olmasaydi: "Ekranın (LCD/LED) kendisinin bozuk olduğu sanılıp gereksiz yere ekran değişimi yapılır."
+    },
+    adimlar: [
+      { baslik: "Buzzer/röle aktifken 5V hattını izle", detay: "Multimetreyi DC voltaj kademesinde tutarak buzzer öterken voltaj düşüşünü gözlemle.", dogrulama: "5.0V değeri 4.4V veya altına iniyorsa besleme zayıftır." },
+      { baslik: "Ana filtre ve 5V çıkış kondansatörlerini ölç", detay: "Regülatör giriş ve çıkışındaki elektrolitik kondansatörlerin kapasite/ESR kontrolünü yap.", dogrulama: "Kurumuş kondansatörü Low-ESR yenisiyle değiştir." },
+      { baslik: "Giriş adaptörünü/trafoyu test et", detay: "Harici adaptörlü bir cihazsa farklı, sağlam bir adaptörle dene.", dogrulama: "Sorun adaptördeki şişmiş kondansatörden de kaynaklanabilir." },
+      { baslik: "Ekran besleme yolunu kontrol et", detay: "Ekran soketinde oksitlenme veya ince yolda gerilim düşümü var mı bak.", dogrulama: "Buzzer öterken ekran parlaklığı hiç değişmemelidir." }
+    ],
+    tuzaklar: [
+      { ornek: "Ekran titriyor diye doğrudan LCD paneli değiştirmek.", karisan: "Görsel belirti ekranda olduğu için arıza ekranda aranır.", cozum: "Titreme sadece buzzer/röle çalışırken oluyorsa sorun kesinlikle besleme kondansatöründedir." },
+      { ornek: "Sadece 5V çıkış kondansatörünü değiştirip girişteki 12V kondansatörünü unutmak.", karisan: "Ekran 5V ile çalıştığı için 12V hattı önemsenmez.", cozum: "Buzzer ve röle genellikle 12V'tan beslenir; 12V çökerse 5V da etkilenir." }
+    ]
+  },
+  {
+    id: 18, cat: 2, simId: 4,
+    title: "Ölçüm Sensörü Değerlerinin Dalgalanması (AVCC Filtre)",
+    summary: "NTC sıcaklık, basınç veya akım sensörü okumalarının sabit durmayıp sürekli oynaması (analog besleme filtresi arızası).",
+    amaci: {
+      aciklama: "Mikrodenetleyicilerin analog-dijital dönüştürücü (ADC) bölümü, dijital gürültüden etkilenmemek için ayrı bir AVCC filtre bobini (ferrit boncuk) ve referans kondansatörü ile beslenir.",
+      olmasaydi: "Sensör defalarca değiştirilse bile sıcaklık/basınç değeri sürekli oynar ve cihaz hatalı kararlar verir."
+    },
+    adimlar: [
+      { baslik: "Sensör yerine sabit direnç bağla", detay: "Örneğin 10k NTC yerine sabit 10 kΩ direnç takıp ekrandaki değerin sabitlenip sabitlenmediğine bak.", dogrulama: "Sabit dirençle bile değer oynuyorsa sorun sensörde değil karttadır." },
+      { baslik: "AVCC ve AREF bacaklarını ölç", detay: "MCU'nun analog besleme (AVCC) ve referans (AREF) bacaklarındaki voltajı ve paraziti kontrol et.", dogrulama: "AREF bacağındaki 100 nF kondansatör sağlam ve temiz DC olmalıdır." },
+      { baslik: "Ferrit boncuk / filtre bobinini kontrol et", detay: "VCC ile AVCC arasındaki küçük siyah SMD bobinin açık devre veya soğuk lehim olup olmadığını ölç.", dogrulama: "0–2 Ω arası direnç göstermelidir." },
+      { baslik: "Sensör girişindeki RC filtreyi incele", detay: "Sensör soketinden MCU'ya giden hattaki küçük filtre kondansatöründe sızıntı olup olmadığını kontrol et.", dogrulama: "Okunan değer sabit ve kararlı hale gelmelidir." }
+    ],
+    tuzaklar: [
+      { ornek: "Sıcaklık sürekli 22°C – 28°C arası oynuyor diye yeni sensör takmak.", karisan: "Sorunun hep sensörde olduğu düşünülür.", cozum: "Sabit direnç testiyle 10 saniyede sorunun sensörde mi yoksa kartın analog beslemesinde mi olduğunu ayırabilirsin." },
+      { ornek: "AREF bacağının boş bırakıldığını sanıp oradaki arızalı kondansatörü atlamak.", karisan: "Dijital besleme (5V) düzgün olduğu için ADC'nin de düzgün çalışacağı sanılır.", cozum: "ADC referansındaki 50 mV'luk parazit bile ölçümü %5–10 saptırır." }
+    ]
+  },
+
+  // --- KATEGORİ 3: BOBİN, RÖLE VE TERS DİYOT (FLYBACK) ARIZALARI (19-28) ---
+  {
+    id: 19, cat: 3, simId: 3,
+    title: "Röle Sürücü Transistörü/MOSFET'i Yanık (Ters Diyot Açık Devre)",
+    summary: "Röle bobinine paralel bağlı ters diyotun (1N4007 vb.) açık devre olması sonucu zıt EMK darbesinin sürücü transistörü yakması.",
+    amaci: {
+      aciklama: "DC bobinden geçen akım aniden kesildiğinde oluşan yüzlerce voltluk ters gerilim (zıt EMK), bobine paralel ve ters bağlı diyot üzerinden güvenle sönümlenir.",
+      olmasaydi: "Yanmış sürücü transistörünü değiştirip kopuk ters diyotu fark etmezsek, röle ilk kapandığı anda yeni transistör de anında yanar."
+    },
+    adimlar: [
+      { baslik: "Yanık sürücü transistörü tespit et", detay: "Röleyi süren NPN transistör (ör. BC817) veya MOSFET'in bacaklarını diyot kademesinde ölç.", dogrulama: "Collector-Emitter (veya Drain-Source) kısa devre ya da açık devre ise yanmıştır." },
+      { baslik: "Yeni transistörü takmadan ÖNCE ters diyotu ölç", detay: "Röle bobini uçlarına paralel bağlı diyotu diyot kademesinde kontrol et.", dogrulama: "Bobin direnci ölçümü yanıltabileceğinden diyotun tek bacağını kaldırıp ölçmek en kesin yoldur (0.5–0.7V / OL)." },
+      { baslik: "Kopuk diyotu ve sürücüyü birlikte yenile", detay: "Diyotun çizgili ucunu (katot) bobinin (+) beslemesine, anodunu sürücü ucuna bağla.", dogrulama: "Ters bağlanırsa doğrudan kısa devre olur; yönü iki kez kontrol et." },
+      { baslik: "Tetikleme ile test et", detay: "Röleyi birkaç kez açıp kapatarak transistörün ısınmadığını ve rölenin sağlıklı çalıştığını doğrula.", dogrulama: "Osiloskop varsa kesme anında gerilim piki ~12.7V ile sınırlı kalmalıdır." }
+    ],
+    tuzaklar: [
+      { ornek: "Diyotu kart üzerinde ölçtüm, iki yönde de 0.15V gösteriyor; diyot kısa devre mi?", karisan: "Röle bobininin kendi düşük direnci (ör. 100–400 Ω) diyota paralel olduğu için ölçümü şaşırtır.", cozum: "Bobine paralel diyotun açık devre olup olmadığını kesin anlamak için bir ucunu lehimden ayırıp ölç." },
+      { ornek: "Sadece yanık transistörü değiştirdim, röle bir kez çekti bıraktı sonra yine bozuldu.", karisan: "Yeni transistörün kalitesiz olduğu düşünülür.", cozum: "Ters diyot açık devre kaldığı için ilk kesme anındaki -180V zıt EMK yeni transistörü anında delmiştir." }
+    ]
+  },
+  {
+    id: 20, cat: 3, simId: 3,
+    title: "Ters Diyotun Kısa Devreye Düşmesi",
+    summary: "Bobine paralel ters diyotun delinerek kısa devre olması; rölenin hiç çekmemesi ve sürücü transistörün aşırı ısınması.",
+    amaci: {
+      aciklama: "Ters diyot aşırı darbe aldığında bazen açık devre değil doğrudan 0 Ω kısa devreye düşer ve bobini baypas eder.",
+      olmasaydi: "Röle çekmiyor diye rölenin kendisi değiştirilir ama yeni röle de çekmez ve sürücü katı yanar."
+    },
+    adimlar: [
+      { baslik: "Bobin uçlarını ohm kademesinde ölç", detay: "Enerjisiz kartta rölenin iki bobin bacağı arasını ölç.", dogrulama: "Normalde 100–500 Ω (12V röle için) görmelisin; 0–2 Ω görüyorsan paralel diyot kısa devredir." },
+      { baslik: "Diyotu devreden ayırıp tekrar ölç", detay: "Ters diyotun bir ucunu kaldır ve bobin uçlarını yeniden ölç.", dogrulama: "Bobin direnci normale (ör. 360 Ω) döndüyse röle sağlam, diyot bozuktur." },
+      { baslik: "Sürücü transistörü kontrol et", detay: "Kısa devre diyot üzerinden aşırı akım geçtiği için sürücü transistörün zarar görüp görmediğini ölç.", dogrulama: "Transistör sağlamsa sadece yeni 1N4007 / 1N4148 diyot tak." },
+      { baslik: "Enerji verip röleyi test et", detay: "Rölenin net şekilde çektiğini ve sürücünün ısınmadığını doğrula.", dogrulama: "Bobin uçlarında tam 12V okunmalıdır." }
+    ],
+    tuzaklar: [
+      { ornek: "Röle bobini 0 Ω ölçüyor, demek ki röle bobini kısa devre olmuş!", karisan: "Bobine paralel diyotun varlığı unutulur.", cozum: "Röle bobinleri neredeyse hiçbir zaman 0 Ω kısa devre olmaz (genellikle kopar); 0 Ω görüyorsan %99 paralel ters diyot kısadır." },
+      { ornek: "Kısa devre diyotu söküp yenisini takmadan çalıştırmak.", karisan: "Röle çektiği için tamirin bittiği sanılır.", cozum: "Diyotsuz bırakılan röle birkaç açma-kapama sonra sürücü transistörü yakar." }
+    ]
+  },
+  {
+    id: 21, cat: 3, simId: 3,
+    title: "Röle Bobini Kopuk",
+    summary: "Sürücü transistör ve ters diyot sağlam olmasına rağmen rölenin içindeki ince bakır bobin telinin kopması.",
+    amaci: {
+      aciklama: "Röle bobini çok ince emaye tellerden oluşur; aşırı ısınma, titreşim veya korozyon nedeniyle zamanla kopabilir.",
+      olmasaydi: "Röle çekmiyor diye yazılım veya mikrodenetleyici arızası aranır."
+    },
+    adimlar: [
+      { baslik: "Bobin uçlarında voltaj kontrolü yap", detay: "Rölenin çekmesi gereken anda bobin uçlarında 12V/24V var mı DC kademesinde ölç.", dogrulama: "Voltaj tam geliyorsa sürücü katı sağlamdır." },
+      { baslik: "Enerjiyi kesip bobin direncini ölç", detay: "Ters diyot etkisini önlemek için probları ters yönde (kırmızı +, siyah -) değdirerek ohm ölç.", dogrulama: "OL (sonsuz) görüyorsan röle bobini kopuktur." },
+      { baslik: "Aynı bobin voltajında yeni röle tak", detay: "Bobin voltajı (12V DC / 24V DC) ve kontak akımı (10A/16A) eşleşen yeni röle lehimle.", dogrulama: "Yeni röle net bir sesle çekmelidir." },
+      { baslik: "Kontak geçişini doğrula", detay: "Röle çektiğinde COM–NO kontakları arasında <0.5 Ω olduğunu ölç.", dogrulama: "Yük tarafına gerilim sorunsuz aktarılmalıdır." }
+    ],
+    tuzaklar: [
+      { ornek: "Bobin uçlarında 12V ölçtüm ama röle çekmiyor; sürücü mü bozuk?", karisan: "Voltajın gelmesi yanlış yorumlanır.", cozum: "Bobin uçlarında 12V varsa sürücü görevini yapıyordur; sorun kesinlikle rölenin kendisindedir." },
+      { ornek: "12V röle yerine yanlışlıkla 24V röle takmak.", karisan: "Dış görünüşleri birebir aynı olduğu için kılıfa bakıp takılır.", cozum: "24V röle 12V ile hiç çekmez veya çok zayıf çekip kontakları yakar; üzerindeki bobin voltajını mutlaka oku." }
+    ]
+  },
+  {
+    id: 22, cat: 3, simId: null,
+    title: "Röle Kontaklarının Yapışması",
+    summary: "Yüksek demeraj akımı çeken motor veya ısıtıcı yükü nedeniyle röle kontaklarının kaynak olup yapışık kalması.",
+    amaci: {
+      aciklama: "Röle kontakları açılıp kapanırken oluşan elektrik arkı zamanla kontak yüzeyini eritip birbirine kaynatır.",
+      olmasaydi: "Cihaz kapalı konumdayken bile ısıtıcı veya pompa durmadan çalışmaya devam eder, güvenlik tehlikesi oluşur."
+    },
+    adimlar: [
+      { baslik: "Enerjisiz halde kontakları ölç", detay: "Kart tamamen kapalıyken rölenin COM ve NO (normalde açık) bacakları arasını buzzer ile ölç.", dogrulama: "Kapalıyken 0 Ω (bip) veriyorsa kontaklar yapışmıştır." },
+      { baslik: "Bobin voltajını kontrol et", detay: "Kart çalışırken ve durması gerekirken bobinde 0V olduğunu doğrula.", dogrulama: "Bobinde 0V varken yük hala çalışıyorsa sorun sürücüde değil yapışık rölededir." },
+      { baslik: "Daha kaliteli/uygun akımlı röle ile değiştir", detay: "Aynı ayak yapısında, en az orijinal akım kapasitesinde (tercihen gümüş alaşımlı) röle tak.", dogrulama: "Eski röleye vurup açmak kalıcı çözüm değildir; mutlaka değiştir." },
+      { baslik: "Yük tarafında ark söndürücü (snubber) kontrolü", detay: "Kontaklara paralel RC snubber veya varistör varsa sağlamlığını ölç.", dogrulama: "Yeni rölenin tekrar yapışmaması için ark bastırma sağlam olmalıdır." }
+    ],
+    tuzaklar: [
+      { ornek: "Rölenin üstüne tornavida arkasıyla vurdum, kontak ayrıldı ve düzeldi!", karisan: "Sorunun çözüldüğü sanılır.", cozum: "Kontak yüzeyi bir kez eriyip pürüzlendiyse birkaç gün içinde tekrar yapışır; röle kesinlikle yenilenmelidir." },
+      { ornek: "Triyaklı kartla röleli kartı karıştırmak.", karisan: "Sürekli çalışan yükün hep röle yapışması olduğu düşünülür.", cozum: "Yükü süren eleman röle değil triyak ise kısa devre olmuş triyak da aynı belirtiyi verir." }
+    ]
+  },
+  {
+    id: 23, cat: 3, simId: null,
+    title: "Röle Kontaklarının Kararması / Oksitlenmesi",
+    summary: "Röle 'tık' sesi çıkarıp çekmesine rağmen kararan kontaklar yüzünden yük tarafına voltaj geçirmemesi.",
+    amaci: {
+      aciklama: "Tekrarlayan arklar kontak üzerinde yalıtkan bir karbon/oksit tabakası oluşturur; mekanik olarak temas etse de elektrik akımı geçmez.",
+      olmasaydi: "Rölenin çekme sesini duyup sağlam sanır, arızayı kablolarda veya motorda ararız."
+    },
+    adimlar: [
+      { baslik: "Çekme sesi olsa da çıkış voltajını ölç", detay: "Röle çektiğinde COM ve NO uçları arasındaki gerilim farkını ölç.", dogrulama: "Sağlam kontakta iki uç arasında ~0V fark olmalıdır; 220V fark görüyorsan kontak geçirmiyordur." },
+      { baslik: "Yük altında direnç/voltaj düşümüne bak", detay: "Bazen yüksüzken 220V görünür ama yük bağlanınca voltaj 0V'a düşer.", dogrulama: "Oksitli kontak yüksek direnç (50–500 Ω) gösterir." },
+      { baslik: "Röleyi yenisiyle değiştir", detay: "Kapalı tip rölelerin kontağı temizlenmez, doğrudan yenisi takılır.", dogrulama: "Yeni rölede yük altında voltaj düşümü 0V'a yakın olmalıdır." },
+      { baslik: "Kontak pedlerindeki soğuk lehimi kontrol et", detay: "Yüksek akımlı kontak bacaklarında ısınmadan dolayı lehim çatlağı olabilir.", dogrulama: "Pedleri taze lehimle güçlendir." }
+    ],
+    tuzaklar: [
+      { ornek: "Röle tık tık çekiyor, kesin sağlam!", karisan: "Mekanik sesin elektriksel iletim anlamına geldiği sanılır.", cozum: "Ses sadece bobinin ve paletin hareket ettiğini gösterir; kontakların ilettiğini kanıtlamaz." },
+      { ornek: "Boşta ölçtüğümde 220V çıkıyor ama ısıtıcı bağlayınca çalışmıyor.", karisan: "Isıtıcının bozuk olduğu düşünülür.", cozum: "Multimetrenin iç direnci çok yüksektir (10 MΩ), oksitli kontaktan sızan voltajı 220V gösterir ama akım geçiremez." }
+    ]
+  },
+  {
+    id: 24, cat: 3, simId: 3,
+    title: "Rölenin Geç Bırakması (Diyot vs Zener Sönümleme)",
+    summary: "Hızlı açma/kapama gereken valf veya rölede standart ters diyotun bobin enerjisini yavaş boşaltarak bırakma süresini uzatması.",
+    amaci: {
+      aciklama: "Standart 1N4007 diyot zıt EMK'yı 0.7V ile sınırlar; voltaj düşük olduğu için bobin akımı yavaş sönümlenir ve röle 10–30 ms geç bırakır.",
+      olmasaydi: "Hızlı çalışan selenoid valfler veya hassas zamanlamalı röleler geç kapanır ve kontaklar ark yüzünden erken aşınır."
+    },
+    adimlar: [
+      { baslik: "Orijinal sönümleme devresini incele", detay: "Bobine paralel tek bir diyot mu yoksa diyot + ters seri Zener diyot (veya TVS) mu var kontrol et.", dogrulama: "Orijinalde Zener varsa yerine sadece 1N4007 takma." },
+      { baslik: "Zener gerilimini doğru seç", detay: "Genellikle 12V–24V bobinlerde sürücü transistör dayanımının altında (ör. 18V–24V) Zener kullanılır.", dogrulama: "Yüksek sönümleme gerilimi akımı çok daha hızlı sıfırlar." },
+      { baslik: "Sürücü Vds/Vce dayanımını kontrol et", detay: "Zener gerilimi + besleme gerilimi toplamı sürücü MOSFET'in maksimum geriliminden güvenli şekilde düşük olmalıdır.", dogrulama: "Örn. 24V besleme + 24V Zener = 48V; en az 100V MOSFET kullan." },
+      { baslik: "Osiloskop ile bırakma süresini gözlemle", detay: "Kesme anındaki gerilim platosunun Zener değerinde sabitlenip hızla sıfıra indiğini doğrula.", dogrulama: "Röle/valf keskin ve hızlı şekilde kapanmalıdır." }
+    ],
+    tuzaklar: [
+      { ornek: "Yanmış Zener + diyot ikilisini söküp yerine tek 1N4007 taktım, valf geç kapanıyor.", karisan: "Tüm ters diyotların aynı işi yaptığı sanılır.", cozum: "Zener diyot hızlı sönümleme içindir; çıkarıldığında bırakma süresi 3–5 kat uzar." },
+      { ornek: "Zener diyotu standart diyotla aynı yönde seri bağlamak.", karisan: "İkisinin de katotları aynı yöne baktırılır.", cozum: "Standart diyot ve Zener diyot birbirine TERS seri (katot-katot) bağlanmalıdır; yoksa normal çalışmada kısa devre olur." }
+    ]
+  },
+  {
+    id: 25, cat: 3, simId: 3,
+    title: "AC Bobine Yanlışlıkla Diyot Takılmış Olması",
+    summary: "Daha önce kurcalanmış bir kartta AC çalışan röle veya kontaktör bobinine ters diyot takılması sonucu doğrudan kısa devre oluşması.",
+    amaci: {
+      aciklama: "Ters diyot (flyback) SADECE DC (doğru akım) bobinlerde kullanılır. AC (alternatif akım) bobinlerde gerilim saniyede 50 kez yön değiştirir.",
+      olmasaydi: "AC bobine diyot bağlandığında negatif/pozitif alternanslardan birinde diyot doğrudan kısa devre olur, patlar ve sigortayı/triyakı yakar."
+    },
+    adimlar: [
+      { baslik: "Bobinin AC mi DC mi olduğunu doğrula", detay: "Röle/kontaktör üzerindeki etikette '24V AC / 230V AC' mi yoksa '12V DC / 24V DC' mi yazdığını oku.", dogrulama: "AC yazıyorsa asla tek diyot bağlanmaz." },
+      { baslik: "Yanlış takılmış diyotu sök", detay: "Bobin uçlarına paralel bağlanmış yanık veya sağlam diyotu devreden çıkar.", dogrulama: "Bobin direnci normale dönmelidir." },
+      { baslik: "AC için uygun koruma elemanı kullan", detay: "AC bobinlerde parazit bastırmak için RC snubber (ör. 100 Ω + 100 nF X2) veya uygun voltajlı varistör (MOV) bağla.", dogrulama: "RC snubber her iki alternansta da kısa devre olmadan arkı söndürür." },
+      { baslik: "Sürücü triyak/röleyi kontrol et", detay: "Diyotun yaptığı kısa devre yüzünden AC bobini süren triyak yanmış olabilir; ölçerek doğrula.", dogrulama: "AC bobin sorunsuz ve sessiz çekmelidir." }
+    ],
+    tuzaklar: [
+      { ornek: "Her bobine ters diyot bağlanır diye 24V AC selenoid valfe 1N4007 taktım, anında yandı.", karisan: "DC bobin kuralının AC bobinler için de geçerli olduğu sanılır.", cozum: "Diyot tek yönlüdür; AC devrede mutlaka yarı periyotta kısa devre yapar. AC'de RC snubber veya MOV kullanılır." },
+      { ornek: "RC snubber'da standart 50V kondansatör kullanmak.", karisan: "24V AC için 50V'un yeteceği düşünülür.", cozum: "Endüktif pikler çok yüksektir; AC snubber için en az 250V–400V (220V için X2) kondansatör gerekir." }
+    ]
+  },
+  {
+    id: 26, cat: 3, simId: null,
+    title: "RC Snubber Devresinin Yanması (AC Yükte Ark)",
+    summary: "Triyak veya röle kontaklarına paralel bağlı RC snubber direncinin kararması veya kondansatörünün delinmesi.",
+    amaci: {
+      aciklama: "RC snubber (seri direnç + kondansatör), AC endüktif yükler kesilirken oluşan yüksek gerilim yükselme hızını (dv/dt) yavaşlatarak kontak arkını ve triyakın yanlış tetiklenmesini önler.",
+      olmasaydi: "Triyak kendiliğinden tetiklenir, röle kontakları hızla kararır ve kart parazitten kilitlenir."
+    },
+    adimlar: [
+      { baslik: "Kararmış direnç ve şişmiş kondansatörü incele", detay: "Triyak/röle yanındaki 47–220 Ω direnç ve 10–100 nF kutupsuz kondansatöre gözle bak.", dogrulama: "Direnç yanık veya kondansatör delikse snubber arızalıdır." },
+      { baslik: "Kondansatörü kısa devreye karşı ölç", detay: "Snubber kondansatörü kısa devre olursa yük sürekli hafif akım çeker veya tam güçte çalışır.", dogrulama: "Ohm kademesinde OL göstermelidir." },
+      { baslik: "Direnç değerini ölç", detay: "Seri direncin açık devre olup olmadığını kontrol et.", dogrulama: "Etiket değerini (ör. 100 Ω) göstermelidir." },
+      { baslik: "Alev almaz direnç ve yüksek voltajlı kondansatör tak", detay: "En az 1W–2W direnç ve X2 / 400V–630V polipropilen kondansatör ile değiştir.", dogrulama: "Yük kapanırken kontaklarda kıvılcım belirgin şekilde azalmalıdır." }
+    ],
+    tuzaklar: [
+      { ornek: "Triyak kapalı ama bağlı küçük motor/LED hala hafif dönüyor veya yanıyor.", karisan: "Triyakın bozuk olduğu sanılır.", cozum: "Snubber kondansatörü AC'de küçük bir sızıntı akımı geçirir; kondansatör değer büyütürse veya kısa devre olursa yük kapanmaz." },
+      { ornek: "Yanık snubber'ı tamamen söküp iptal etmek.", karisan: "Kart çalıştığı için snubber'ın gereksiz olduğu düşünülür.", cozum: "Snubber iptal edilirse birkaç hafta içinde röle kontağı yapışır veya triyak yanar." }
+    ]
+  },
+  {
+    id: 27, cat: 3, simId: 3,
+    title: "Çoklu Sürücü Entegre (ULN2003 / ULN2803) Arızası",
+    summary: "İçinde 7 veya 8 adet Darlington transistör ve dahili ters diyot barındıran sürücü entegrede tek bir kanalın yanması.",
+    amaci: {
+      aciklama: "ULN2003 gibi sürücüler, mikrodenetleyicinin zayıf çıkışlarıyla birden fazla röle veya selenoidi sürmek için kullanılır ve COM pininde dahili ters diyotlar içerir.",
+      olmasaydi: "Tek bir röle çekmediğinde ya da sürekli çekili kaldığında işlemcinin bozuk olduğu sanılıp tüm kart hurdaya ayrılır."
+    },
+    adimlar: [
+      { baslik: "Giriş (IN) ve Çıkış (OUT) pinlerini karşılaştır", detay: "Röle aktif olması gerekirken ULN2003'ün ilgili giriş bacağında 5V (veya 3.3V) var mı ölç.", dogrulama: "Girişte 5V varken çıkış bacağı ~0.8V'a inmiyorsa (12V'ta kalıyorsa) kanal bozuktur." },
+      { baslik: "COM (Pin 9) bağlantısını kontrol et", detay: "ULN2003'ün 9 numaralı COM bacağının 12V/24V beslemeye bağlı olduğunu doğrula.", dogrulama: "COM boşta kalırsa dahili ters diyotlar çalışmaz ve entegre zıt EMK'dan yanar." },
+      { baslik: "Çıkış-GND kısa devresini ölç", detay: "Röle sürekli çekili kalıyorsa ilgili çıkış bacağı ile GND (Pin 8) arasını ölç.", dogrulama: "0 Ω kısa devre varsa o kanalın transistörü delinmiştir." },
+      { baslik: "Entegreyi değiştirip tüm kanalları test et", detay: "ULN2003 ucuz ve standarttır; değiştirip tüm röleleri tek tek test et.", dogrulama: "Her kanal tetiklendiğinde ilgili çıkış şaseye çekilmelidir." }
+    ],
+    tuzaklar: [
+      { ornek: "Karttaki 5 röleden 4'ü çalışıyor, 1'i çalışmıyor; ULN2003 sağlamdır.", karisan: "Entegrenin ya tamamen bozulacağı ya tamamen çalışacağı sanılır.", cozum: "ULN2003 içindeki kanallar bağımsızdır; tek bir kanal yanıp diğerleri normal çalışabilir." },
+      { ornek: "Giriş bacağında 0V varken ULN2003'ü değiştirmek.", karisan: "MCU'dan tetikleme gelip gelmediğine bakılmaz.", cozum: "Giriş (IN) bacağına 5V gelmiyorsa sorun ULN2003'te değil MCU veya aradaki seri dirençtedir." }
+    ]
+  },
+  {
+    id: 28, cat: 3, simId: null,
+    title: "Bobin (İndüktör) Çekirdeğinin Kırılması veya Soğuk Lehim",
+    summary: "DC-DC düşürücü (Buck) devredeki güç bobininin çatlaması, bacağının kopması veya soğuk lehim olması sonucu çıkış voltajının kesilmesi.",
+    amaci: {
+      aciklama: "Buck (düşürücü) güç kaynaklarında indüktör, anahtarlama entegresinden gelen PWM darbelerini enerji olarak depolayıp düz DC akıma dönüştürür.",
+      olmasaydi: "Çıkış voltajı yok diye pahalı DC-DC entegresi sökülür, oysa sorun sadece bobindeki kılcal lehim çatlağıdır."
+    },
+    adimlar: [
+      { baslik: "Bobinin iki ucu arasında süreklilik ölç", detay: "Enerjisiz kartta bobinin iki bacağı arasını buzzer/ohm kademesinde kontrol et.", dogrulama: "Sağlam güç bobini <1 Ω (bip) göstermelidir; OL ise kopuktur." },
+      { baslik: "Fiziksel darbe ve ferrit çatlağı ara", detay: "Cihaz düşmüşse ağır SMD bobinlerin ferrit gövdesi çatlar veya altındaki pedden kopar.", dogrulama: "Cımbızla hafifçe dokunduğunda oynama varsa lehim kopuktur." },
+      { baslik: "Giriş (SW) ve çıkış tarafını ölç", detay: "Kart enerjiliyken bobinin entegre tarafında sinyal/voltaj varken çıkış tarafında 0V varsa bobin açık devredir.", dogrulama: "Sağlam bobinde DC ortalama voltaj iki uçta neredeyse eşittir." },
+      { baslik: "Aynı µH ve akım değerinde bobin tak", detay: "Örneğin '470' (47 µH) veya '220' (22 µH) değerinde, aynı veya daha yüksek akım kapasiteli bobin lehimle.", dogrulama: "Çıkış voltajı kararlı hale gelmeli ve bobin aşırı ısınmamalıdır." }
+    ],
+    tuzaklar: [
+      { ornek: "Bobin 0.2 Ω ölçüyor, demek ki kısa devre olmuş!", karisan: "Bobinin DC direncinin çok düşük olması kısa devre sanılır.", cozum: "Bobin bir tel sarımıdır; DC'de 0.1–1 Ω ölçmesi tamamen NORMALDİR. Asıl bozuk olan OL (açık devre) gösterendir." },
+      { ornek: "Yerine tel köprü (jumper) atmak.", karisan: "Nasıl olsa 0.2 Ω gösteriyor diye düz tel takılır.", cozum: "Buck devrede tel köprü takılırsa anahtarlama entegresi anında kısa devre akımından patlar; bobin endüktansı şarttır." }
+    ]
+  },
+
+  // --- KATEGORİ 4: ANAHTARLAMA VE SÜRÜCÜ ELEMANLARI (29-36) ---
+  {
+    id: 29, cat: 4, simId: 5,
+    title: "Gate Direnci Açık Devre (MOSFET Değişince Yenisinin Yanması)",
+    summary: "MOSFET kısa devre olduğunda sürücü entegreye giden 10–100 Ω Gate direncinin de yanıp açık devre olması.",
+    amaci: {
+      aciklama: "Gate direnci, MOSFET'in açılıp kapanma hızını kontrol eder ve sürücü entegreyi korur. MOSFET patladığında yüksek voltaj Gate'ten geri teperek bu direnci yakar.",
+      olmasaydi: "Sadece yanık MOSFET değiştirilirse, Gate bacağı havada (floating) kalır; yeni MOSFET kararsız lineer bölgede çalışıp saniyeler içinde tekrar yanar."
+    },
+    adimlar: [
+      { baslik: "Yanık MOSFET'i söktükten sonra Gate hattını ölç", detay: "MOSFET'in Gate pedi ile sürücü entegre arasındaki 10–100 Ω SMD direnci ölç.", dogrulama: "Üzerinde '100' (10 Ω) veya '470' (47 Ω) yazan direnç OL veya kΩ gösteriyorsa yanmıştır." },
+      { baslik: "Gate-Source pull-down direncini (10kΩ) kontrol et", detay: "Gate ile Source arasındaki 10 kΩ direncin sağlam olduğunu doğrula.", dogrulama: "Bu direnç kopuksa MOSFET boşta kendiliğinden iletime geçebilir." },
+      { baslik: "Sürücü entegre (PWM) çıkışını osiloskopla gör", detay: "Yeni MOSFET'i takmadan önce Gate pedinde temiz kare dalga (PWM) olup olmadığını kontrol et.", dogrulama: "Sinyal yoksa sürücü entegre de yanmıştır." },
+      { baslik: "Hepsini sağlamlayıp yeni MOSFET'i tak", detay: "Gate direnci ve sürücü sağlamlandıktan sonra yeni MOSFET'i lehimle.", dogrulama: "MOSFET serin ve kararlı çalışmalıdır." }
+    ],
+    tuzaklar: [
+      { ornek: "Yeni MOSFET taktım, enerji verince 5 saniyede tekrar patladı!", karisan: "Yeni MOSFET'in sahte/bozuk olduğu sanılır.", cozum: "Gate direnci açık devre veya sürücü entegre kısa devre kalmıştır; MOSFET asla tek başına değiştirilmez." },
+      { ornek: "10 Ω Gate direnci yerine 10 kΩ takmak.", karisan: "Direncin değerinin çok önemli olmadığı düşünülür.", cozum: "10 kΩ MOSFET'i çok yavaş açıp kapatır; anahtarlama kaybı yüzünden MOSFET aşırı ısınıp yanar." }
+    ]
+  },
+  {
+    id: 30, cat: 4, simId: 5,
+    title: "NPN/PNP Transistör Baz-Emiter Kopuk",
+    summary: "Tetikleme sinyali baz bacağına gelmesine rağmen transistörün içindeki B-E diyot bağlantısının kopması sonucu iletime geçmemesi.",
+    amaci: {
+      aciklama: "Bipolar transistörler (NPN/PNP), baz-emiter arasından geçen küçük bir akımla kollektör-emiter arasındaki büyük akımı kontrol eder.",
+      olmasaydi: "MCU'nun çıkış vermediği veya bağlı yükün bozuk olduğu sanılır."
+    },
+    adimlar: [
+      { baslik: "Baz voltajını kontrol et", detay: "Çalışma anında NPN transistörün Baz-Emiter arasını DC kademesinde ölç.", dogrulama: "Sağlam ve iletimde bir NPN'de Vbe ~0.65–0.7V olur. 2V–5V görüyorsan B-E jonksiyonu kopuktur!" },
+      { baslik: "Diyot kademesinde B-E ve B-C ölç", detay: "Enerjisiz halde NPN için kırmızı probu Baza, siyahı Emiter ve Kollektöre değdir.", dogrulama: "Her iki ölçümde de ~0.6–0.7V görmelisin; OL ise kopuktur." },
+      { baslik: "C-E arasını kontrol et", detay: "Kollektör-Emiter arası iki yönde de OL olmalıdır.", dogrulama: "Kısa devre varsa transistör delinmiştir." },
+      { baslik: "Aynı tip (NPN/PNP) ve kılıf ile değiştir", detay: "BC817, 2N2222 vb. eşdeğer transistör takarken bacak sırasını (E-B-C) doğrula.", dogrulama: "Tetikleme geldiğinde kollektör voltajı 0.1–0.2V'a inmelidir." }
+    ],
+    tuzaklar: [
+      { ornek: "NPN transistörün bazında 4.8V var, çok güçlü tetikleniyor!", karisan: "Yüksek baz voltajının iyi olduğu sanılır.", cozum: "Sağlam bir silisyum transistörde baz-emiter arası diyot gibi davranır ve voltajı 0.7V'ta tutar. 4.8V görüyorsan B-E kesin kopuktur." },
+      { ornek: "NPN yerine yanlışlıkla PNP transistör takmak.", karisan: "Aynı SOT-23 kılıfta oldukları için koduna bakmadan takılır.", cozum: "SMD kodu (ör. 1AM = 2N3904 NPN, 2A = 2N3906 PNP) mutlaka kontrol edilmelidir." }
+    ]
+  },
+  {
+    id: 31, cat: 4, simId: 5,
+    title: "Triyak Kısa Devrede (AC Motor/Isıtıcı Sürekli Tam Güç)",
+    summary: "AC yükleri anahtarlayan triyakın (BT136, BTA16 vb.) MT1–MT2 bacaklarının kısa devre olup yükü durduramaması.",
+    amaci: {
+      aciklama: "Triyaklar, çamaşır makinesi motoru, pompa veya rezistans gibi AC yükleri sessiz ve hızlı şekilde anahtarlar.",
+      olmasaydi: "Cihaz fişe takıldığı an pompa veya ısıtıcı kontrolsüz çalışır, işlemcinin arızalı olduğu düşünülür."
+    },
+    adimlar: [
+      { baslik: "MT1 ve MT2 bacaklarını ölç", detay: "Enerjisiz kartta triyakın A1 (MT1) ve A2 (MT2) bacakları arasını ohm kademesinde ölç.", dogrulama: "0–5 Ω görüyorsan triyak kısa devredir (sağlam triyak OL gösterir)." },
+      { baslik: "Gate (G) – MT1 arasını kontrol et", detay: "Gate ile MT1 arasında genellikle 50–300 Ω arası düşük bir direnç görülür.", dogrulama: "Bu normaldir; kısa devre sanma." },
+      { baslik: "Optotriyak (MOC3021/3063) ve Gate direncini ölç", detay: "Triyak yandığında onu süren optokuplör ve 330 Ω direnç de zarar görmüş olabilir.", dogrulama: "Tetikleme hattı temiz olmalıdır." },
+      { baslik: "Yükte kısa devre var mı bak", detay: "Triyakın bağlı olduğu pompa/valf bobini kısa devre ise yeni triyakı da yakar.", dogrulama: "Yük direncini ölçtükten sonra yeni triyakı tak." }
+    ],
+    tuzaklar: [
+      { ornek: "Triyakın Gate–MT1 arası 80 Ω ölçüyor, demek ki kısa devre!", karisan: "MOSFET gibi tüm bacakların sonsuz göstermesi beklenir.", cozum: "Triyaklarda Gate–MT1 arası iç yapı gereği 50–300 Ω ölçer; arıza kontrolü MT1–MT2 arasında yapılır." },
+      { ornek: "Yanan su valfini kontrol etmeden yeni triyak takmak.", karisan: "Sorunun sadece kartta olduğu düşünülür.", cozum: "Su kaçıran veya bobini yanan valf yeni takılan triyakı ilk çalıştırmada tekrar patlatır." }
+    ]
+  },
+  {
+    id: 32, cat: 4, simId: 5,
+    title: "Optokuplör (PC817 vb.) Zayıflaması",
+    summary: "İzolasyon ve geri besleme sağlayan optokuplörün içindeki kızılötesi LED'in yaşlanıp zayıflaması sonucu çıkışın tam doyuma ulaşamaması.",
+    amaci: {
+      aciklama: "Optokuplörler, yüksek voltajlı primer kat ile düşük voltajlı sekonder kat arasında ışıkla elektriksel izolasyonlu sinyal iletir.",
+      olmasaydi: "SMPS çıkış voltajı yükselir/dalgalanır veya kart şebeke sıfır geçişini (zero-cross) algılayamadığı için hata verir."
+    },
+    adimlar: [
+      { baslik: "LED tarafını (Pin 1–2) diyot kademesinde ölç", detay: "Nokta işaretli 1. bacak anot, 2. bacak katottur; diyot kademesinde ölç.", dogrulama: "1.0V–1.2V arası ileri yön gerilimi görmelisin." },
+      { baslik: "Fototransistör tarafını (Pin 3–4) ölç", detay: "3 (Emiter) ve 4 (Kollektör) bacakları arası iki yönde de OL olmalıdır.", dogrulama: "Kısa devre veya düşük direnç varsa bozuktur." },
+      { baslik: "CTR (Aktarım Oranı) zayıflamasını test et", detay: "Diyot testi sağlam çıksa bile yaşlanan LED yeterince ışık vermez. Pin 1–2'ye seri dirençle 5 mA verip Pin 3–4'ün direncinin düştüğünü ölç.", dogrulama: "Direnç birkaç yüz ohm'a inmiyorsa optokuplör zayıflamıştır." },
+      { baslik: "Şüphedeysen doğrudan yenisiyle değiştir", detay: "PC817 çok ucuz bir parçadır; SMPS geri besleme sorunlarında doğrudan yenilenmesi en güvenli yoldur.", dogrulama: "Çıkış voltajı tam ve kararlı seviyeye oturmalıdır." }
+    ],
+    tuzaklar: [
+      { ornek: "Optokuplörü diyot kademesinde ölçtüm sağlam çıktı ama güç kaynağı hala voltajı tutmuyor.", karisan: "Diyot ölçümünün CTR (ışık verimi) testini de kapsadığı sanılır.", cozum: "Yaşlanmış optokuplör multimetrede sağlam görünür ama çalışma anında fototransistörü tam açamaz." },
+      { ornek: "Optokuplörü 180 derece ters lehimlemek.", karisan: "4 bacak simetrik olduğu için nokta işareti kaçırılır.", cozum: "Nokta (Pin 1) daima sekonder/giriş LED anot tarafına gelmelidir." }
+    ]
+  },
+  {
+    id: 33, cat: 4, simId: 5,
+    title: "IGBT / MOSFET Termal Macun Kuruması",
+    summary: "Soğutucu blok ile güç yarıiletkeni arasındaki termal macunun kuruyup taşlaşması sonucu aşırı ısınma ve kısa devre.",
+    amaci: {
+      aciklama: "İnverter, kaynak makinesi ve motor sürücülerde IGBT/MOSFET'ler yüksek ısı üretir; termal macun bu ısının soğutucuya hızla aktarılmasını sağlar.",
+      olmasaydi: "Yeni takılan güç elemanı eski kurumuş macunun üzerine monte edilirse yük altında birkaç dakikada termal kaçakla tekrar patlar."
+    },
+    adimlar: [
+      { baslik: "Eski macunu ve mika/silikon pedi temizle", detay: "Soğutucu yüzeyi ve parça arkasındaki kurumuş macunu IPA ile tamamen temizle.", dogrulama: "Yüzeyde pürüz veya eski macun kırıntısı kalmamalıdır." },
+      { baslik: "İzolasyon pedini (mika/silikon) kontrol et", detay: "Soğutucu ile IGBT metal sırtı arasında yalıtım gerekiyorsa silikon pedin delik/yırtık olmadığını doğrula.", dogrulama: "Montaj sonrası metal sırt ile soğutucu arası OL (yalıtkan) olmalıdır." },
+      { baslik: "İnce ve homojen termal macun sür", detay: "Çok kalın sürmek ısıyı hapseder; ince bir tabaka halinde tüm yüzeye yay.", dogrulama: "Vida sıkıldığında kenarlardan çok az taşma idealdir." },
+      { baslik: "Termal sensör (NTC) temasını kontrol et", detay: "Soğutucu üzerindeki sıcaklık sensörünün de sıkı temas ettiğini doğrula.", dogrulama: "Yük altında soğutucu ılıklaşırken eleman aşırı ısınmamalıdır." }
+    ],
+    tuzaklar: [
+      { ornek: "Termal macunu bolca sürdüm ki daha iyi soğusun.", karisan: "Çok macunun daha iyi iletim sağlayacağı sanılır.", cozum: "Termal macun havadan iyidir ama metalden kötüdür; kalın tabaka ısı yalıtkanı gibi davranır." },
+      { ornek: "İzolasyon vidasındaki plastik yüksüğü takmayı unutmak.", karisan: "Sadece arkaya mika ped koymanın yeteceği düşünülür.", cozum: "Metal vida gövdeyi soğutucuya kısa devre eder; enerji verildiği an yüksek voltaj patlaması yaşanır." }
+    ]
+  },
+  {
+    id: 34, cat: 4, simId: null,
+    title: "Schottky Diyot Sızıntısı (Ters Yönde Kaçak)",
+    summary: "SMPS sekonder çıkışındaki hızlı Schottky diyotun tam kısa devre olmasa da ters yönde kaçak yaparak aşırı ısınması.",
+    amaci: {
+      aciklama: "Schottky diyotlar düşük iletim gerilimi (0.2–0.3V) ve çok yüksek anahtarlama hızıyla güç kaynağı çıkışlarını doğrultur.",
+      olmasaydi: "Ters yönde kaçak yapan diyot yüksek frekansta aşırı ısınır ve güç kaynağını korumaya sokar."
+    },
+    adimlar: [
+      { baslik: "Diyot kademesinde iki yönlü ölç", detay: "Schottky diyotu mümkünse bir bacağını kaldırarak diyot kademesinde ölç.", dogrulama: "İleri yönde 0.15–0.35V, ters yönde OL (sonsuz) göstermelidir." },
+      { baslik: "Ters yönde değer görüyorsan arızalıdır", detay: "Ters yönde 0.8V–1.5V gibi bir sızıntı veya düşük kΩ direnç görüyorsan diyot bozulmaya başlamıştır.", dogrulama: "Isındıkça bu kaçak katlanarak artar." },
+      { baslik: "Çiftli (TO-220) Schottky diyotlarda iki kanalı da ölç", detay: "Orta bacak ortak katottur; sol ve sağ bacakları orta bacağa göre ayrı ayrı ölç.", dogrulama: "Tek kanalı bozuksa tüm paketi değiştir." },
+      { baslik: "Yerine mutlaka Schottky tak", detay: "Standart 1N4007 diyot yüksek frekansta (50–100 kHz) çalışamaz ve saniyeler içinde yanar.", dogrulama: "Aynı voltaj/akım sınıfında (ör. MBR20100, SS34) Schottky kullan." }
+    ],
+    tuzaklar: [
+      { ornek: "Schottky diyot 0.22V gösteriyor, normal diyot 0.6V olmalıydı; bu bozuk!", karisan: "Standart silisyum diyot değeriyle karıştırılır.", cozum: "Schottky diyotların ileri yön voltaj düşümü 0.15V–0.35V arasıdır; bu tamamen normaldir." },
+      { ornek: "Bozuk Schottky yerine eldeki 1N5408 standart diyotu takmak.", karisan: "Akımı ve voltajı yüksek diye uyacağı sanılır.", cozum: "Standart diyotlar yavaştır (50 Hz içindir); SMPS çıkışında anında aşırı ısınıp kısa devre olur." }
+    ]
+  },
+  {
+    id: 35, cat: 4, simId: 1,
+    title: "Zener Diyot Kısa Devresi",
+    summary: "Voltaj sınırlama veya referans amaçlı kullanılan Zener diyotun aşırı gerilim sonrası kısa devreye düşerek hattı sıfıra çekmesi.",
+    amaci: {
+      aciklama: "Zener diyotlar ters kutuplandığında belirlenen kırılma geriliminde (ör. 5.1V, 12V, 15V) voltajı sabitler ve devreyi aşırı gerilimden korur.",
+      olmasaydi: "Kısa devre olmuş Zener diyot besleme hattını veya MOSFET Gate hattını 0V'a kilitleyerek kartı tamamen susturur."
+    },
+    adimlar: [
+      { baslik: "Diyot kademesinde ölç", detay: "Enerjisiz kartta Zener diyotun iki ucunu iki yönlü ölç.", dogrulama: "İki yönde de 0.00V görüyorsan Zener delinmiştir." },
+      { baslik: "Tek ucunu kaldırıp hattı doğrula", detay: "Zeneri ayırdığında hattaki kısa devre kalkıyorsa suçlu kesinlikle Zenerdir.", dogrulama: "Önündeki akım sınırlama direncinin yanıp yanmadığını da kontrol et." },
+      { baslik: "Değerini doğru tespit et", detay: "Cam gövdedeki kodu (ör. 5V1, 15V) veya şemadaki voltaj değerini belirle.", dogrulama: "Eğer koruma Zeneri ise besleme voltajının bir üstü (ör. 12V hatta 15V) seçilir." },
+      { baslik: "Ters kutuplu (katot artıya) lehimle", detay: "Zener diyot devrede çizgili ucu (katot) artı (+) hatta bakacak şekilde bağlanır.", dogrulama: "Enerji verildiğinde Zener uçlarında hedef voltaj sabit okunmalıdır." }
+    ],
+    tuzaklar: [
+      { ornek: "Zener diyotu normal diyot gibi ölçüp 5.1V görmeyi beklemek.", karisan: "Multimetrenin Zener voltajını göstereceği sanılır.", cozum: "Multimetre diyot kademesi ~2–3V verir; sağlam Zener ileri yönde 0.65V, ters yönde OL gösterir." },
+      { ornek: "Kısa devre Zeneri söküp yerine yenisini takmadan bırakmak.", karisan: "Kart çalıştığı için Zenerin gereksiz olduğu düşünülür.", cozum: "Voltaj regülasyonu yapan Zener sökülürse voltaj kontrolsüz yükselip işlemciyi yakar." }
+    ]
+  },
+  {
+    id: 36, cat: 4, simId: 5,
+    title: "Şönt (Akım Algılama) Direnci Değer Kayması",
+    summary: "Motor sürücü veya SMPS devresindeki çok düşük değerli (0.1–0.5 Ω) şönt direncin değerinin büyümesiyle aşırı akım hatası oluşması.",
+    amaci: {
+      aciklama: "Kontrol entegresi, şönt direnç üzerinden geçen akımın oluşturduğu milivoltları (V = I × R) okuyarak devreyi aşırı akımdan korur.",
+      olmasaydi: "Direnç 0.2 Ω yerine 1.5 Ω olursa, devre normal akımda bile 'aşırı akım var' sanıp motoru durdurur veya güç kaynağını kapatır."
+    },
+    adimlar: [
+      { baslik: "Şönt direnci tespit et", detay: "MOSFET Source bacağı veya IGBT alt kolu ile GND arasındaki büyük gövdeli (R100, R220, 0.33 Ω) direnci bul.", dogrulama: "Genellikle 1W–3W taş direnç veya büyük SMD (2512) olur." },
+      { baslik: "Prob direncini sıfırlayarak ölç", detay: "Multimetre problarını birbirine değdirip prob direncini (ör. 0.2 Ω) not et, sonra şönt direnci ölçüp çıkar.", dogrulama: "Etiket değerinden belirgin yüksek (ör. 2–10 Ω) çıkıyorsa bozuktur." },
+      { baslik: "Op-amp/MCU'ya giden algılama direncini kontrol et", detay: "Şöntten entegreye giden küçük seri direnç (ör. 100 Ω–1 kΩ) yanmış olabilir.", dogrulama: "Yolun kesintisiz olduğunu doğrula." },
+      { baslik: "Endüktanssız (non-inductive) doğru değerde direnç tak", detay: "Tam olarak aynı ohm ve watt değerinde şönt direnç lehimle.", dogrulama: "Motor tam yükte aşırı akım hatası vermeden kalkmalıdır." }
+    ],
+    tuzaklar: [
+      { ornek: "0.22 Ω şönt direnci ölçtüm 0.5 Ω çıktı, bozuk diye değiştirdim.", karisan: "Multimetre problarının kendi 0.3 Ω direnci hesaba katılmaz.", cozum: "Önce probları birbirine değdirip sıfır hatasını gör; ölçümden bu değeri çıkar." },
+      { ornek: "Şönt direnç yandı diye yerine düz bakır tel (0 Ω) atmak.", karisan: "Zaten çok düşük direnç olduğu için telin aynı işi yapacağı sanılır.", cozum: "Tel atılırsa akım koruması tamamen devre dışı kalır; ilk zorlanmada IGBT/MOSFET patlar." }
+    ]
+  },
+
+  // --- KATEGORİ 5: MİKRODENETLEYİCİ, KRİSTAL VE HABERLEŞME (37-44) ---
+  {
+    id: 37, cat: 5, simId: 6,
+    title: "Kristal Osilatör Arızası (Besleme Tam Ama Saat Sinyali Yok)",
+    summary: "İşlemcinin besleme voltajları eksiksiz olmasına rağmen saat sinyali üreten kristalin bozulması sonucu kartın hiç tepki vermemesi.",
+    amaci: {
+      aciklama: "Kristal osilatör (4 MHz, 8 MHz, 16 MHz, 32.768 kHz), mikrodenetleyicinin kalp atışıdır; bu saat sinyali olmadan işlemci tek bir komut bile çalıştıramaz.",
+      olmasaydi: "Besleme sağlam olduğu için işlemcinin yazılımı silindi veya işlemci yandı sanılıp kart hurdaya ayrılır."
+    },
+    adimlar: [
+      { baslik: "Besleme ve Reset pinlerini doğrula", detay: "MCU'nun 5V/3.3V beslemesinin ve Reset pininin normal (High) olduğundan emin ol.", dogrulama: "Besleme ve Reset sağlamsa sıradaki adım kristaldir." },
+      { baslik: "Osiloskop (10X prob) ile kristal bacaklarını ölç", detay: "Osiloskop probunu mutlaka 10X kademesine alıp kristalin iki bacağına sırayla dokun.", dogrulama: "Temiz bir sinüs dalgası (ör. 16 MHz) görmelisin; düz çizgi varsa kristal çalışmıyordur." },
+      { baslik: "Osiloskop yoksa DC voltaj ipucuna bak", detay: "Multimetreyi DC voltaj kademesinde kristal bacaklarına değdir.", dogrulama: "Çalışan kristal bacaklarında genellikle beslemenin yarısı (~1.5V–2.5V) civarı gerilim görülür; 0V veya tam 5V ise salınım yoktur." },
+      { baslik: "Aynı frekansta yeni kristal tak", detay: "Üzerindeki frekans (ör. 8.000 MHz) birebir aynı olan kristal veya seramik rezonatör lehimle.", dogrulama: "Kart enerji verildiğinde anında açılmalıdır." }
+    ],
+    tuzaklar: [
+      { ornek: "Osiloskop probunu 1X kademesinde kristale değdirdim, sinyal kayboldu ve kart durdu.", karisan: "Kristalin bozuk olduğu sanılır.", cozum: "1X probun yüksek kapasitansı (~100 pF) kristalin salınımını durdurur; kristal ölçümü DAİMA 10X probla yapılır." },
+      { ornek: "8 MHz kristal yerine elimdeki 16 MHz kristali taktım.", karisan: "Daha hızlı çalışacağı düşünülür.", cozum: "Tüm zamanlayıcılar ve haberleşme (UART/RS485) hızları bozulur; frekans birebir aynı olmalıdır." }
+    ]
+  },
+  {
+    id: 38, cat: 5, simId: 6,
+    title: "Kristal Yük Kondansatörleri (22 pF vb.) Arızası",
+    summary: "Kristalin bacaklarından şaseye bağlı küçük pikofaradlık (18–22 pF) yük kondansatörlerinin kaçak yapması veya kopması.",
+    amaci: {
+      aciklama: "Yük kondansatörleri kristalin doğru frekansta ve kararlı şekilde salınıma başlamasını (start-up) sağlar.",
+      olmasaydi: "Kart bazen açılır bazen hiç tepki vermez; yeni kristal takılsa bile sorun devam eder."
+    },
+    adimlar: [
+      { baslik: "Kristal yanındaki iki küçük SMD kondansatörü incele", detay: "Sıvı teması, flux kalıntısı veya çatlak var mı büyüteçle bak.", dogrulama: "Bu bölge çok yüksek empedanslıdır; en ufak kir bile salınımı durdurur." },
+      { baslik: "IPA ile bölgeyi iyice temizle", detay: "Kristal ve 22 pF kondansatörlerin etrafındaki lehim pastası (flux) artıklarını temizle.", dogrulama: "Temizlik sonrası bazen kart anında çalışmaya başlar." },
+      { baslik: "Kısa devre / kaçak ölçümü yap", detay: "Kondansatörlerin iki ucu arasında düşük direnç veya kısa devre olmamalıdır.", dogrulama: "Şüpheli ise ikisini de aynı değerde (genellikle 18–22 pF C0G/NP0) yenile." },
+      { baslik: "Soğuk ve sıcak açılış testi yap", detay: "Karta art arda enerji verip her seferinde tek seferde başladığını doğrula.", dogrulama: "Kararlı açılış sağlanmalıdır." }
+    ],
+    tuzaklar: [
+      { ornek: "Kristali değiştirdim ama kart hala bazen açılıyor bazen açılmıyor.", karisan: "İşlemcinin arızalı olduğu düşünülür.", cozum: "22 pF yük kondansatörlerinden biri çatlak veya sızıntılıysa yeni kristal de kararsız başlar." },
+      { ornek: "22 pF yerine yanlışlıkla 100 nF (100.000 pF) kondansatör takmak.", karisan: "Tüm küçük kahverengi SMD kondansatörlerin aynı olduğu sanılır.", cozum: "100 nF kristali anında susturur; mutlaka pikofarad (15–22 pF) değerinde olmalıdır." }
+    ]
+  },
+  {
+    id: 39, cat: 5, simId: 6,
+    title: "Reset Pini Takılı Kalmış (Sürekli Reset Durumu)",
+    summary: "Reset hattındaki kondansatörün kısa devre olması veya pull-up direncinin kopması nedeniyle işlemcinin sürekli reset konumunda beklemesi.",
+    amaci: {
+      aciklama: "Reset pini, enerji ilk geldiğinde voltaj oturana kadar işlemciyi birkaç milisaniye bekletir, sonra serbest bırakır.",
+      olmasaydi: "Besleme ve kristal sağlam olmasına rağmen işlemci sürekli sıfırlandığı için kart tamamen ölü görünür."
+    },
+    adimlar: [
+      { baslik: "Reset pinini datasheet'ten bul ve voltajını ölç", detay: "Çoğu MCU'da Reset (NRST/MCLR) aktif-düşüktür; çalışırken 5V veya 3.3V (High) olmalıdır.", dogrulama: "Burada 0V veya 0.5V görüyorsan işlemci resette takılı kalmıştır." },
+      { baslik: "Reset kondansatörünü (100 nF) kontrol et", detay: "Reset pininden GND'ye bağlı kondansatör kısa devreye düşmüş olabilir.", dogrulama: "Enerjisiz halde Reset–GND arası 0 Ω ise kondansatörü sök." },
+      { baslik: "Pull-up direncini (10 kΩ) ve reset butonunu ölç", detay: "Reset pininden VCC'ye giden 10 kΩ direncin açık devre veya reset butonunun basılı kalıp kalmadığını kontrol et.", dogrulama: "Direnç sağlam ve buton açık devre olmalıdır." },
+      { baslik: "Harici Reset entegresi (Supervisor IC) varsa kontrol et", detay: "Bazı kartlarda 3 bacaklı voltaj denetleyici (ör. STM809) bulunur; bozulursa reseti sürekli 0V tutar.", dogrulama: "Reset pini 5V/3.3V'a çıktığında kart anında canlanmalıdır." }
+    ],
+    tuzaklar: [
+      { ornek: "Kart hiç açılmıyor, besleme 5V, kristal sağlam; işlemci kesin yanık!", karisan: "Reset pinine bakılmadan işlemciye hüküm verilir.", cozum: "Tek bir kısa devre 100 nF reset kondansatörü tüm işlemciyi durdurur; her zaman Reset pinini ölç." },
+      { ornek: "Reset butonunun oksitlenip kendi kendine basılı kalmasını atlamak.", karisan: "Fiziksel olarak tıkladığı için butonun sağlam olduğu sanılır.", cozum: "İçi oksitlenen buton basılmadan da 100 Ω gösterebilir; ohm kademesinde ölç." }
+    ]
+  },
+  {
+    id: 40, cat: 5, simId: null,
+    title: "EEPROM / Flash Hafıza Bozulması",
+    summary: "Kartın tüm voltajları normal olmasına rağmen ayarların tutmaması, kilitlenmesi veya sürekli EEPROM/hafıza hata kodu vermesi.",
+    amaci: {
+      aciklama: "Harici 8 bacaklı EEPROM (24C02, 24C16, 93C46) veya SPI Flash (25Q32) çipleri, cihazın kalibrasyon verilerini, çalışma saatini ve programını saklar.",
+      olmasaydi: "Donanım tamamen sağlam olduğu halde kart anlamsız hata kodları verir ve parça değiştirerek çözülemez."
+    },
+    adimlar: [
+      { baslik: "EEPROM besleme ve haberleşme bacaklarını ölç", detay: "8. bacakta VCC (3.3V/5V), 5–6. bacaklarda (SDA/SCL) pull-up voltajı olduğunu doğrula.", dogrulama: "Besleme yoksa önce beslemeyi onar." },
+      { baslik: "Mevcut içeriği programlayıcı ile yedekle", detay: "Çipi söküp (ör. CH341A / RT809F) programlayıcıda oku ve mutlaka orijinal yedeğini kaydet.", dogrulama: "Çip hiç okunmuyorsa veya tüm adresler FF/00 ise hafıza bozulmuştur." },
+      { baslik: "Sağlam dump (yazılım) ile yeni çipe yaz", detay: "Aynı model sağlam bir karttan alınmış yazılımı yeni bir EEPROM/Flash çipine yaz.", dogrulama: "Eski çip tekrar bozulabileceği için yeni çip kullanmak daha güvenlidir." },
+      { baslik: "Karta lehimleyip test et", detay: "Pin 1 yönüne dikkat ederek çipi tak, ayarları değiştirip enerjiyi kes-ver yaparak hafızanın tuttuğunu doğrula.", dogrulama: "Hata kodu silinmeli ve ayarlar kaydedilmelidir." }
+    ],
+    tuzaklar: [
+      { ornek: "EEPROM'u yedek almadan doğrudan silip başka yazılım atmak.", karisan: "Yeni yazılımın her zaman uyacağı sanılır.", cozum: "Versiyon farkı varsa kart hiç açılmaz; her zaman önce mevcut çipin yedeğini (backup) al." },
+      { ornek: "Devre üzerinde mandalla (SOIC8 klips) okurken hata almak.", karisan: "Çipin bozuk olduğu düşünülür.", cozum: "Devre üzerinde MCU haberleşmeyi bozabilir; kesin okuma/yazma için çipi söküp sokette programla." }
+    ]
+  },
+  {
+    id: 41, cat: 5, simId: null,
+    title: "Mikrodenetleyici I/O Pininin Yanması",
+    summary: "Dışarıdan gelen statik elektrik veya yüksek voltaj nedeniyle işlemcinin sadece tek bir bacağının şaseye kısa devre olması.",
+    amaci: {
+      aciklama: "İşlemcinin sensör, buton veya röle sürücüye giden giriş/çıkış (I/O) pinleri dahili koruma diyotlarına sahiptir; aşırı darbede sadece o pin yanabilir.",
+      olmasaydi: "Kısa devre olan bacak beslemeyi çökerttiğinde veya tek bir fonksiyon çalışmadığında saatlerce dış devrede arıza aranır."
+    },
+    adimlar: [
+      { baslik: "Arızalı fonksiyonun bağlı olduğu MCU pinini bul", detay: "Çalışmayan buton, sensör veya rölenin yolunu işlemci bacağına kadar takip et.", dogrulama: "Aradaki seri direnci (ör. 1 kΩ) tespit et." },
+      { baslik: "Pini şaseye ve beslemeye karşı ölç", detay: "Enerjisiz halde o pin ile GND arasını diyot/ohm kademesinde ölç.", dogrulama: "0–50 Ω gibi çok düşük bir direnç varsa ya o hatta ya da MCU pininde kısa devre vardır." },
+      { baslik: "Seri direnci kaldırıp iki tarafı ayır", detay: "MCU ile dış devre arasındaki seri direnci sök ve her iki tarafı ayrı ayrı GND'ye karşı ölç.", dogrulama: "Kısa devre MCU tarafında kalıyorsa işlemcinin o bacağı kesin yanmıştır." },
+      { baslik: "Onarım kararını ver", detay: "İşlemcinin yazılımı elindeyse yeni MCU takıp programla; yoksa kart değişimi gerekir.", dogrulama: "Boşuna çevre elemanlarını değiştirmemiş olursun." }
+    ],
+    tuzaklar: [
+      { ornek: "Kartın her şeyi çalışıyor ama sadece 1. röle çekmiyor; işlemci sağlamdır.", karisan: "İşlemci çalışıyorsa tüm bacaklarının sağlam olduğu sanılır.", cozum: "Tek bir I/O pini yanıp işlemcinin geri kalanı normal çalışmaya devam edebilir." },
+      { ornek: "Seri direnci kaldırmadan 'işlemci yanık' demek.", karisan: "Hattaki küçük bir TVS veya filtre kondansatörünün kısa devresi işlemciye mal edilir.", cozum: "İzolasyon yapmadan asla işlemciye kesin arızalı deme." }
+    ]
+  },
+  {
+    id: 42, cat: 5, simId: null,
+    title: "Haberleşme Entegresi (RS485 / MAX485 / CAN) Arızası",
+    summary: "Dış ünite, ekran veya sensör ağı ile haberleşme kablolarından gelen darbe sonucu MAX485/TJA1050 entegresinin yanması.",
+    amaci: {
+      aciklama: "Uzun kablolarla taşınan RS485 ve CAN hatları yıldırım ve statik elektriğe çok açıktır; haberleşme entegresi hattı korurken kendisi bozulabilir.",
+      olmasaydi: "Ekranda 'Haberleşme Hatası (E01/Com Err)' göründüğünde ana işlemcinin yandığı sanılır."
+    },
+    adimlar: [
+      { baslik: "A-B (veya CANH-CANL) hatlarını ölç", detay: "Enerjisiz halde haberleşme klemenslerinin birbirine ve GND'ye olan direncini ölç.", dogrulama: "Sonlandırma direnci (120 Ω) dışında 0–10 Ω kısa devre varsa koruma diyotu veya entegre yanmıştır." },
+      { baslik: "TVS diyot ve seri koruma dirençlerini kontrol et", detay: "Klemens girişindeki TVS diyotları ve 10 Ω / PTC dirençleri ölç.", dogrulama: "Açık devre olmuş PTC/direnç sinyali keser." },
+      { baslik: "Entegre beslemesi ve ısınmasını kontrol et", detay: "MAX485/CAN entegresinin 5V beslemesini ölç; aşırı ısınıyorsa içten kısa devredir.", dogrulama: "Isınan haberleşme entegresini doğrudan değiştir." },
+      { baslik: "Osiloskop ile veri paketlerini doğrula", detay: "Değişim sonrası A-B uçlarında düzenli veri darbelerinin oluştuğunu gör.", dogrulama: "İki ünite arasındaki haberleşme hatası silinmelidir." }
+    ],
+    tuzaklar: [
+      { ornek: "A ve B klemensleri arası 120 Ω ölçüyor, kısa devre var!", karisan: "RS485/CAN hattının standart 120 Ω sonlandırma direnci arıza sanılır.", cozum: "120 Ω (veya hatta 2 tane varsa 60 Ω) tamamen NORMALDİR; arıza <10 Ω veya GND'ye kısa devredir." },
+      { ornek: "Kablo ters bağlanmışken (A ile B yer değişmiş) kartta arıza aramak.", karisan: "Fiziksel bağlantı kontrol edilmez.", cozum: "Önce A-A, B-B polaritesini ve kablo kopukluğunu doğrula." }
+    ]
+  },
+  {
+    id: 43, cat: 5, simId: 1,
+    title: "TVS Diyot Kısa Devresi (USB / RS485 / Sensör Girişi)",
+    summary: "Statik elektrik (ESD) veya yüksek gerilim darbesi alan girişlerdeki koruyucu TVS diyotun kısa devreye düşerek hattı kilitlemesi.",
+    amaci: {
+      aciklama: "TVS (Transient Voltage Suppressor) diyotlar nanosaniyeler içinde devreye girerek ani yüksek gerilim darbelerini şaseye aktarır ve işlemciyi korur.",
+      olmasaydi: "Kısa devre olmuş TVS diyot USB portunu, 24V beslemeyi veya sensör girişini tamamen çalışmaz hale getirir."
+    },
+    adimlar: [
+      { baslik: "Giriş soketi yanındaki TVS diyotu bul", detay: "Genellikle SMB/SMA kılıflı büyük siyah diyotlar veya USB yanında 6 bacaklı küçük ESD koruma çipleri olur.", dogrulama: "Giriş hattına paralel bağlanırlar." },
+      { baslik: "Kısa devre ölçümü yap", detay: "TVS uçları arasında buzzer/ohm ölçümü al.", dogrulama: "0 Ω kısa devre varsa TVS kendini feda etmiştir." },
+      { baslik: "TVS'yi söküp hattı test et", detay: "Parçayı söktüğünde kısa devre kalkıyor ve giriş çalışıyorsa işlemci kurtulmuştur.", dogrulama: "Kart normal çalışmaya başlamalıdır." },
+      { baslik: "Uygun çalışma gerilimli yeni TVS tak", detay: "Çift yönlü (Bidirectional) veya tek yönlü (Unidirectional) tipine dikkat ederek yenisini lehimle.", dogrulama: "Örn. 24V hat için SMBJ26A/28A gibi bir TVS kullanılır." }
+    ],
+    tuzaklar: [
+      { ornek: "Çift yönlü (CA) TVS diyotu ölçtüm, iki yönde de OL çıktı; bozuk mu?", karisan: "Standart diyot gibi bir yönde 0.6V vermesi beklenir.", cozum: "Çift yönlü (Bidirectional) TVS diyotlar iki yönde de OL gösterir; bu sağlam olduklarını gösterir." },
+      { ornek: "TVS'yi söküp cihazı korumasız teslim etmek.", karisan: "Cihaz çalıştığı için gerek olmadığı düşünülür.", cozum: "Bir sonraki statik darbede artık doğrudan pahalı işlemci yanacaktır." }
+    ]
+  },
+  {
+    id: 44, cat: 5, simId: 6,
+    title: "Pull-Up / Pull-Down Direnci Soğuk Lehim",
+    summary: "Buton veya limit switch girişindeki 10 kΩ pull-up/pull-down direncinin kopması sonucu girişin havada kalıp rastgele tetiklenmesi.",
+    amaci: {
+      aciklama: "Pull-up/pull-down dirençleri, bir buton basılı değilken işlemci pininin net bir 5V (High) veya 0V (Low) seviyesinde sabit kalmasını sağlar.",
+      olmasaydi: "Direnç koptuğunda pin havada (floating) kalır; elini yaklaştırdığında bile buton kendi kendine basılıyormuş gibi algılar."
+    },
+    adimlar: [
+      { baslik: "Buton basılı değilken pin voltajını ölç", detay: "MCU'nun buton giriş pinindeki DC voltajı ölç.", dogrulama: "Net 5V (veya 0V) yerine 1.2V–2.8V arası oynak bir değer görüyorsan pin havadadır." },
+      { baslik: "10 kΩ (103) pull-up direncini takip et", detay: "Buton hattından VCC veya GND'ye giden direnci bul ve ölç.", dogrulama: "Açık devre veya soğuk lehim varsa yenile." },
+      { baslik: "Butonun kendisini ölç", detay: "Butona basıldığında voltajın tam tersi seviyeye (5V -> 0V) indiğini doğrula.", dogrulama: "Keskin seviye geçişi olmalıdır." },
+      { baslik: "El yaklaştırma testi yap", detay: "Onarım sonrası karta elini yaklaştırdığında yanlış tetikleme olmadığını kontrol et.", dogrulama: "Giriş tamamen kararlı kalmalıdır." }
+    ],
+    tuzaklar: [
+      { ornek: "Cihaz kendi kendine menülere giriyor diye tüm butonları değiştirdim, düzelmedi.", karisan: "Rastgele basma sorununun hep buton arızası olduğu sanılır.", cozum: "Kopuk bir pull-up direnci tüm hattı antene çevirir; önce voltaj seviyesini ölç." },
+      { ornek: "Pull-up direnci yerine 100 Ω gibi çok düşük direnç takmak.", karisan: "Ne kadar küçük olursa o kadar sağlam tutacağı düşünülür.", cozum: "Çok düşük direnç butona basıldığında gereksiz yüksek akım çeker ve butonu yakar; 4.7k–10 kΩ idealdir." }
+    ]
+  },
+
+  // --- KATEGORİ 6: PCB, LEHİM VE FİZİKSEL HASARLAR (45-50) ---
+  {
+    id: 45, cat: 6, simId: 6,
+    title: "Soğuk Lehim (Kılcal Çatlak - Vurunca Düzelip Gitme)",
+    summary: "Isınıp soğuyan röle, trafo, güç direnci ve konnektör bacaklarında oluşan kılcal lehim çatlakları.",
+    amaci: {
+      aciklama: "Mekanik yük ve termal genleşme, zamanla lehim bağlantısında bacak etrafında halka şeklinde (ring crack) kopmalar oluşturur.",
+      olmasaydi: "Kart bazen çalışıp bazen durur; rastgele parça değiştirilse bile asıl temassızlık çözülmez."
+    },
+    adimlar: [
+      { baslik: "Yalıtkan çubukla hafif darbe/baskı testi yap", detay: "Kart çalışırken plastik bir çubukla röle, trafo ve soketlere hafifçe dokun.", dogrulama: "Kart anlık gelip gidiyorsa o bölgede kesin soğuk lehim vardır." },
+      { baslik: "Büyüteçle lehim halkalarını incele", detay: "Matlaşmış, grileşmiş ve bacak çevresinde siyah halka çatlağı olan lehimleri tespit et.", dogrulama: "Özellikle büyük ve ağır parçaların bacakları ilk şüphelidir." },
+      { baslik: "Eski lehimi temizleyip taze lehimle yenile", detay: "Sadece üzerine ısıtmak yerine eski okside lehimi pompa/fitil ile çekip flux ve kaliteli lehimle yeniden lehimle.", dogrulama: "Parlak ve konik lehim yüzeyi elde edilmelidir." },
+      { baslik: "Tekrar darbe testi ile doğrula", detay: "Karta hafifçe vurulduğunda hiçbir kesinti veya titreme olmamalıdır.", dogrulama: "Bağlantı mekanik olarak tam sağlam olmalıdır." }
+    ],
+    tuzaklar: [
+      { ornek: "Kartı masaya getirdim, saatlerce kusursuz çalıştı; arıza yok!", karisan: "Soğuk lehimin sadece belirli sıcaklık veya titreşimde ortaya çıktığı unutulur.", cozum: "Müşteri 'vurunca çalışıyor' diyorsa arıza %99 soğuk lehim veya röle kontağıdır; mutlaka büyüteçle tüm güç lehimlerini tara." },
+      { ornek: "Flux kullanmadan sadece havyayı değdirip çekmek.", karisan: "Lehimin erimesinin yeteceği sanılır.", cozum: "Okside olmuş eski lehim fluxsız kaynamaz ve birkaç hafta sonra tekrar çatlar." }
+    ]
+  },
+  {
+    id: 46, cat: 6, simId: 6,
+    title: "Yol (Bakır Hat) Kopması",
+    summary: "Yüksek akım, korozyon veya fiziksel çizilme sonucu PCB üzerindeki bakır yolun incelip kopması.",
+    amaci: {
+      aciklama: "PCB bakır yolları kartın damarlarıdır; bir sigorta veya güç elemanı yandığında altındaki ince bakır yol da sigorta gibi eriyip kopabilir.",
+      olmasaydi: "Yeni parça takılsa bile akım parçaya ulaşmaz ve kart çalışmaz."
+    },
+    adimlar: [
+      { baslik: "Buzzer ile uçtan uca yol takibi yap", detay: "Voltajın veya sinyalin çıktığı bacaktan gitmesi gereken bacağa doğrudan süreklilik ölç.", dogrulama: "Aynı yolda oldukları halde OL görüyorsan yol arada kopmuştur." },
+      { baslik: "Kopuk noktayı görsel olarak bul", detay: "Koyu renkli/kabarmış boya, çizik veya siyah oksit lekelerinin olduğu yerleri incele.", dogrulama: "Gerekirse kartı ışığa tutarak alttan bakır yolları gör." },
+      { baslik: "Yolu kazı ve uygun kalınlıkta tel ile köprüle", detay: "Kopuk yerin iki yanındaki yeşil boyayı (maske) nazikçe kazıyıp bakırı ortaya çıkar, akıma uygun kalınlıkta tel lehimle.", dogrulama: "Sinyal yolları için ince emaye tel, güç yolları için kalın bakır tel kullan." },
+      { baslik: "Köprüyü UV maske veya silikonla sabitle", detay: "Onarılan telin kopmaması ve kısa devre yapmaması için üzerini izole et.", dogrulama: "Uçtan uca direnç <0.5 Ω olmalıdır." }
+    ],
+    tuzaklar: [
+      { ornek: "Yüksek akımlı (10A) röle yolunu saç teli kadar ince kabloyla onarmak.", karisan: "Sadece iletimin sağlanmasının yeteceği düşünülür.", cozum: "İnce tel yük altında kızarıp erir ve kartı yakar; güç yolları mutlaka kalın bakır telle desteklenmelidir." },
+      { ornek: "Parçanın bacağına değil, sadece pedin kenarına ölçüm yapıp yolu sağlam sanmak.", karisan: "Ped ile yol birleşimindeki kılcal kopma gözden kaçar.", cozum: "Ölçümü daima bir sonraki elemanın bacağına kadar yap." }
+    ]
+  },
+  {
+    id: 47, cat: 6, simId: null,
+    title: "Via (Katman Geçiş Deliği) Oksitlenmesi",
+    summary: "Çift taraflı veya çok katmanlı kartlarda üst ve alt katmanı birbirine bağlayan bakır kaplı deliğin (via) sıvı/ısı yüzünden kopması.",
+    amaci: {
+      aciklama: "Via'lar, sinyali ve beslemeyi kartın bir yüzünden diğer yüzüne taşır. İçi çok ince bakır kaplı olduğu için sıvı temasında en hızlı çürüyen noktalardır.",
+      olmasaydi: "Üst yüzeyde yol sağlam görünür ama alt yüzeye voltaj geçmez; arıza görünmez olduğu için bulunması çok zorlaşır."
+    },
+    adimlar: [
+      { baslik: "Üst ve alt yüzeyi karşılıklı ölç", detay: "Bir yolun via'dan geçip diğer yüze çıktığı noktalar arasında buzzer testi yap.", dogrulama: "Üstte 5V varken altta 0V (veya OL) varsa via kopmuştur." },
+      { baslik: "Kararmış/yeşillenmiş via'ları tespit et", detay: "Sıvı teması görmüş kartlarda koyu renkli deliklere odaklan.", dogrulama: "Oksitlenmiş via'nın içi boştur ve iletmez." },
+      { baslik: "İnce tel geçirerek iki yüzü birbirine lehimle", detay: "Via deliğini temizleyip içinden ince bakır tel geçir ve hem üst hem alt yüzeydeki yola lehimle.", dogrulama: "Üst-alt geçiş direnci <0.5 Ω olmalıdır." },
+      { baslik: "Bölgeyi temizleyip koruma altına al", detay: "Flux kalıntılarını temizle ve nem girmemesi için yalıt.", dogrulama: "Sinyal/besleme diğer katmana kesintisiz ulaşmalıdır." }
+    ],
+    tuzaklar: [
+      { ornek: "Via'nın üstüne sadece lehim doldurup düzeldiğini sanmak.", karisan: "Lehimin deliğin içine akıp alt katmana bağlanacağı düşünülür.", cozum: "Okside olmuş deliğin içine lehim tutunmaz; mutlaka fiziksel olarak ince bakır tel geçirilmelidir." },
+      { ornek: "Sadece tek yüzeye bakıp diğer yüzeyi kontrol etmemek.", karisan: "Çift taraflı kartın altındaki yollar unutulur.", cozum: "Her zaman hattı hem üst hem alt katmanda takip et." }
+    ]
+  },
+  {
+    id: 48, cat: 6, simId: null,
+    title: "Ağır Karbonlaşma (Yanmış FR-4 İletkenleşmesi)",
+    summary: "Yüksek voltaj arkı veya şiddetli yanma sonucu PCB fiber malzemesinin (FR-4) kömürleşip iletken hale gelmesi.",
+    amaci: {
+      aciklama: "Normalde yalıtkan olan PCB gövdesi (FR-4), yüksek ısıda yandığında karbona (kömüre) dönüşür ve elektriği iletmeye başlar.",
+      olmasaydi: "Tüm yanık parçalar yenilense bile kömürleşmiş PCB yüzeyi üzerinden tekrar ark atlar ve kart alev alabilir."
+    },
+    adimlar: [
+      { baslik: "Siyahlaşmış bölgeyi ohm kademesinde ölç", detay: "İki ayrı yüksek voltaj pedi arasındaki yanık PCB yüzeyine probları değdir.", dogrulama: "Normalde OL olması gereken yüzey kΩ hatta ohm değerleri gösteriyorsa karbonlaşmıştır." },
+      { baslik: "Kömürleşmiş dokuyu tamamen kazı", detay: "Neşter, bistüri veya Dremel ile tüm siyah karbon tabakasını temiz sarı/yeşil fiber görünene kadar oy.", dogrulama: "Gerekirse iki yüksek voltaj hattı arasında tamamen hava boşluğu (yarık) aç." },
+      { baslik: "İzolasyonu tekrar ölç", detay: "Kazıma ve IPA temizliği sonrası iki hat arasını yüksek ohm (MΩ) kademesinde ölç.", dogrulama: "Tamamen OL (sonsuz) göstermelidir." },
+      { baslik: "Epoksi/UV maske ile kapat ve yolları havadan taşı", detay: "Temizlenen çukuru yalıtkan epoksi/UV reçine ile doldur, kopan yolları kalın izoleli kabloyla çek.", dogrulama: "Enerji verildiğinde hiçbir ark veya ısınma olmamalıdır." }
+    ],
+    tuzaklar: [
+      { ornek: "Yanık bölgeyi sadece alkolle silip yeni röleyi taktım, enerji verince tekrar alev aldı!", karisan: "Siyahlığın sadece yüzeysel is olduğu sanılır.", cozum: "Alkol yüzeydeki isi alır ama fiberin içine işleyen kömürü temizlemez; mutlaka fiziksel olarak kazınmalıdır." },
+      { ornek: "Yüksek voltaj hatları arasına normal sıcak silikon sıkmak.", karisan: "Her yapıştırıcının yüksek voltaj yalıtkanı olduğu düşünülür.", cozum: "Karbon temizlenmeden üzerine silikon sıkmak arkı durdurmaz; önce kazıma, sonra yüksek voltaj izolasyonu şarttır." }
+    ]
+  },
+  {
+    id: 49, cat: 6, simId: null,
+    title: "Konnektör / Soket Oksitlenmesi ve Gevşemesi",
+    summary: "Kablodan gelen voltaj veya sensör sinyalinin gevşemiş ya da oksitlenmiş soket pininde kalıp karta geçmemesi.",
+    amaci: {
+      aciklama: "Soketler, kart ile dış dünya arasındaki mekanik bağlantı noktalarıdır; yüksek akım (ısıtıcı/motor) geçen gevşek soketler yüksek dirençten dolayı erir.",
+      olmasaydi: "Kart tamamen sağlam olduğu halde voltaj gelmiyor veya sensör hatası veriyor sanılıp gereksiz yere kart tamiri yapılır."
+    },
+    adimlar: [
+      { baslik: "Kablo ucunu ve kart üzerindeki pini ayrı ölç", detay: "Kablo soketinde 220V/12V varken kartın altındaki lehim pedinde voltaj yoksa soket temas etmiyordur.", dogrulama: "İki nokta arasındaki gerilim farkı ~0V olmalıdır." },
+      { baslik: "Soketi çıkarıp pinleri incele", detay: "Kararma, erime, gevşemiş metal tırnak veya yeşil oksitlenme var mı bak.", dogrulama: "Gevşeyen dişi pinler cımbızla hafifçe sıkılabilir, yanık olanlar mutlaka yenilenir." },
+      { baslik: "Kontak spreyi ile temizle", detay: "Oksitli pinleri kontak temizleyici sprey ve fırça ile parlat.", dogrulama: "Temiz metal yüzey sağlanmalıdır." },
+      { baslik: "Erime varsa klemens/soketi tamamen değiştir", detay: "Yanmış plastik soketi ve kablo pabuçlarını yenile, gerekirse doğrudan kalın klemens tak.", dogrulama: "Tam yükte 10 dakika çalıştıktan sonra soket el yakacak kadar ısınmamalıdır." }
+    ],
+    tuzaklar: [
+      { ornek: "Ölçümü kablo soketinin arkasından yaptım, 12V var; demek ki karta enerji geliyor.", karisan: "Kablonun ucundaki voltajın karta geçtiği varsayılır.", cozum: "Ölçümü daima kartın kendi üzerindeki lehim pedinden yap ki soket temassızlığını yakalayabilesin." },
+      { ornek: "Erimeye başlamış ısıtıcı soketine sadece kontak sprey sıkıp bırakmak.", karisan: "Spreyinin metalin yaylanma özelliğini geri getireceği sanılır.", cozum: "Isınan metal tırnak sertliğini (yaylanmasını) kaybeder; tekrar gevşeyip yangın çıkarır, pabuç kesin değişmelidir." }
+    ]
+  },
+  {
+    id: 50, cat: 6, simId: null,
+    title: "Aşırı Voltaj Sonrası Zincirleme Hasar",
+    summary: "Kısa devre yapan güç elemanını değiştirdikten sonra, ona sinyal gönderen önceki kat kontrol edilmezse ilk enerjide yeni parçanın da yanması.",
+    amaci: {
+      aciklama: "Elektronik devreler birbirine bağlı zincirler gibidir. Bir MOSFET, IGBT veya SMPS entegresi yandığında yüksek gerilim geri teperek sürücü katını, dirençleri ve op-amp'ları da bozar.",
+      olmasaydi: "Sadece gözle yanık görünen ana parçayı değiştirip enerji verirsek, gizli kalmış önceki kat arızası yeni parçayı anında patlatır."
+    },
+    adimlar: [
+      { baslik: "Sadece patlak parçaya odaklanma, hattı geriye doğru tara", detay: "Yanık güç elemanını söktükten sonra ona bağlı tüm dirençleri, diyotları ve sürücü entegreyi ölç.", dogrulama: "Tek bir yanık 10 Ω direnç bile zincirleme patlamaya yol açar." },
+      { baslik: "Güç katı olmadan düşük voltajla mantık katını test et", detay: "Mümkünse güç MOSFET/IGBT'sini takmadan önce sadece 5V/12V kontrol katına enerji verip PWM sinyallerini kontrol et.", dogrulama: "Sürücü çıkışları temiz ve simetrik olmalıdır." },
+      { baslik: "İlk enerjiyi daima akım sınırlı ver", detay: "DC kartlarda akım sınırlı güç kaynağı, AC kartlarda seri lamba düzeneği kullan.", dogrulama: "Gizli bir kısa devre varsa lamba/akım sınırlama yeni parçayı yanmaktan kurtarır." },
+      { baslik: "Yük testini kademeli yap", detay: "Önce boşta, sonra düşük yükte, en son tam yükte sıcaklık ve voltaj kontrolü yap.", dogrulama: "Tüm katlar serin ve kararlı çalışmalıdır." }
+    ],
+    tuzaklar: [
+      { ornek: "Patlak IGBT'yi değiştirdim, fişe taktım 'BAM!' diye tekrar patladı.", karisan: "Yeni parçanın kalitesiz olduğu düşünülür.", cozum: "Sürücü entegre (ör. IR2110) veya Gate direnci kontrol edilmeden ve seri lamba kullanılmadan doğrudan şebekeye bağlanmıştır." },
+      { ornek: "Bir arızayı bulunca 'tamam bitti' deyip diğer katları ölçmemek.", karisan: "Kartta her zaman tek bir arıza olduğu varsayılır.", cozum: "Özellikle yüksek gerilim (380V faz-faz) yemiş kartlarda varistör + sigorta + SMPS + regülatör aynı anda zarar görebilir." }
+    ]
+  }
+];
+
+/* ============================================================================
+   2. UYGULAMA DURUMU (STATE) VE YARDIMCI FONKSİYONLAR
+   ============================================================================ */
+let state = {
+  activeTab: 'guide', // 'guide' | 'sim' | 'ai'
+  activeScenarioId: 1,
+  activeSimId: 1,
+  searchQuery: '',
+  selectedCat: 'all',
+  learned: JSON.parse(localStorage.getItem('kartTamirLearned') || '[]'),
+  chatHistory: []
+};
+
+// Aktif simülasyon animasyon döngülerini temizlemek için referans
+let simAnimationFrame = null;
+
+function saveLearned() {
+  localStorage.setItem('kartTamirLearned', JSON.stringify(state.learned));
+  updateProgressUI();
+}
+
+function showToast(msg, icon = '✅') {
+  const box = document.getElementById('toastBox');
+  document.getElementById('toastMsg').textContent = msg;
+  document.getElementById('toastIcon').textContent = icon;
+  box.classList.remove('hidden');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => box.classList.add('hidden'), 3200);
+}
+
+function updateProgressUI() {
+  const count = state.learned.length;
+  const pct = Math.round((count / SCENARIOS.length) * 100);
+  document.getElementById('progressText').textContent = `${count}/50`;
+  document.getElementById('progressTextMobile').textContent = `${count}/50 (%${pct})`;
+  document.getElementById('progressBar').style.width = `${pct}%`;
+}
+
+/* ============================================================================
+   3. KENAR ÇUBUĞU, FİLTRELEME VE SENARYO REHBERİ RENDER
+   ============================================================================ */
+function renderCategoryFilters() {
+  const container = document.getElementById('categoryFilters');
+  container.innerHTML = CATEGORIES.map(c => {
+    const active = state.selectedCat === c.id;
+    return `
+      <button onclick="selectCategory(${typeof c.id === 'string' ? `'${c.id}'` : c.id})"
+        class="px-2 py-1 rounded-lg text-[11px] font-semibold transition-all border ${
+          active
+            ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
+            : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-emerald-500/50'
+        }">
+        ${c.label}
+      </button>
+    `;
+  }).join('');
+}
+
+function selectCategory(catId) {
+  state.selectedCat = catId;
+  renderCategoryFilters();
+  renderScenarioList();
+}
+
+function renderScenarioList() {
+  const listEl = document.getElementById('scenarioList');
+  const q = state.searchQuery.trim().toLowerCase();
+
+  const filtered = SCENARIOS.filter(s => {
+    if (state.selectedCat === 'sim' && !s.simId) return false;
+    if (typeof state.selectedCat === 'number' && s.cat !== state.selectedCat) return false;
+    if (q) {
+      const hay = `${s.id} ${s.title} ${s.summary} ${s.amaci.aciklama}`.toLowerCase();
+      return hay.includes(q);
+    }
+    return true;
+  });
+
+  if (filtered.length === 0) {
+    listEl.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">Aramanızla eşleşen senaryo bulunamadı.</div>`;
+    return;
+  }
+
+  listEl.innerHTML = filtered.map(s => {
+    const isActive = s.id === state.activeScenarioId;
+    const isLearned = state.learned.includes(s.id);
+    return `
+      <div class="group flex items-center gap-2 p-2 rounded-xl cursor-pointer transition-all border ${
+        isActive
+          ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-700 dark:text-emerald-300'
+          : 'border-transparent hover:bg-slate-100 dark:hover:bg-slate-800/70 text-slate-700 dark:text-slate-300'
+      }" onclick="selectScenario(${s.id})">
+        <button onclick="event.stopPropagation(); toggleLearned(${s.id})"
+          class="w-5 h-5 rounded-md flex items-center justify-center text-[11px] font-bold shrink-0 border transition-colors ${
+            isLearned
+              ? 'bg-emerald-500 border-emerald-500 text-white'
+              : 'border-slate-300 dark:border-slate-600 text-transparent hover:border-emerald-400'
+          }" title="Öğrenildi olarak işaretle">✓</button>
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-1.5">
+            <span class="font-mono text-[11px] font-bold opacity-70">#${s.id}</span>
+            <span class="text-xs font-semibold truncate">${s.title}</span>
+          </div>
+        </div>
+        ${s.simId ? `<span class="text-xs shrink-0" title="İnteraktif Simülasyon Mevcut">🔬</span>` : ''}
+      </div>
+    `;
+  }).join('');
+}
+
+function toggleLearned(id) {
+  const idx = state.learned.indexOf(id);
+  if (idx >= 0) {
+    state.learned.splice(idx, 1);
+    showToast(`Senaryo #${id} öğrenilmedi olarak güncellendi.`, 'ℹ️');
+  } else {
+    state.learned.push(id);
+    showToast(`Senaryo #${id} öğrenildi olarak kaydedildi!`, '✅');
+  }
+  saveLearned();
+  renderScenarioList();
+  if (state.activeScenarioId === id) renderScenarioDetail();
+}
+
+function selectScenario(id) {
+  state.activeScenarioId = id;
+  renderScenarioList();
+  renderScenarioDetail();
+  updateAIContextBadge();
+  // Mobilde menüyü kapat
+  closeMobileSidebar();
+  // Eğer kullanıcı Rehber sekmesinde değilse rehbere geç
+  if (state.activeTab !== 'guide' && state.activeTab !== 'ai') {
+    switchTab('guide');
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderScenarioDetail() {
+  const s = SCENARIOS.find(x => x.id === state.activeScenarioId) || SCENARIOS[0];
+  const isLearned = state.learned.includes(s.id);
+  const catObj = CATEGORIES.find(c => c.id === s.cat);
+
+  // Başlık Kartı
+  document.getElementById('scenarioHeader').innerHTML = `
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+          SENARYO #${s.id}
+        </span>
+        <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+          ${catObj ? catObj.label : ''}
+        </span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="toggleLearned(${s.id})" class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all border ${
+          isLearned
+            ? 'bg-emerald-600 text-white border-emerald-600'
+            : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-emerald-500'
+        }">
+          ${isLearned ? '✓ Öğrenildi' : '○ Öğrenildi İşaretle'}
+        </button>
+      </div>
+    </div>
+    <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">${s.title}</h2>
+    <p class="text-sm text-slate-600 dark:text-slate-400 mt-1.5">${s.summary}</p>
+    <div class="flex flex-wrap gap-2.5 mt-4">
+      ${s.simId ? `
+        <button onclick="openSimulation(${s.simId})" class="px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-600 to-emerald-600 hover:from-cyan-500 hover:to-emerald-500 text-white text-xs sm:text-sm font-bold shadow-md shadow-emerald-600/20 flex items-center gap-2 transition-all">
+          🔬 Bu Senaryonun Simülasyonunu Aç
+        </button>
+      ` : ''}
+      <button onclick="switchTab('ai')" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-semibold flex items-center gap-2 transition-all">
+        🤖 AI Asistana Sor
+      </button>
+    </div>
+  `;
+
+  // 3 Aşamalı /öğren İçeriği
+  document.getElementById('scenarioContent').innerHTML = `
+    <!-- AŞAMA 1: TEMEL AMAÇ -->
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm">
+      <div class="flex items-center gap-2.5 mb-3">
+        <span class="w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center text-base">🎯</span>
+        <h3 class="text-base sm:text-lg font-extrabold">1. Temel Amaç (Neden Buna İhtiyaç Duyduk?)</h3>
+      </div>
+      <p class="text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed">${s.amaci.aciklama}</p>
+      <div class="mt-4 p-4 rounded-xl bg-amber-500/10 border border-amber-500/30">
+        <div class="text-xs font-extrabold uppercase tracking-wider text-amber-600 dark:text-amber-400 mb-1">💡 Bu yöntem / tespit olmasaydı ne olurdu?</div>
+        <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">${s.amaci.olmasaydi}</p>
+      </div>
+    </div>
+
+    <!-- AŞAMA 2: ADIM ADIM ÇÖZÜM İLKELERİ -->
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm">
+      <div class="flex items-center gap-2.5 mb-4">
+        <span class="w-8 h-8 rounded-xl bg-cyan-500/15 text-cyan-500 flex items-center justify-center text-base">🛠️</span>
+        <h3 class="text-base sm:text-lg font-extrabold">2. Genel Adım Adım Çözüm İlkeleri</h3>
+      </div>
+      <div class="space-y-3">
+        ${s.adimlar.map((adim, idx) => `
+          <div class="flex gap-3.5 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700/60">
+            <div class="w-7 h-7 rounded-lg bg-cyan-600 text-white font-mono text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</div>
+            <div class="space-y-1 min-w-0">
+              <div class="text-sm font-bold text-slate-900 dark:text-white">${adim.baslik}</div>
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">${adim.detay}</p>
+              <div class="text-xs text-emerald-600 dark:text-emerald-400 font-medium pt-0.5">
+                ✓ <span class="font-semibold">Doğrulama:</span> ${adim.dogrulama}
+              </div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+
+    <!-- AŞAMA 3: KARIŞMASI OLASI DURUMLAR VE ÖRNEK SORULAR -->
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm">
+      <div class="flex items-center gap-2.5 mb-4">
+        <span class="w-8 h-8 rounded-xl bg-rose-500/15 text-rose-500 flex items-center justify-center text-base">⚠️</span>
+        <h3 class="text-base sm:text-lg font-extrabold">3. Karışması Olası Durumlar ve Örnek Sorular</h3>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        ${s.tuzaklar.map((t, idx) => `
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/70 flex flex-col justify-between gap-3">
+            <div>
+              <div class="text-xs font-mono font-bold text-slate-500 dark:text-slate-400 mb-1">SAHA ÖRNEĞİ ${idx + 1}</div>
+              <p class="text-sm font-semibold text-slate-900 dark:text-white leading-snug">"${t.ornek}"</p>
+            </div>
+            <div class="space-y-2">
+              <div class="p-2.5 rounded-lg bg-rose-500/10 border border-rose-500/25">
+                <div class="text-[11px] font-bold text-rose-600 dark:text-rose-400">⚠️ Burada ne karışır?</div>
+                <p class="text-xs text-slate-700 dark:text-slate-300 mt-0.5">${t.karisan}</p>
+              </div>
+              <div class="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/25">
+                <div class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">✅ Kısa ve net çözüm</div>
+                <p class="text-xs text-slate-700 dark:text-slate-300 mt-0.5">${t.cozum}</p>
+              </div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+
+  // Önceki / Sonraki buton durumları
+  document.getElementById('prevScenarioBtn').disabled = s.id <= 1;
+  document.getElementById('prevScenarioBtn').classList.toggle('opacity-40', s.id <= 1);
+  document.getElementById('nextScenarioBtn').disabled = s.id >= SCENARIOS.length;
+  document.getElementById('nextScenarioBtn').classList.toggle('opacity-40', s.id >= SCENARIOS.length);
+}
+
+/* ============================================================================
+   4. SİMÜLASYON LABORATUVARI (6 ETKİLEŞİMLİ SİMÜLASYON)
+   ============================================================================ */
+const SIM_LIST = [
+  { id: 1, title: "5V Kısa Devre & Termal", icon: "🌡️", scenarios: "Senaryo 1, 11, 13, 14, 15, 35, 43" },
+  { id: 2, title: "7805 Isınma & İzolasyon", icon: "🔥", scenarios: "Senaryo 2, 9, 10" },
+  { id: 3, title: "Röle & Zıt EMK Osiloskop", icon: "⚡", scenarios: "Senaryo 19, 20, 21, 24, 25, 27" },
+  { id: 4, title: "ESR & Ripple Osiloskop", icon: "〰️", scenarios: "Senaryo 5, 6, 12, 16, 17, 18" },
+  { id: 5, title: "MOSFET Gate & Sürücü", icon: "🎛️", scenarios: "Senaryo 29, 30, 31, 32, 33, 36" },
+  { id: 6, title: "MCU Kristal & Soğuk Lehim", icon: "🧠", scenarios: "Senaryo 37, 38, 39, 44, 45, 46" }
+];
+
+function openSimulation(simId) {
+  state.activeSimId = simId;
+  switchTab('sim');
+  renderSimSelector();
+  renderActiveSimulation();
+}
+
+function renderSimSelector() {
+  document.getElementById('simSelector').innerHTML = SIM_LIST.map(sim => {
+    const active = sim.id === state.activeSimId;
+    return `
+      <button onclick="openSimulation(${sim.id})" class="p-2.5 rounded-xl text-left transition-all border ${
+        active
+          ? 'bg-emerald-600 text-white border-emerald-500 shadow-md shadow-emerald-600/20'
+          : 'bg-slate-50 dark:bg-slate-800/70 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-emerald-500/60'
+      }">
+        <div class="text-base mb-1">${sim.icon}</div>
+        <div class="text-xs font-bold leading-tight">${sim.title}</div>
+      </button>
+    `;
+  }).join('');
+}
+
+function stopSimLoop() {
+  if (simAnimationFrame) {
+    cancelAnimationFrame(simAnimationFrame);
+    simAnimationFrame = null;
+  }
+}
+
+function renderActiveSimulation() {
+  stopSimLoop();
+  const stage = document.getElementById('simStage');
+  if (state.activeSimId === 1) initSim1(stage);
+  else if (state.activeSimId === 2) initSim2(stage);
+  else if (state.activeSimId === 3) initSim3(stage);
+  else if (state.activeSimId === 4) initSim4(stage);
+  else if (state.activeSimId === 5) initSim5(stage);
+  else if (state.activeSimId === 6) initSim6(stage);
+}
+
+/* --- SİMÜLASYON 1: 5V HATTI KISA DEVRE, MULTİMETRE & TERMAL ENJEKSİYON --- */
+let sim1State = { faultyIdx: 2, tool: 'meter', caps: ['ok','ok','short','ok','ok'], selectedCap: null, log: 'Multimetre ile kondansatörlere tıklayın. Hepsinin 0.2 Ω verdiğine dikkat edin!' };
+
+function initSim1(stage) {
+  function draw() {
+    const hasShort = sim1State.caps.includes('short');
+    const isThermal = sim1State.tool === 'thermal';
+    const v5 = hasShort ? '0.00 V (KISA DEVRE)' : '5.00 V (NORMAL)';
+
+    stage.innerHTML = `
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+        <div>
+          <h3 class="text-base sm:text-lg font-extrabold">🌡️ Simülasyon 1: 5V Hattı Kısa Devre & Termal Akım Enjeksiyonu</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Paralel 5 adet 100 nF SMD kondansatörden biri kısa devre. Gerçek arızalıyı tespit edip onarın.</p>
+        </div>
+        <button id="s1Reset" class="px-3 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-xs font-bold shrink-0">🎲 Yeni Rastgele Arıza</button>
+      </div>
+
+      <!-- Araç Seçici -->
+      <div class="flex flex-wrap gap-2 mb-4">
+        <button id="s1ToolMeter" class="px-3.5 py-2 rounded-xl text-xs font-bold border transition-all ${!isThermal ? 'bg-amber-500 text-slate-950 border-amber-500' : 'bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700'}">
+          📟 Multimetre (Buzzer / Ohm)
+        </button>
+        <button id="s1ToolThermal" class="px-3.5 py-2 rounded-xl text-xs font-bold border transition-all ${isThermal ? 'bg-rose-600 text-white border-rose-500' : 'bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700'}">
+          🌡️ Akım Enjeksiyonu (2V / 1A) + Termal Kamera
+        </button>
+        <div class="ml-auto px-3 py-2 rounded-xl font-mono text-xs font-bold ${hasShort ? 'bg-rose-500/15 text-rose-500 border border-rose-500/30' : 'bg-emerald-500/15 text-emerald-500 border border-emerald-500/30'}">
+          5V Hattı: ${v5}
+        </div>
+      </div>
+
+      <!-- Sanal PCB Görünümü -->
+      <div class="rounded-2xl p-4 sm:p-6 border-2 ${isThermal ? 'bg-indigo-950 border-rose-500/50' : 'bg-emerald-950/90 border-emerald-700/60'} relative overflow-hidden transition-colors">
+        <div class="text-[11px] font-mono text-emerald-300/70 mb-3 flex justify-between">
+          <span>PCB: 5V_MAIN_BUS (Paralel Dekuplaj Hattı)</span>
+          <span>${isThermal ? 'TERMAL MOD: AKTİF (2.0V / 1.0A)' : 'ENERJİ KESİK (ÖLÇÜM MODU)'}</span>
+        </div>
+
+        <!-- 5V ve GND Bakır Yolları -->
+        <div class="space-y-4">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div class="px-3 py-2 rounded-lg bg-slate-800 border border-slate-600 text-white font-mono text-xs text-center">
+              <div class="font-bold">7805</div>
+              <div class="text-[10px] text-slate-400">5V Regülatör</div>
+            </div>
+            <div class="flex-1 h-2 bg-rose-500/70 rounded-full min-w-[40px]"></div>
+            <div class="px-4 py-2 rounded-lg bg-slate-900 border-2 border-slate-500 text-white font-mono text-xs text-center">
+              <div class="font-bold">MİKRODENETLEYİCİ</div>
+              <div class="text-[10px] ${hasShort ? 'text-rose-400' : 'text-emerald-400'}">${hasShort ? 'ÇALIŞMIYOR (0V)' : 'ÇALIŞIYOR (5V)'}</div>
+            </div>
+          </div>
+
+          <!-- 5 Adet Paralel 100 nF Kondansatör -->
+          <div class="grid grid-cols-5 gap-2 sm:gap-4 pt-2">
+            ${sim1State.caps.map((status, idx) => {
+              const hot = isThermal && status === 'short';
+              const removed = status === 'removed';
+              const selected = sim1State.selectedCap === idx;
+              return `
+                <button onclick="sim1ClickCap(${idx})" class="flex flex-col items-center p-2.5 rounded-xl border-2 transition-all ${
+                  hot ? 'bg-gradient-to-t from-rose-600 via-amber-500 to-yellow-300 border-yellow-200 thermal-hot text-slate-950' :
+                  selected ? 'bg-slate-800/90 border-cyan-400 text-white' :
+                  'bg-slate-900/80 border-slate-700 hover:border-emerald-400 text-slate-200'
+                }">
+                  <span class="font-mono text-xs font-bold">C${idx + 1}</span>
+                  <div class="my-2 w-10 h-5 rounded-xs flex items-center justify-between px-0.5 ${
+                    removed ? 'border border-dashed border-slate-500 bg-transparent' :
+                    hot ? 'bg-yellow-200 border border-rose-700' : 'bg-amber-700/90 border-x-4 border-slate-300'
+                  }"></div>
+                  <span class="text-[10px] font-mono">${removed ? 'BOŞ' : hot ? '85°C 🔥' : '100 nF'}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      </div>
+
+      <!-- Ölçüm Çıktısı & Onarım Aksiyonu -->
+      <div class="mt-4 p-4 rounded-xl bg-slate-100 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="text-xs sm:text-sm font-mono">${sim1State.log}</div>
+        ${sim1State.selectedCap !== null ? `
+          <div class="flex gap-2 shrink-0">
+            <button onclick="sim1RemoveCap()" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold">🔧 C${sim1State.selectedCap + 1}'i Sök</button>
+            <button onclick="sim1InstallCap()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">➕ Yeni 100 nF Tak</button>
+          </div>
+        ` : ''}
+      </div>
+    `;
+
+    document.getElementById('s1ToolMeter').onclick = () => { sim1State.tool = 'meter'; sim1State.log = 'Multimetre modu seçildi. Kondansatörlere tıklayarak ölçüm alın.'; draw(); };
+    document.getElementById('s1ToolThermal').onclick = () => { sim1State.tool = 'thermal'; sim1State.log = hasShort ? '2V / 1A akım enjekte edildi! Termal kamerada 85°C parlayan kondansatöre bakın.' : 'Hatta kısa devre yok, akım çekilmiyor (0.00 A).'; draw(); };
+    document.getElementById('s1Reset').onclick = () => {
+      const r = Math.floor(Math.random() * 5);
+      sim1State.caps = ['ok','ok','ok','ok','ok'];
+      sim1State.caps[r] = 'short';
+      sim1State.selectedCap = null;
+      sim1State.log = 'Yeni rastgele kısa devre oluşturuldu! Multimetre veya termal kamera ile bulun.';
+      draw();
+    };
+  }
+
+  window.sim1ClickCap = (idx) => {
+    sim1State.selectedCap = idx;
+    const hasShort = sim1State.caps.includes('short');
+    const st = sim1State.caps[idx];
+    if (sim1State.tool === 'meter') {
+      if (st === 'removed') {
+        sim1State.log = `C${idx+1} sökülmüş (Pedler boş). Hattın durumu: ${hasShort ? '0.2 Ω (BİİİP! Kısa devre hala var)' : '12.4 kΩ (Kısa devre KALKTI!)'}`;
+      } else if (hasShort) {
+        sim1State.log = `📟 C${idx+1} Ölçümü: 0.2 Ω (BİİİP!) — Dikkat: Paralel oldukları için sağlam olanlar da kısa devre gösterir!`;
+      } else {
+        sim1State.log = `📟 C${idx+1} Ölçümü: 14.8 kΩ (Sağlam / Kısa devre yok)`;
+      }
+    } else {
+      sim1State.log = st === 'short'
+        ? `🌡️ C${idx+1} Sıcaklığı: 85.4°C! Arızalı kısa devre kondansatör kesinlikle C${idx+1}. Şimdi söküp yenisini takın.`
+        : `🌡️ C${idx+1} Sıcaklığı: 24.5°C (Oda sıcaklığı - Sağlam).`;
+    }
+    draw();
+  };
+
+  window.sim1RemoveCap = () => {
+    if (sim1State.selectedCap === null) return;
+    const wasShort = sim1State.caps[sim1State.selectedCap] === 'short';
+    sim1State.caps[sim1State.selectedCap] = 'removed';
+    sim1State.log = wasShort
+      ? `✅ Tebrikler! C${sim1State.selectedCap+1} söküldü ve 5V hattındaki kısa devre KALKTI! Parazit olmaması için yerine yeni 100 nF takın.`
+      : `⚠️ C${sim1State.selectedCap+1} söküldü ama kısa devre hala devam ediyor! Sağlam parçayı söktünüz.`;
+    draw();
+  };
+
+  window.sim1InstallCap = () => {
+    if (sim1State.selectedCap === null) return;
+    sim1State.caps[sim1State.selectedCap] = 'ok';
+    const hasShort = sim1State.caps.includes('short');
+    sim1State.log = hasShort
+      ? `Yeni 100 nF takıldı ancak hatta hala başka bir kısa devre var.`
+      : `🎉 Onarım tamamlandı! 5V hattı 5.00V kararlı çalışıyor ve dekuplaj eksiksiz.`;
+    draw();
+  };
+
+  draw();
+}
+
+/* --- SİMÜLASYON 2: LINEER REGÜLATÖR (7805 / AMS1117) ISINMA & İZOLASYON --- */
+let sim2State = { mode: 'short', isolated: false };
+
+function initSim2(stage) {
+  function draw() {
+    let vin = 12.0, vout = 5.0, current = 120, temp = 38, diagnosis = '';
+    if (sim2State.mode === 'normal') {
+      vin = 12.0; vout = 5.0; current = sim2State.isolated ? 5 : 120; temp = sim2State.isolated ? 26 : 38;
+      diagnosis = 'Normal çalışma: Regülatör sabit 5.0V üretiyor ve güvenli sıcaklıkta.';
+    } else if (sim2State.mode === 'short') {
+      vin = 12.0;
+      if (sim2State.isolated) {
+        vout = 5.0; current = 5; temp = 27;
+        diagnosis = '✅ Çıkış izole edildiğinde regülatör soğudu ve tam 5.0V verdi! Demek ki regülatör SAĞLAM, sorun çıkış hattındaki kısa devrede.';
+      } else {
+        vout = 0.8; current = 1150; temp = 108;
+        diagnosis = '🔥 Regülatör aşırı ısınıyor (108°C) ve çıkış 0.8V\'a çöktü. Sorun regülatörde mi yoksa yükte mi? Çıkışı izole edip test edin!';
+      }
+    } else if (sim2State.mode === 'overvolt') {
+      vin = 24.0;
+      if (sim2State.isolated) {
+        vout = 5.0; current = 6; temp = 29;
+        diagnosis = 'Yük yokken 24V girişte bile ısınmaz (akım yok). Ancak yük bağlandığında (24V - 5V) × 0.35A = 6.6W ısı oluşur!';
+      } else {
+        vout = 5.0; current = 350; temp = 96;
+        diagnosis = '⚠️ Çıkış tam 5.0V ama giriş voltajı 24V olduğu için regülatör aşırı ısınıyor (96°C). Giriş katını kontrol edin.';
+      }
+    } else if (sim2State.mode === 'internal') {
+      vin = 12.0; vout = 11.8; current = sim2State.isolated ? 8 : 480; temp = sim2State.isolated ? 35 : 92;
+      diagnosis = '🚨 TEHLİKE! Çıkış izole edilse bile 5V yerine 11.8V (Vin=Vout) çıkıyor. Regülatör içten delinmiştir; MCU da zarar görmüş olabilir!';
+    }
+
+    const tempColor = temp > 80 ? 'text-rose-500' : temp > 55 ? 'text-amber-500' : 'text-emerald-500';
+
+    stage.innerHTML = `
+      <div class="mb-4">
+        <h3 class="text-base sm:text-lg font-extrabold">🔥 Simülasyon 2: Lineer Regülatör (7805 / AMS1117) Isınma & Çıkış İzolasyonu</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Farklı arıza senaryolarını seçin ve çıkış bacağını izole ederek suçlunun regülatör mü yoksa yük mü olduğunu bulun.</p>
+      </div>
+
+      <!-- Arıza Modu Seçici -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-5">
+        ${[
+          { id: 'normal', label: '✅ Normal Çalışma' },
+          { id: 'short', label: '⚡ Çıkışta Kısa Devre' },
+          { id: 'overvolt', label: '📈 Aşırı Giriş (24V)' },
+          { id: 'internal', label: '💥 İçten Delinmiş' }
+        ].map(m => `
+          <button onclick="sim2SetMode('${m.id}')" class="p-2.5 rounded-xl text-xs font-bold border transition-all ${
+            sim2State.mode === m.id ? 'bg-emerald-600 text-white border-emerald-500' : 'bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700'
+          }">${m.label}</button>
+        `).join('')}
+      </div>
+
+      <!-- Görsel Devre + Göstergeler -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 items-center">
+        <div class="p-5 rounded-2xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex flex-col items-center gap-4">
+          <div class="flex items-center justify-center gap-3 w-full">
+            <div class="text-center font-mono text-xs">
+              <div class="text-slate-400">Vin</div>
+              <div class="font-bold text-amber-500">${vin.toFixed(1)} V</div>
+            </div>
+            <div class="h-1 flex-1 bg-amber-500 rounded-full"></div>
+            <!-- 7805 Gövdesi -->
+            <div class="w-24 h-24 rounded-xl border-2 flex flex-col items-center justify-center font-mono transition-all ${
+              temp > 80 ? 'bg-rose-600/30 border-rose-500 thermal-hot' : 'bg-slate-800 border-slate-600'
+            } text-white">
+              <div class="text-xs font-bold">7805</div>
+              <div class="text-lg font-extrabold ${tempColor}">${temp}°C</div>
+            </div>
+            <!-- İzolasyon Anahtarı -->
+            <div class="flex-1 flex items-center">
+              <div class="h-1 flex-1 ${sim2State.isolated ? 'border-t-2 border-dashed border-slate-500' : 'bg-emerald-500'}"></div>
+              <span class="px-1.5 text-xs">${sim2State.isolated ? '✂️' : '━'}</span>
+            </div>
+            <div class="text-center font-mono text-xs">
+              <div class="text-slate-400">Yük (5V)</div>
+              <div class="font-bold ${vout > 6 || vout < 4 ? 'text-rose-500' : 'text-emerald-500'}">${sim2State.isolated ? 'AYRILDI' : vout.toFixed(1) + ' V'}</div>
+            </div>
+          </div>
+
+          <button onclick="sim2ToggleIsolate()" class="w-full py-2.5 px-4 rounded-xl font-bold text-xs sm:text-sm transition-all border ${
+            sim2State.isolated
+              ? 'bg-cyan-600 text-white border-cyan-500'
+              : 'bg-white dark:bg-slate-800 text-slate-800 dark:text-white border-slate-300 dark:border-slate-600 hover:border-cyan-500'
+          }">
+            ${sim2State.isolated ? '🔌 Çıkış Bacağını Devreye Geri Bağla' : '✂️ Çıkış Bacağını Devreden Ayır (İzole Et)'}
+          </button>
+        </div>
+
+        <!-- Canlı Ölçüm Göstergeleri -->
+        <div class="grid grid-cols-2 gap-3">
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+            <div class="text-[11px] text-slate-500">Giriş Voltajı (Vin)</div>
+            <div class="text-xl font-mono font-extrabold text-amber-500">${vin.toFixed(1)} V</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+            <div class="text-[11px] text-slate-500">Çıkış Voltajı (Vout)</div>
+            <div class="text-xl font-mono font-extrabold ${vout > 6 || vout < 4 ? 'text-rose-500' : 'text-emerald-500'}">${vout.toFixed(1)} V</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+            <div class="text-[11px] text-slate-500">Çekilen Akım</div>
+            <div class="text-xl font-mono font-extrabold text-cyan-500">${current} mA</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+            <div class="text-[11px] text-slate-500">Regülatör Sıcaklığı</div>
+            <div class="text-xl font-mono font-extrabold ${tempColor}">${temp} °C</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-4 p-4 rounded-xl bg-slate-100 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-medium">
+        ${diagnosis}
+      </div>
+    `;
+  }
+
+  window.sim2SetMode = (m) => { sim2State.mode = m; sim2State.isolated = false; draw(); };
+  window.sim2ToggleIsolate = () => { sim2State.isolated = !sim2State.isolated; draw(); };
+  draw();
+}
+
+/* --- SİMÜLASYON 3: RÖLE BOBİNİ, TERS DİYOT (FLYBACK) & ZIT EMK OSİLOSKOPU --- */
+let sim3State = { diodeMode: 'ok', swOn: false, burned: false, spike: 0, history: Array(120).fill(12) };
+
+function initSim3(stage) {
+  sim3State.burned = false;
+  sim3State.swOn = false;
+  sim3State.spike = 0;
+  sim3State.history = Array(120).fill(12);
+
+  stage.innerHTML = `
+    <div class="mb-4">
+      <h3 class="text-base sm:text-lg font-extrabold">⚡ Simülasyon 3: Röle Bobini, Ters Diyot (Flyback) & Zıt EMK Osiloskopu</h3>
+      <p class="text-xs text-slate-500 dark:text-slate-400">Diyot durumunu seçip anahtarı açıp kapatın; kesme anında oluşan zıt EMK darbesini osiloskopta izleyin.</p>
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
+      ${[
+        { id: 'ok', label: '✅ Sağlam 1N4007' },
+        { id: 'open', label: '✂️ Açık Devre (Yok)' },
+        { id: 'short', label: '🔴 Kısa Devre (Delik)' },
+        { id: 'ac', label: '💥 AC Bobine Takılı' }
+      ].map(m => `
+        <button data-s3-mode="${m.id}" class="s3-mode-btn p-2.5 rounded-xl text-xs font-bold border transition-all ${
+          sim3State.diodeMode === m.id ? 'bg-emerald-600 text-white border-emerald-500' : 'bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700'
+        }">${m.label}</button>
+      `).join('')}
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <!-- Kontrol ve Durum -->
+      <div class="p-4 rounded-2xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex flex-col justify-between gap-4">
+        <div class="space-y-2 text-xs font-mono">
+          <div class="flex justify-between"><span>Besleme:</span><span id="s3Supply" class="font-bold text-amber-500">12V DC</span></div>
+          <div class="flex justify-between"><span>Röle Durumu:</span><span id="s3Relay" class="font-bold text-slate-400">BIRAKTI</span></div>
+          <div class="flex justify-between"><span>Sürücü MOSFET:</span><span id="s3Fet" class="font-bold text-emerald-500">SAĞLAM</span></div>
+          <div class="flex justify-between"><span>Pik Gerilim:</span><span id="s3Peak" class="font-bold text-cyan-400">12.0 V</span></div>
+        </div>
+        <button id="s3ToggleBtn" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-lg transition-all">
+          🔘 Anahtarı Kapat (Röleyi Çektir)
+        </button>
+        <div id="s3Msg" class="text-xs text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-900 p-3 rounded-xl border border-slate-200 dark:border-slate-800">
+          Anahtarı kapatıp açarak bobinin kesme anındaki tepkisini izleyin.
+        </div>
+      </div>
+
+      <!-- Canlı Osiloskop -->
+      <div class="lg:col-span-2 p-3 rounded-2xl bg-slate-950 border border-slate-700 flex flex-col">
+        <div class="flex justify-between text-[11px] font-mono text-emerald-400 mb-2 px-1">
+          <span>OSİLOSKOP: MOSFET Drain Gerilimi (V)</span>
+          <span id="s3ScopeInfo">12V Referans</span>
+        </div>
+        <canvas id="s3Canvas" class="w-full h-56 rounded-xl bg-slate-900"></canvas>
+      </div>
+    </div>
+  `;
+
+  const canvas = document.getElementById('s3Canvas');
+  const ctx = canvas.getContext('2d');
+
+  function updateUI() {
+    document.querySelectorAll('.s3-mode-btn').forEach(b => {
+      const active = b.dataset.s3Mode === sim3State.diodeMode;
+      b.className = `s3-mode-btn p-2.5 rounded-xl text-xs font-bold border transition-all ${
+        active ? 'bg-emerald-600 text-white border-emerald-500' : 'bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700'
+      }`;
+    });
+    document.getElementById('s3Supply').textContent = sim3State.diodeMode === 'ac' ? '24V AC (50Hz)' : '12V DC';
+    const btn = document.getElementById('s3ToggleBtn');
+    btn.textContent = sim3State.swOn ? '🔘 Anahtarı Aç (Akımı Kes!)' : '🔘 Anahtarı Kapat (Röleyi Çektir)';
+    btn.className = `w-full py-3 rounded-xl font-bold text-sm shadow-lg transition-all text-white ${sim3State.swOn ? 'bg-amber-600 hover:bg-amber-500' : 'bg-emerald-600 hover:bg-emerald-500'}`;
+  }
+
+  document.querySelectorAll('.s3-mode-btn').forEach(b => {
+    b.onclick = () => {
+      sim3State.diodeMode = b.dataset.s3Mode;
+      sim3State.swOn = false;
+      sim3State.burned = false;
+      sim3State.spike = 0;
+      document.getElementById('s3Fet').textContent = 'SAĞLAM';
+      document.getElementById('s3Fet').className = 'font-bold text-emerald-500';
+      document.getElementById('s3Relay').textContent = 'BIRAKTI';
+      document.getElementById('s3Peak').textContent = '12.0 V';
+      document.getElementById('s3Msg').textContent = 'Mod değiştirildi. Anahtarı kapatıp açarak test edin.';
+      updateUI();
+    };
+  });
+
+  document.getElementById('s3ToggleBtn').onclick = () => {
+    sim3State.swOn = !sim3State.swOn;
+    const msgEl = document.getElementById('s3Msg');
+    const relayEl = document.getElementById('s3Relay');
+    const fetEl = document.getElementById('s3Fet');
+    const peakEl = document.getElementById('s3Peak');
+
+    if (sim3State.diodeMode === 'ac') {
+      if (sim3State.swOn) {
+        sim3State.burned = true;
+        relayEl.textContent = 'KISA DEVRE 💥';
+        fetEl.textContent = 'PATLADI 🔥';
+        fetEl.className = 'font-bold text-rose-500';
+        peakEl.textContent = 'KISA DEVRE!';
+        msgEl.textContent = '💥 AC bobine tek diyot bağlandığı için negatif/pozitif alternansta doğrudan kısa devre oluştu! AC bobinde RC Snubber veya MOV kullanılır.';
+      }
+    } else if (sim3State.diodeMode === 'short') {
+      if (sim3State.swOn) {
+        relayEl.textContent = 'ÇEKMİYOR (BAYPAS)';
+        fetEl.textContent = 'AŞIRI ISINIYOR 🔥';
+        fetEl.className = 'font-bold text-rose-500';
+        peakEl.textContent = '0.2 V (Aşırı Akım)';
+        msgEl.textContent = '🔴 Diyot kısa devre olduğu için akım bobinden değil diyottan şaseye aktı! Röle çekmiyor ve sürücü aşırı ısınıyor.';
+      } else {
+        relayEl.textContent = 'BIRAKTI';
+        msgEl.textContent = 'Anahtar açıldı. Kısa devre diyotu değiştirmeden röle çekmez.';
+      }
+    } else if (sim3State.diodeMode === 'open') {
+      if (sim3State.swOn) {
+        relayEl.textContent = 'ÇEKTİ ✅';
+        msgEl.textContent = 'Bobin enerjilendi ve manyetik alan depoladı. Şimdi anahtarı AÇIP akımı kesin!';
+      } else {
+        sim3State.spike = 180;
+        sim3State.burned = true;
+        relayEl.textContent = 'BIRAKTI';
+        fetEl.textContent = 'YANDI (DELİNDİ) 🔥';
+        fetEl.className = 'font-bold text-rose-500';
+        peakEl.textContent = '+185 V ZIT EMK!';
+        msgEl.textContent = '💥 Ters diyot kopuk olduğu için kesme anında 185V zıt EMK piki oluştu ve MOSFET\'i anında yaktı!';
+      }
+    } else {
+      // ok
+      if (sim3State.swOn) {
+        relayEl.textContent = 'ÇEKTİ ✅';
+        msgEl.textContent = 'Bobin enerjilendi. Anahtarı açtığınızda ters diyotun zıt EMK\'yı nasıl bastırdığını izleyin.';
+      } else {
+        sim3State.spike = 12.7;
+        relayEl.textContent = 'BIRAKTI';
+        peakEl.textContent = '12.7 V (Güvenli)';
+        msgEl.textContent = '✅ Mükemmel! Ters diyot (1N4007) zıt EMK\'yı 12.7V seviyesinde güvenle sönümledi; MOSFET tamamen korundu.';
+      }
+    }
+    updateUI();
+  };
+
+  let t = 0;
+  function loop() {
+    canvas.width = canvas.clientWidth;
+    canvas.height = canvas.clientHeight;
+    const w = canvas.width, h = canvas.height;
+    t += 0.15;
+
+    let val = 12;
+    if (sim3State.diodeMode === 'ac') {
+      val = sim3State.swOn ? (Math.sin(t * 2) > 0 ? 24 * Math.sin(t * 2) : -2) : 0;
+    } else if (sim3State.swOn) {
+      val = 0.2;
+    } else {
+      if (sim3State.spike > 13) {
+        val = sim3State.spike;
+        sim3State.spike *= 0.82;
+        if (sim3State.spike < 13) sim3State.spike = 0;
+      } else if (sim3State.spike > 12) {
+        val = 12.7;
+        sim3State.spike -= 0.04;
+      } else {
+        val = 12;
+      }
+    }
+
+    sim3State.history.push(val);
+    if (sim3State.history.length > 140) sim3State.history.shift();
+
+    // Çizim
+    ctx.fillStyle = '#090d16';
+    ctx.fillRect(0, 0, w, h);
+
+    // Izgara
+    ctx.strokeStyle = 'rgba(51,65,85,0.4)';
+    ctx.lineWidth = 1;
+    for (let y = 0; y < h; y += h / 5) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+
+    // Dalga çizimi
+    ctx.beginPath();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = sim3State.burned ? '#ef4444' : '#10b981';
+    const baseY = h * 0.78;
+    sim3State.history.forEach((v, i) => {
+      const x = (i / (sim3State.history.length - 1)) * w;
+      const y = baseY - (v / 200) * (h * 0.72);
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+
+    simAnimationFrame = requestAnimationFrame(loop);
+  }
+  updateUI();
+  loop();
+}
+
+/* --- SİMÜLASYON 4: FİLTRE KONDANSATÖRÜ, ESR & RIPPLE OSİLOSKOPU --- */
+let sim4State = { cap: 470, esr: 0.3, loadOn: false };
+
+function initSim4(stage) {
+  stage.innerHTML = `
+    <div class="mb-4">
+      <h3 class="text-base sm:text-lg font-extrabold">〰️ Simülasyon 4: Filtre Kondansatörü, ESR & Dalgalanma (Ripple) Osiloskopu</h3>
+      <p class="text-xs text-slate-500 dark:text-slate-400">Kondansatör kapasitesini düşürün veya ESR'yi artırın; 5V hattı 4.2V altına indiğinde MCU'nun nasıl reset attığını görün.</p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <!-- Kontroller -->
+      <div class="p-4 rounded-2xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-4">
+        <div>
+          <div class="flex justify-between text-xs font-bold mb-1">
+            <span>Kapasite (µF)</span><span id="s4CapVal" class="font-mono text-emerald-500">470 µF</span>
+          </div>
+          <input id="s4Cap" type="range" min="47" max="1000" value="470" class="w-full accent-emerald-500" />
+        </div>
+        <div>
+          <div class="flex justify-between text-xs font-bold mb-1">
+            <span>ESR İç Direnci (Ω)</span><span id="s4EsrVal" class="font-mono text-amber-500">0.3 Ω</span>
+          </div>
+          <input id="s4Esr" type="range" min="0.1" max="8.0" step="0.1" value="0.3" class="w-full accent-amber-500" />
+        </div>
+        <button id="s4LoadBtn" class="w-full py-2.5 rounded-xl font-bold text-xs border transition-all bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-600">
+          🔔 Röle / Buzzer Yükü: KAPALI (100 mA)
+        </button>
+
+        <!-- Sanal MCU ve LCD -->
+        <div id="s4Lcd" class="p-3.5 rounded-xl bg-emerald-950 border-2 border-emerald-500/50 font-mono text-center transition-all">
+          <div class="text-[10px] text-emerald-400/70">SANAL MCU + LCD EKRAN</div>
+          <div id="s4LcdText" class="text-sm font-bold text-emerald-300 mt-1">SİSTEM NORMAL (5.0V)</div>
+        </div>
+      </div>
+
+      <!-- Osiloskop -->
+      <div class="lg:col-span-2 p-3 rounded-2xl bg-slate-950 border border-slate-700 flex flex-col">
+        <div class="flex justify-between text-[11px] font-mono mb-2 px-1">
+          <span class="text-cyan-400">OSİLOSKOP: 5V DC Hattı Ripple</span>
+          <span id="s4MinV" class="text-emerald-400">Min: 4.85 V</span>
+        </div>
+        <canvas id="s4Canvas" class="w-full h-56 rounded-xl bg-slate-900"></canvas>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('s4Cap').oninput = (e) => { sim4State.cap = Number(e.target.value); document.getElementById('s4CapVal').textContent = `${sim4State.cap} µF`; };
+  document.getElementById('s4Esr').oninput = (e) => { sim4State.esr = Number(e.target.value); document.getElementById('s4EsrVal').textContent = `${sim4State.esr.toFixed(1)} Ω`; };
+  document.getElementById('s4LoadBtn').onclick = (e) => {
+    sim4State.loadOn = !sim4State.loadOn;
+    e.target.textContent = sim4State.loadOn ? '🔔 Röle / Buzzer Yükü: AKTİF (450 mA)' : '🔔 Röle / Buzzer Yükü: KAPALI (100 mA)';
+    e.target.className = `w-full py-2.5 rounded-xl font-bold text-xs border transition-all ${sim4State.loadOn ? 'bg-amber-500 text-slate-950 border-amber-500' : 'bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-600'}`;
+  };
+
+  const canvas = document.getElementById('s4Canvas');
+  const ctx = canvas.getContext('2d');
+  let phase = 0;
+
+  function loop() {
+    canvas.width = canvas.clientWidth;
+    canvas.height = canvas.clientHeight;
+    const w = canvas.width, h = canvas.height;
+    phase += 0.12;
+
+    const loadI = sim4State.loadOn ? 0.45 : 0.10;
+    // Ripple hesabı: kapasite düştükçe ve ESR arttıkça ripple büyür
+    const capRipple = (loadI * 120) / sim4State.cap;
+    const esrRipple = loadI * sim4State.esr * 0.45;
+    const totalRipple = Math.min(2.6, capRipple + esrRipple);
+    const minV = Math.max(2.0, 5.0 - totalRipple);
+    const isReset = minV < 4.2;
+
+    const minEl = document.getElementById('s4MinV');
+    minEl.textContent = `Ripple: ${(totalRipple*1000).toFixed(0)} mV | Min: ${minV.toFixed(2)} V`;
+    minEl.className = isReset ? 'text-rose-400 font-bold' : 'text-emerald-400';
+
+    const lcd = document.getElementById('s4Lcd');
+    const lcdText = document.getElementById('s4LcdText');
+    if (isReset) {
+      lcd.classList.add('flicker-anim', 'border-rose-500', 'bg-rose-950');
+      lcd.classList.remove('border-emerald-500/50', 'bg-emerald-950');
+      lcdText.textContent = '⚠️ RESET / TİTREME (<4.2V)';
+      lcdText.className = 'text-sm font-bold text-rose-300 mt-1';
+    } else {
+      lcd.classList.remove('flicker-anim', 'border-rose-500', 'bg-rose-950');
+      lcd.classList.add('border-emerald-500/50', 'bg-emerald-950');
+      lcdText.textContent = 'SİSTEM NORMAL (5.0V)';
+      lcdText.className = 'text-sm font-bold text-emerald-300 mt-1';
+    }
+
+    ctx.fillStyle = '#090d16';
+    ctx.fillRect(0, 0, w, h);
+
+    // 4.2V Reset eşik çizgisi
+    const threshY = h - ((4.2 - 2.0) / 3.5) * h;
+    ctx.strokeStyle = 'rgba(239,68,68,0.6)';
+    ctx.setLineDash([5, 5]);
+    ctx.beginPath(); ctx.moveTo(0, threshY); ctx.lineTo(w, threshY); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#ef4444';
+    ctx.font = '10px JetBrains Mono';
+    ctx.fillText('4.2V MCU Reset Eşiği', 8, threshY - 5);
+
+    // Dalga çizimi
+    ctx.beginPath();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = isReset ? '#f59e0b' : '#06b6d4';
+    for (let x = 0; x < w; x++) {
+      const saw = ((x * 0.04 + phase) % 1);
+      const v = 5.0 - totalRipple * saw;
+      const y = h - ((v - 2.0) / 3.5) * h;
+      if (x === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    simAnimationFrame = requestAnimationFrame(loop);
+  }
+  loop();
+}
+
+/* --- SİMÜLASYON 5: MOSFET GATE DİRENCİ & SÜRÜCÜ KATI TEŞHİSİ --- */
+let sim5State = { fault: 'ok' };
+
+function initSim5(stage) {
+  stage.innerHTML = `
+    <div class="mb-4">
+      <h3 class="text-base sm:text-lg font-extrabold">🎛️ Simülasyon 5: MOSFET Gate Direnci & Sürücü Katı Teşhisi</h3>
+      <p class="text-xs text-slate-500 dark:text-slate-400">Gate (sarı) ve Drain (cyan) sinyallerini karşılaştırarak sürücü arızalarının MOSFET'i nasıl etkilediğini görün.</p>
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
+      ${[
+        { id: 'ok', label: '✅ Sağlam Devre' },
+        { id: 'gateOpen', label: '✂️ Gate Direnci Açık' },
+        { id: 'fetShort', label: '🔴 MOSFET Kısa Devre' },
+        { id: 'optoWeak', label: '📉 Zayıf Optokuplör' }
+      ].map(m => `
+        <button data-s5="${m.id}" class="s5-btn p-2.5 rounded-xl text-xs font-bold border transition-all ${
+          sim5State.fault === m.id ? 'bg-emerald-600 text-white border-emerald-500' : 'bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700'
+        }">${m.label}</button>
+      `).join('')}
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <div class="p-4 rounded-2xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-3 text-xs font-mono">
+        <div class="flex justify-between"><span>Gate Direnci (10 Ω):</span><span id="s5Rg" class="font-bold text-emerald-500">10 Ω</span></div>
+        <div class="flex justify-between"><span>MOSFET Sıcaklığı:</span><span id="s5Temp" class="font-bold text-emerald-500">42°C</span></div>
+        <div class="flex justify-between"><span>Motor Akımı:</span><span id="s5Curr" class="font-bold text-cyan-500">2.4 A</span></div>
+        <div id="s5Desc" class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 font-sans text-xs leading-relaxed"></div>
+      </div>
+      <div class="lg:col-span-2 p-3 rounded-2xl bg-slate-950 border border-slate-700">
+        <div class="flex justify-between text-[11px] font-mono mb-2 px-1">
+          <span class="text-amber-400">CH1: Gate Sinyali (10V)</span>
+          <span class="text-cyan-400">CH2: Drain Sinyali (24V)</span>
+        </div>
+        <canvas id="s5Canvas" class="w-full h-56 rounded-xl bg-slate-900"></canvas>
+      </div>
+    </div>
+  `;
+
+  function updateInfo() {
+    document.querySelectorAll('.s5-btn').forEach(b => {
+      const a = b.dataset.s5 === sim5State.fault;
+      b.className = `s5-btn p-2.5 rounded-xl text-xs font-bold border transition-all ${a ? 'bg-emerald-600 text-white border-emerald-500' : 'bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700'}`;
+    });
+    const rg = document.getElementById('s5Rg'), tp = document.getElementById('s5Temp'), cr = document.getElementById('s5Curr'), ds = document.getElementById('s5Desc');
+    if (sim5State.fault === 'ok') {
+      rg.textContent = '10 Ω (Sağlam)'; rg.className = 'font-bold text-emerald-500';
+      tp.textContent = '42°C (Serin)'; tp.className = 'font-bold text-emerald-500';
+      cr.textContent = '2.4 A (PWM)';
+      ds.textContent = '✅ Keskin PWM kare dalgası ile MOSFET hızlı açılıp kapanıyor, anahtarlama kaybı minimumda.';
+    } else if (sim5State.fault === 'gateOpen') {
+      rg.textContent = 'OL (YANIK!)'; rg.className = 'font-bold text-rose-500';
+      tp.textContent = '135°C 🔥'; tp.className = 'font-bold text-rose-500';
+      cr.textContent = 'Kararsız / Yarı İletim';
+      ds.textContent = '⚠️ Gate direnci kopuk! Gate bacağı havada kaldığı için MOSFET lineer bölgede ısınıp saniyeler içinde yanar.';
+    } else if (sim5State.fault === 'fetShort') {
+      rg.textContent = '10 Ω'; rg.className = 'font-bold text-amber-500';
+      tp.textContent = '110°C 🔥'; tp.className = 'font-bold text-rose-500';
+      cr.textContent = '8.5 A (SÜREKLİ!)';
+      ds.textContent = '🔴 MOSFET Drain-Source kısa devre! Drain sürekli 0V\'a yapışık ve motor tam güçte kontrolsüz dönüyor.';
+    } else {
+      rg.textContent = '10 Ω'; rg.className = 'font-bold text-emerald-500';
+      tp.textContent = '94°C ⚠️'; tp.className = 'font-bold text-amber-500';
+      cr.textContent = '1.9 A (Yavaş)';
+      ds.textContent = '📉 Optokuplör zayıflamış! Gate sinyali yuvarlaklaşıp yavaş yükseliyor, bu da MOSFET\'i aşırı ısıtıyor.';
+    }
+  }
+
+  document.querySelectorAll('.s5-btn').forEach(b => {
+    b.onclick = () => { sim5State.fault = b.dataset.s5; updateInfo(); };
+  });
+
+  const canvas = document.getElementById('s5Canvas');
+  const ctx = canvas.getContext('2d');
+  let shift = 0;
+
+  function loop() {
+    canvas.width = canvas.clientWidth;
+    canvas.height = canvas.clientHeight;
+    const w = canvas.width, h = canvas.height;
+    shift += 2;
+
+    ctx.fillStyle = '#090d16';
+    ctx.fillRect(0, 0, w, h);
+
+    // CH1: Gate (üst yarı)
+    ctx.beginPath(); ctx.lineWidth = 2; ctx.strokeStyle = '#f59e0b';
+    for (let x = 0; x < w; x++) {
+      const p = ((x + shift) % 100) / 100;
+      let gy = h * 0.42;
+      if (sim5State.fault === 'ok' || sim5State.fault === 'fetShort') {
+        gy = p < 0.5 ? h * 0.14 : h * 0.42;
+      } else if (sim5State.fault === 'gateOpen') {
+        gy = h * 0.30 + Math.sin((x + shift) * 0.12) * 8;
+      } else {
+        // zayıf optokuplör: yavaş yükselen rampa
+        gy = p < 0.5 ? h * 0.42 - (p * 2) * (h * 0.22) : h * 0.42;
+      }
+      if (x === 0) ctx.moveTo(x, gy); else ctx.lineTo(x, gy);
+    }
+    ctx.stroke();
+
+    // CH2: Drain (alt yarı)
+    ctx.beginPath(); ctx.lineWidth = 2; ctx.strokeStyle = '#06b6d4';
+    for (let x = 0; x < w; x++) {
+      const p = ((x + shift) % 100) / 100;
+      let dy = h * 0.88;
+      if (sim5State.fault === 'ok') {
+        dy = p < 0.5 ? h * 0.88 : h * 0.58;
+      } else if (sim5State.fault === 'fetShort') {
+        dy = h * 0.88; // hep 0V kısa devre
+      } else if (sim5State.fault === 'gateOpen') {
+        dy = h * 0.72 + Math.cos((x + shift) * 0.08) * 10;
+      } else {
+        dy = p < 0.5 ? h * 0.58 + (p * 2) * (h * 0.25) : h * 0.58;
+      }
+      if (x === 0) ctx.moveTo(x, dy); else ctx.lineTo(x, dy);
+    }
+    ctx.stroke();
+
+    simAnimationFrame = requestAnimationFrame(loop);
+  }
+  updateInfo();
+  loop();
+}
+
+/* --- SİMÜLASYON 6: MCU KRİSTAL, RESET PİNİ & SOĞUK LEHİM TEŞHİSİ --- */
+let sim6State = { fault: 'crystal', tapped: false, fixed: false, probeMsg: 'Bir pin seçip ölçüm yapın.' };
+
+function initSim6(stage) {
+  function draw() {
+    const running = sim6State.fixed || (sim6State.fault === 'cold' && sim6State.tapped);
+    const vccOk = true;
+    const rstOk = sim6State.fixed || sim6State.fault !== 'reset';
+    const xtalOk = sim6State.fixed || (sim6State.fault !== 'crystal' && (sim6State.fault !== 'cold' || sim6State.tapped));
+
+    stage.innerHTML = `
+      <div class="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h3 class="text-base sm:text-lg font-extrabold">🧠 Simülasyon 6: MCU Kristal Osilatör, Reset Pini & Soğuk Lehim</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Ölü görünen bir mikrodenetleyicinin pinlerini problayarak neden çalışmadığını bulun ve onarın.</p>
+        </div>
+        <div class="px-3 py-1.5 rounded-xl font-mono text-xs font-extrabold ${running ? 'bg-emerald-500/20 text-emerald-500 border border-emerald-500/40' : 'bg-rose-500/20 text-rose-500 border border-rose-500/40'}">
+          MCU: ${running ? 'ÇALIŞIYOR ✅' : 'DURGUN (ÖLÜ) ❌'}
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2 mb-4">
+        ${[
+          { id: 'crystal', label: '⏱️ Arıza: Kristal Bozuk' },
+          { id: 'reset', label: '🔄 Arıza: Reset Takılı' },
+          { id: 'cold', label: '🔨 Arıza: Soğuk Lehim' }
+        ].map(f => `
+          <button onclick="sim6SetFault('${f.id}')" class="p-2.5 rounded-xl text-xs font-bold border transition-all ${
+            sim6State.fault === f.id && !sim6State.fixed ? 'bg-amber-500 text-slate-950 border-amber-500' : 'bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700'
+          }">${f.label}</button>
+        `).join('')}
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- İnteraktif Prob Paneli -->
+        <div class="p-4 rounded-2xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-3">
+          <div class="text-xs font-bold text-slate-500 uppercase">Pinleri Probla:</div>
+          <div class="grid grid-cols-3 gap-2">
+            <button onclick="sim6Probe('vcc')" class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 hover:border-emerald-500 text-xs font-bold">⚡ 5V VDD</button>
+            <button onclick="sim6Probe('reset')" class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 hover:border-emerald-500 text-xs font-bold">🔄 RESET</button>
+            <button onclick="sim6Probe('xtal')" class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 hover:border-emerald-500 text-xs font-bold">⏱️ 16MHz XTAL</button>
+          </div>
+
+          <div class="flex gap-2 pt-2">
+            <button onclick="sim6Tap()" class="flex-1 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold">
+              🔨 Karta Hafifçe Vur / Esnet
+            </button>
+            <button onclick="sim6Repair()" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">
+              🔧 Arızayı Onar
+            </button>
+          </div>
+
+          <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 font-mono text-xs">
+            ${sim6State.probeMsg}
+          </div>
+        </div>
+
+        <!-- Kristal Osiloskopu -->
+        <div class="p-3 rounded-2xl bg-slate-950 border border-slate-700 flex flex-col">
+          <div class="flex justify-between text-[11px] font-mono mb-2 px-1">
+            <span class="text-emerald-400">10X PROB: 16 MHz Kristal Sinyali</span>
+            <span class="${xtalOk ? 'text-emerald-400' : 'text-rose-400'}">${xtalOk ? '16.00 MHz Sinüs' : 'SİNYAL YOK (0 Hz)'}</span>
+          </div>
+          <canvas id="s6Canvas" class="w-full h-44 rounded-xl bg-slate-900"></canvas>
+        </div>
+      </div>
+    `;
+
+    // Kristal çizimi
+    const canvas = document.getElementById('s6Canvas');
+    const ctx = canvas.getContext('2d');
+    let ph = 0;
+    stopSimLoop();
+    function loop() {
+      canvas.width = canvas.clientWidth;
+      canvas.height = canvas.clientHeight;
+      const w = canvas.width, h = canvas.height;
+      ph += 0.35;
+      ctx.fillStyle = '#090d16';
+      ctx.fillRect(0, 0, w, h);
+      ctx.beginPath();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = xtalOk ? '#10b981' : '#ef4444';
+      for (let x = 0; x < w; x++) {
+        const y = xtalOk ? (h / 2) + Math.sin(x * 0.22 + ph) * (h * 0.32) : h / 2;
+        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      simAnimationFrame = requestAnimationFrame(loop);
+    }
+    loop();
+  }
+
+  window.sim6SetFault = (f) => { sim6State.fault = f; sim6State.fixed = false; sim6State.tapped = false; sim6State.probeMsg = 'Yeni arıza yüklendi. Pinleri problayarak teşhis edin.'; draw(); };
+  window.sim6Probe = (pin) => {
+    if (pin === 'vcc') sim6State.probeMsg = '⚡ VDD Ölçümü: 5.00 V (Besleme tamamen normal).';
+    else if (pin === 'reset') {
+      const ok = sim6State.fixed || sim6State.fault !== 'reset';
+      sim6State.probeMsg = ok ? '🔄 RESET Pini: 5.00 V (Normal - Çalışma konumunda).' : '🚨 RESET Pini: 0.05 V! İşlemci sürekli resette takılı kalmış (100 nF reset kondansatörü kısa devre).';
+    } else {
+      const ok = sim6State.fixed || (sim6State.fault !== 'crystal' && (sim6State.fault !== 'cold' || sim6State.tapped));
+      sim6State.probeMsg = ok ? '⏱️ XTAL Ölçümü: 16.00 MHz temiz sinüs dalgası mevcut.' : '🚨 XTAL Ölçümü: 0 Hz (Düz çizgi)! Saat sinyali yok.';
+    }
+    draw();
+  };
+  window.sim6Tap = () => {
+    if (sim6State.fault === 'cold' && !sim6State.fixed) {
+      sim6State.tapped = !sim6State.tapped;
+      sim6State.probeMsg = sim6State.tapped
+        ? '🔨 Karta vurunca kristal anlık temas etti ve MCU ÇALIŞTI! Kesinlikle soğuk lehim var.'
+        : '🔨 Tekrar dokununca temas koptu ve MCU durdu. Lehimleri tazeleyin!';
+    } else {
+      sim6State.probeMsg = '🔨 Karta hafifçe vuruldu, herhangi bir değişiklik olmadı (temassızlık yok).';
+    }
+    draw();
+  };
+  window.sim6Repair = () => {
+    sim6State.fixed = true;
+    sim6State.probeMsg = '✅ Arıza onarıldı! 5V tam, Reset High (5V) ve 16 MHz kristal kararlı çalışıyor.';
+    draw();
+  };
+
+  draw();
+}
+
+/* ============================================================================
+   5. GEMINI AI TAMİR ASİSTANI (AI AGENT - GEMINI API ENTEGRASYONU)
+   ============================================================================ */
+function updateAIContextBadge() {
+  const s = SCENARIOS.find(x => x.id === state.activeScenarioId) || SCENARIOS[0];
+  document.getElementById('aiContextBadge').textContent = `Senaryo #${s.id}: ${s.title}`;
+}
+
+function simpleMarkdownToHtml(text) {
+  let html = text
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/^### (.*$)/gim, '<h4 class="font-bold text-emerald-500 mt-2 mb-1">$1</h4>')
+    .replace(/^\* (.*$)/gim, '<li>$1</li>')
+    .replace(/^- (.*$)/gim, '<li>$1</li>')
+    .replace(/\n\n/g, '</p><p>')
+    .replace(/\n/g, '<br>');
+  return `<p>${html}</p>`;
+}
+
+function appendChatMessage(role, htmlContent) {
+  const box = document.getElementById('chatMessages');
+  const isUser = role === 'user';
+  const wrap = document.createElement('div');
+  wrap.className = `flex gap-3 ${isUser ? 'justify-end' : ''}`;
+  wrap.innerHTML = isUser
+    ? `<div class="bg-emerald-600 text-white rounded-2xl rounded-tr-none p-3.5 text-sm max-w-[85%] shadow-xs">${htmlContent}</div>`
+    : `<div class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0 text-sm">🤖</div>
+       <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl rounded-tl-none p-3.5 text-sm max-w-[90%] shadow-xs ai-prose">${htmlContent}</div>`;
+  box.appendChild(wrap);
+  box.scrollTop = box.scrollHeight;
+  return wrap;
+}
+
+async function callGeminiAPI(userPrompt) {
+  const s = SCENARIOS.find(x => x.id === state.activeScenarioId) || SCENARIOS[0];
+  const systemPrompt = `Sen deneyimli, pratik ve sabırlı bir elektronik kart tamir ustası ve eğitim asistanısın. Yanıtların %100 TÜRKÇE, net, uygulanabilir ve güvenli (yüksek voltaj/deşarj uyarılarını unutmayan) olmalı.
+Kullanıcının şu an incelediği aktif arıza senaryosu:
+Senaryo #${s.id}: ${s.title}
+Özet: ${s.summary}
+Kullanıcıya adım adım yol göster, gereksiz uzunluktan kaçın, gerektiğinde madde işaretleri kullan.`;
+
+  const apiKey = ""; // Çalışma zamanında otomatik sağlanır
+  const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+  const contents = [
+    ...state.chatHistory.slice(-6),
+    { role: 'user', parts: [{ text: userPrompt }] }
+  ];
+
+  const payload = {
+    contents,
+    systemInstruction: { parts: [{ text: systemPrompt }] }
+  };
+
+  // Üstel geri çekilme (exponential backoff) ile güvenli istek
+  let delay = 1000;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    try {
+      const resp = await fetch(apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const data = await resp.json();
+      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (text) {
+        state.chatHistory.push({ role: 'user', parts: [{ text: userPrompt }] });
+        state.chatHistory.push({ role: 'model', parts: [{ text }] });
+        return text;
+      }
+      throw new Error('Boş yanıt');
+    } catch (err) {
+      if (attempt === 3) {
+        return `⚠️ AI servisine şu an ulaşılamadı. Lütfen biraz sonra tekrar deneyin veya sol menüdeki **Senaryo #${s.id}** adım adım rehberini kullanın.`;
+      }
+      await new Promise(r => setTimeout(r, delay));
+      delay *= 2;
+    }
+  }
+}
+
+async function handleAIRequest(promptText, displayLabel = null) {
+  const sendBtn = document.getElementById('chatSendBtn');
+  sendBtn.disabled = true;
+  appendChatMessage('user', displayLabel || promptText);
+
+  const loadingEl = appendChatMessage('model', '<span class="animate-pulse text-slate-400">🔍 Ölçüm ve teşhis hazırlanıyor...</span>');
+  const reply = await callGeminiAPI(promptText);
+  loadingEl.querySelector('.ai-prose').innerHTML = simpleMarkdownToHtml(reply);
+  document.getElementById('chatMessages').scrollTop = document.getElementById('chatMessages').scrollHeight;
+  sendBtn.disabled = false;
+}
+
+/* ============================================================================
+   6. SEKME GEÇİŞLERİ, TEMA VE OLAY DİNLEYİCİLERİ
+   ============================================================================ */
+function switchTab(tabName) {
+  state.activeTab = tabName;
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+  document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    const active = btn.dataset.tab === tabName;
+    btn.className = active
+      ? 'tab-btn px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white dark:bg-slate-700 text-emerald-600 dark:text-emerald-400 shadow-sm'
+      : 'tab-btn px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white';
+  });
+
+  if (tabName === 'sim') {
+    renderSimSelector();
+    renderActiveSimulation();
+  } else {
+    stopSimLoop();
+  }
+}
+
+function closeMobileSidebar() {
+  document.getElementById('sidebar').classList.add('-translate-x-full');
+  document.getElementById('sidebarOverlay').classList.add('hidden');
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  // İlk renderlar
+  renderCategoryFilters();
+  renderScenarioList();
+  renderScenarioDetail();
+  updateProgressUI();
+  updateAIContextBadge();
+
+  // Sekme butonları
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  });
+
+  // Arama kutusu
+  document.getElementById('searchInput').addEventListener('input', (e) => {
+    state.searchQuery = e.target.value;
+    renderScenarioList();
+  });
+
+  // Önceki / Sonraki senaryo
+  document.getElementById('prevScenarioBtn').addEventListener('click', () => {
+    if (state.activeScenarioId > 1) selectScenario(state.activeScenarioId - 1);
+  });
+  document.getElementById('nextScenarioBtn').addEventListener('click', () => {
+    if (state.activeScenarioId < SCENARIOS.length) selectScenario(state.activeScenarioId + 1);
+  });
+
+  // Mobil menü
+  document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+    document.getElementById('sidebar').classList.toggle('-translate-x-full');
+    document.getElementById('sidebarOverlay').classList.toggle('hidden');
+  });
+  document.getElementById('sidebarOverlay').addEventListener('click', closeMobileSidebar);
+
+  // Tema değiştirici
+  const themeBtn = document.getElementById('themeToggle');
+  const themeIcon = document.getElementById('themeIcon');
+  themeBtn.addEventListener('click', () => {
+    const isDark = document.documentElement.classList.toggle('dark');
+    themeIcon.textContent = isDark ? '☀️' : '🌙';
+  });
+
+  // AI Hızlı Görev Butonları
+  document.querySelectorAll('.ai-quick-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const s = SCENARIOS.find(x => x.id === state.activeScenarioId) || SCENARIOS[0];
+      const act = btn.dataset.aiAction;
+      if (act === 'trap') {
+        handleAIRequest(
+          `Aktif senaryo (#${s.id}: ${s.title}) için /öğren 3. aşama tarzında, sahada çok karıştırılan YENİ bir tuzak/sınır durum sorusu sor. Cevabı hemen verme, önce benim tahminimi iste.`,
+          `🎯 Senaryo #${s.id} için yeni tuzak soru üret`
+        );
+      } else if (act === 'diagnose') {
+        handleAIRequest(
+          `Adım adım arıza teşhis modunu (AI Agent) başlat. Şu an Senaryo #${s.id} (${s.title}) şüphesi olan bir kart elimde. Bana ölçü aletiyle ilk olarak nereyi ölçmem gerektiğini sor ve adım adım ilerleyelim.`,
+          `🔎 Senaryo #${s.id} için adım adım teşhis başlat`
+        );
+      } else if (act === 'meter') {
+        handleAIRequest(
+          `Senaryo #${s.id} (${s.title}) için multimetre kademesini, kırmızı ve siyah probun nereye değdirileceğini, sağlam ve arızalı değerleri net ve anlaşılır maddeler halinde çıkar.`,
+          `📏 Senaryo #${s.id} ölçü aleti & prob rehberi`
+        );
+      }
+    });
+  });
+
+  // AI Sohbet Formu
+  document.getElementById('chatForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const input = document.getElementById('chatInput');
+    const txt = input.value.trim();
+    if (!txt) return;
+    input.value = '';
+    handleAIRequest(txt);
+  });
+
+  // Sohbet Temizle
+  document.getElementById('clearChatBtn').addEventListener('click', () => {
+    state.chatHistory = [];
+    document.getElementById('chatMessages').innerHTML = `
+      <div class="flex gap-3">
+        <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0 text-sm">🤖</div>
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl rounded-tl-none p-3.5 text-sm max-w-[90%] shadow-xs ai-prose">
+          <p>Sohbet temizlendi. Yeni bir arıza belirtisi veya soru yazabilirsin!</p>
+        </div>
+      </div>`;
+  });
+});
+</script>
+</body>
+</html>
