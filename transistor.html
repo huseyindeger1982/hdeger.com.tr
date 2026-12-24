@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NPN ve PNP Transistör Simülasyonu</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f6f8;color:#17202a}
+main{max-width:900px;margin:auto;padding:20px}
+h1{text-align:center}
+.card{background:#fff;border-radius:16px;padding:20px;margin:16px 0;box-shadow:0 2px 12px rgba(0,0,0,.08)}
+.buttons{display:flex;gap:12px;justify-content:center}
+button{padding:12px 30px;border:0;border-radius:999px;font-size:18px;cursor:pointer;background:#dfe6ec}
+button.active{background:#1565c0;color:#fff}
+label{display:block;margin:18px 0 6px;font-weight:bold}
+input[type=range]{width:100%}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+.value{background:#eef4f8;border-radius:12px;padding:14px;text-align:center}
+.value b{display:block;font-size:22px;margin-top:6px}
+#region{text-align:center;font-size:22px;font-weight:bold;padding:14px;border-radius:12px;background:#e8f5e9}
+#lamp{width:54px;height:54px;border-radius:50%;margin:14px auto;border:2px solid #999;background:rgba(255,176,0,.1)}
+svg{display:block;margin:auto;max-width:100%}
+svg text{font-size:14px;fill:#17202a}
+.center{text-align:center}
+</style>
+</head>
+<body>
+<main>
+<h1>NPN ve PNP Transistör Simülasyonu</h1>
+
+<div class="buttons">
+<button id="btnNpn" class="active" type="button">NPN</button>
+<button id="btnPnp" type="button">PNP</button>
+</div>
+
+<section class="card">
+<svg viewBox="0 0 340 230" width="340" height="230" aria-label="Transistör şeması">
+<path d="M170 10 V55 L125 88" stroke="#17202a" stroke-width="3" fill="none"/>
+<path d="M125 75 V145" stroke="#17202a" stroke-width="4" fill="none"/>
+<path d="M30 110 H125" stroke="#17202a" stroke-width="3" fill="none"/>
+<path d="M125 132 L170 165 V215" stroke="#17202a" stroke-width="3" fill="none"/>
+<polygon id="arrowNpn" points="156,150 170,165 151,163" fill="#17202a"/>
+<polygon id="arrowPnp" points="141,141 125,132 144,127" fill="#17202a" style="display:none"/>
+<text id="topLabel" x="180" y="24"></text>
+<text id="topTerm" x="180" y="62"></text>
+<text x="5" y="98">B (Baz)</text>
+<text id="bottomTerm" x="180" y="172"></text>
+<text id="bottomLabel" x="180" y="218"></text>
+</svg>
+<div id="lamp"></div>
+<p class="center">Lamba parlaklığı kolektör akımını gösterir.</p>
+<p id="note" class="center"></p>
+</section>
+
+<section class="card">
+<label>Baz akımı Ib: <span id="ibVal"></span></label>
+<input id="ib" type="range" min="0" max="100" step="1" value="20">
+
+<label>Besleme gerilimi Vcc: <span id="vccVal"></span></label>
+<input id="vcc" type="range" min="3" max="12" step="0.5" value="9">
+
+<label>Kolektör direnci Rc: <span id="rcVal"></span></label>
+<input id="rc" type="range" min="100" max="2000" step="10" value="470">
+
+<label>Akım kazancı beta: <span id="betaVal"></span></label>
+<input id="beta" type="range" min="50" max="400" step="10" value="200">
+</section>
+
+<section class="card">
+<div id="region"></div>
+<div class="grid" style="margin-top:14px">
+<div class="value">Ib<b id="outIb"></b></div>
+<div class="value">Ic<b id="outIc"></b></div>
+<div class="value">Ie<b id="outIe"></b></div>
+<div class="value"><span id="vceName">Vce</span><b id="outVce"></b></div>
+<div class="value"><span id="vbeName">Vbe</span><b id="outVbe"></b></div>
+</div>
+</section>
+</main>
+
+<script>
+let type = "NPN";
+const $ = id => document.getElementById(id);
+const fmt = (n, d) => n.toFixed(d).replace(".", ",");
+
+function update() {
+  const ibUa = Number($("ib").value);
+  const vcc = Number($("vcc").value);
+  const rc = Number($("rc").value);
+  const beta = Number($("beta").value);
+
+  $("ibVal").textContent = ibUa + " µA";
+  $("vccVal").textContent = fmt(vcc, 1) + " V";
+  $("rcVal").textContent = rc + " Ω";
+  $("betaVal").textContent = beta;
+
+  const ibMa = ibUa / 1000;
+  const icActiveMa = beta * ibMa;
+  const icSatMa = (vcc - 0.2) / rc * 1000;
+  let icMa = Math.min(icActiveMa, icSatMa);
+  let vce = vcc;
+  let region = "Kesim bölgesi";
+  let color = "#eceff1";
+
+  if (ibUa === 0) {
+    icMa = 0;
+    vce = vcc;
+  } else if (icActiveMa >= icSatMa) {
+    region = "Doyum bölgesi";
+    color = "#fff3e0";
+    vce = 0.2;
+  } else {
+    region = "Aktif bölge";
+    color = "#e8f5e9";
+    vce = vcc - icMa / 1000 * rc;
+  }
+
+  const ieMa = icMa + ibMa;
+  const vbe = ibUa > 0 ? 0.7 : 0;
+  const ratio = icSatMa > 0 ? icMa / icSatMa : 0;
+
+  $("outIb").textContent = ibUa + " µA";
+  $("outIc").textContent = fmt(icMa, 2) + " mA";
+  $("outIe").textContent = fmt(ieMa, 2) + " mA";
+  $("outVce").textContent = fmt(vce, 2) + " V";
+  $("outVbe").textContent = fmt(vbe, 1) + " V";
+  $("region").textContent = region;
+  $("region").style.background = color;
+  $("lamp").style.background = "rgba(255,176,0," + (0.08 + ratio * 0.92) + ")";
+  $("lamp").style.boxShadow = "0 0 " + Math.round(ratio * 45) + "px rgba(255,176,0,.9)";
+
+  if (type === "NPN") {
+    $("topLabel").textContent = "+Vcc: " + fmt(vcc, 1) + " V, Rc üzerinden";
+    $("topTerm").textContent = "C (Kolektör)";
+    $("bottomTerm").textContent = "E (Emiter)";
+    $("bottomLabel").textContent = "GND: 0 V";
+    $("vceName").textContent = "Vce";
+    $("vbeName").textContent = "Vbe";
+    $("arrowNpn").style.display = "block";
+    $("arrowPnp").style.display = "none";
+    $("note").textContent = "NPN: Baz akımı içeri girer. Aktif bölgede Ic = beta x Ib olur.";
+  } else {
+    $("topLabel").textContent = "+Vcc: " + fmt(vcc, 1) + " V";
+    $("topTerm").textContent = "E (Emiter)";
+    $("bottomTerm").textContent = "C (Kolektör)";
+    $("bottomLabel").textContent = "Rc üzerinden GND: 0 V";
+    $("vceName").textContent = "Vec";
+    $("vbeName").textContent = "Veb";
+    $("arrowNpn").style.display = "none";
+    $("arrowPnp").style.display = "block";
+    $("note").textContent = "PNP: Emiter, bazdan yaklaşık 0,7 V yüksek olmalı. Akım yönleri terstir.";
+  }
+}
+
+$("btnNpn").addEventListener("click", () => {
+  type = "NPN";
+  $("btnNpn").classList.add("active");
+  $("btnPnp").classList.remove("active");
+  update();
+});
+
+$("btnPnp").addEventListener("click", () => {
+  type = "PNP";
+  $("btnPnp").classList.add("active");
+  $("btnNpn").classList.remove("active");
+  update();
+});
+
+document.querySelectorAll("input").forEach(el => {
+  el.addEventListener("input", update);
+});
+
+update();
+</script>
+</body>
+</html>
