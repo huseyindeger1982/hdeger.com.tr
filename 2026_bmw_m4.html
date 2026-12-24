@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026 BMW M4 Competition Coupé M xDrive</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        m: {
+                            light: '#4599FE',
+                            dark: '#1C3F94',
+                            red: '#E7222E',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #090b0f;
+            color: #f8fafc;
+        }
+        /* BMW M Üç Renkli İnce Şerit */
+        .m-stripe {
+            background: linear-gradient(90deg, #4599FE 0%, #4599FE 33.33%, #1C3F94 33.33%, #1C3F94 66.66%, #E7222E 66.66%, #E7222E 100%);
+        }
+        /* Metalik ve Mat Boya Efektleri */
+        .swatch-ring {
+            box-shadow: inset 0 2px 6px rgba(255, 255, 255, 0.35), inset 0 -4px 8px rgba(0, 0, 0, 0.45);
+        }
+        .swatch-active {
+            transform: scale(1.08);
+            box-shadow: 0 0 0 3px #090b0f, 0 0 0 5px #ffffff, 0 10px 20px rgba(0, 0, 0, 0.5);
+        }
+        html {
+            scroll-behavior: smooth;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-m-light selection:text-black">
+
+    <!-- Üst M Şeridi -->
+    <div class="h-1 w-full m-stripe sticky top-0 z-50"></div>
+
+    <!-- Üst Menü (Header) -->
+    <header class="bg-slate-950/85 backdrop-blur-md border-b border-white/10 sticky top-1 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <!-- Minimalist M Şerit Logosu -->
+                <div class="flex items-center gap-0.5 skew-x-[-18deg]">
+                    <span class="w-1.5 h-5 bg-m-light rounded-[1px]"></span>
+                    <span class="w-1.5 h-5 bg-m-dark rounded-[1px]"></span>
+                    <span class="w-1.5 h-5 bg-m-red rounded-[1px]"></span>
+                </div>
+                <span class="font-extrabold tracking-tight text-white text-lg">BMW <span class="text-slate-400 font-semibold">M4 Competition</span></span>
+            </div>
+
+            <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-300">
+                <a href="#teknik" class="hover:text-white transition-colors">Teknik Veriler</a>
+                <a href="#tasarim" class="hover:text-white transition-colors">İç Mekân &amp; Donanım</a>
+                <a href="#renkler" class="hover:text-white transition-colors">Renkler</a>
+                <a href="#fiyat" class="hover:text-white transition-colors">Fiyat</a>
+            </nav>
+
+            <a href="#fiyat" class="px-4 py-2 rounded-xl bg-white text-slate-950 text-xs sm:text-sm font-bold hover:bg-slate-200 transition-colors">
+                ₺19.522.900
+            </a>
+        </div>
+    </header>
+
+    <!-- HERO BÖLÜMÜ -->
+    <section class="relative overflow-hidden border-b border-white/10">
+        <!-- Arka Plan Işık Efekti -->
+        <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_rgba(69,153,254,0.12),_transparent_50%),radial-gradient(ellipse_at_bottom_left,_rgba(231,34,46,0.08),_transparent_50%)] pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-20 relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+                <!-- Sol Metin Alanı -->
+                <div class="lg:col-span-6 space-y-6">
+                    <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs font-semibold tracking-wider uppercase text-slate-200">
+                        <span class="w-2 h-2 rounded-full bg-m-red animate-pulse"></span>
+                        2026 Model • Türkiye Liste Fiyatı
+                    </div>
+
+                    <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white leading-[1.08]">
+                        2026 BMW M4 <br>
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-white via-slate-200 to-slate-400">Competition Coupé</span>
+                        <span class="block text-2xl sm:text-3xl font-bold text-m-light mt-2">M xDrive</span>
+                    </h1>
+
+                    <p class="text-base sm:text-lg text-slate-300 leading-relaxed max-w-xl">
+                        Pist mühendisliğini günlük sürüş keskinliğiyle birleştiren 530 HP'lik sıralı 6 silindir M TwinPower Turbo motor ve akıllı M xDrive dört tekerlekten çekiş sistemi.
+                    </p>
+
+                    <!-- Fiyat Rozeti -->
+                    <div class="inline-flex flex-col sm:flex-row sm:items-center gap-3 p-4 rounded-2xl bg-slate-900/90 border border-white/15 shadow-2xl">
+                        <div>
+                            <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Aralık 2026 Liste Fiyatı</span>
+                            <span class="text-2xl sm:text-3xl font-black text-white tracking-tight">₺19.522.900</span>
+                        </div>
+                        <div class="sm:border-l sm:border-white/15 sm:pl-4 text-xs text-slate-400 leading-snug">
+                            ÖTV ve KDV dahil <br>tavsiye edilen anahtar teslim
+                        </div>
+                    </div>
+
+                    <!-- Hızlı Aksiyonlar -->
+                    <div class="flex flex-wrap gap-3 pt-2">
+                        <a href="#teknik" class="px-6 py-3.5 rounded-xl bg-white text-slate-950 font-bold text-sm hover:bg-slate-200 transition-colors">
+                            Teknik Verileri İncele
+                        </a>
+                        <a href="#renkler" class="px-6 py-3.5 rounded-xl bg-slate-900 border border-white/15 text-white font-semibold text-sm hover:border-white/40 transition-colors">
+                            Renk Seçenekleri
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Sağ Dış Görsel Alanı (m4-dis.jpeg) -->
+                <div class="lg:col-span-6">
+                    <div class="relative rounded-3xl overflow-hidden border border-white/15 bg-slate-900 shadow-2xl aspect-[16/10] group">
+                        <img
+                            id="heroImage"
+                            src="m4-dis.jpeg"
+                            alt="2026 BMW M4 Competition Coupé M xDrive Dış Tasarım"
+                            class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                            onerror="this.style.display='none'; document.getElementById('heroFallback').classList.remove('hidden');"
+                        >
+                        <!-- Yerel resim henüz yoksa gösterilecek şık yedek alan -->
+                        <div id="heroFallback" class="hidden absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-slate-900 via-slate-950 to-slate-900">
+                            <svg class="w-20 h-20 text-slate-700 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2" d="M3 13l2-5a2 2 0 011.85-1.25h10.3A2 2 0 0119 8l2 5M5 13h14M6 13v4a1 1 0 001 1h1a1 1 0 001-1v-1h6v1a1 1 0 001 1h1a1 1 0 001-1v-4M7.5 10.5h.01M16.5 10.5h.01"/>
+                            </svg>
+                            <p class="text-sm font-bold text-slate-200">Dış Tasarım Görseli</p>
+                            <p class="text-xs text-slate-400 mt-1 max-w-xs">
+                                Görseli görüntülemek için dosyayı <code class="text-m-light bg-white/5 px-1.5 py-0.5 rounded">img/bmw/m4-dis.jpg</code> konumuna ekleyin.
+                            </p>
+                        </div>
+                        <div class="absolute bottom-3 right-3 px-3 py-1 rounded-full bg-black/60 backdrop-blur-sm border border-white/10 text-[11px] font-medium text-slate-300">
+                            BMW M4 Competition • 530 HP
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ÖNE ÇIKAN PERFORMANS METRİKLERİ & TEKNİK TABLO -->
+    <section id="teknik" class="py-16 lg:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+            <div>
+                <div class="flex items-center gap-2 mb-2">
+                    <span class="w-8 h-1 m-stripe rounded-full"></span>
+                    <span class="text-xs font-bold uppercase tracking-widest text-slate-400">Somut Veriler</span>
+                </div>
+                <h2 class="text-3xl sm:text-4xl font-black text-white tracking-tight">Teknik Özellikler</h2>
+            </div>
+            <p class="text-sm text-slate-400 max-w-md">
+                2026 BMW M4 Competition Coupé M xDrive modelinin fabrika verisi motor, aktarma, tüketim ve boyut değerleri.
+            </p>
+        </div>
+
+        <!-- 4 Ana Performans Kartı -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
+            <div class="p-6 rounded-2xl bg-slate-900/80 border border-white/10 hover:border-m-light/50 transition-colors">
+                <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Azami Güç</p>
+                <p class="text-3xl sm:text-4xl font-black text-white mt-2">530 <span class="text-lg font-bold text-m-light">HP</span></p>
+                <p class="text-xs text-slate-400 mt-1">390 kW • M TwinPower Turbo</p>
+            </div>
+            <div class="p-6 rounded-2xl bg-slate-900/80 border border-white/10 hover:border-m-light/50 transition-colors">
+                <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Azami Tork</p>
+                <p class="text-3xl sm:text-4xl font-black text-white mt-2">650 <span class="text-lg font-bold text-m-light">Nm</span></p>
+                <p class="text-xs text-slate-400 mt-1">Sıralı 6 Silindir • 2.993 cc</p>
+            </div>
+            <div class="p-6 rounded-2xl bg-slate-900/80 border border-white/10 hover:border-m-red/50 transition-colors">
+                <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">0–100 km/sa</p>
+                <p class="text-3xl sm:text-4xl font-black text-white mt-2">3,5 <span class="text-lg font-bold text-m-red">sn</span></p>
+                <p class="text-xs text-slate-400 mt-1">M xDrive Dört Çeker</p>
+            </div>
+            <div class="p-6 rounded-2xl bg-slate-900/80 border border-white/10 hover:border-m-light/50 transition-colors">
+                <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Azami Hız</p>
+                <p class="text-3xl sm:text-4xl font-black text-white mt-2">250 <span class="text-lg font-bold text-slate-400">km/sa</span></p>
+                <p class="text-xs text-slate-400 mt-1">Elektronik olarak limitli</p>
+            </div>
+        </div>
+
+        <!-- Detaylı Teknik Veri Tablosu -->
+        <div class="rounded-3xl bg-slate-900/70 border border-white/10 overflow-hidden shadow-xl">
+            <div class="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-white/10">
+                <!-- Sol Sütun -->
+                <div class="divide-y divide-white/5">
+                    <div class="flex justify-between gap-4 px-6 py-4">
+                        <span class="text-sm text-slate-400 font-medium">Motor</span>
+                        <span class="text-sm text-white font-semibold text-right">3.0 L (2.993 cc) Sıralı 6 Silindir M TwinPower Turbo Benzinli</span>
+                    </div>
+                    <div class="flex justify-between gap-4 px-6 py-4">
+                        <span class="text-sm text-slate-400 font-medium">Güç</span>
+                        <span class="text-sm text-white font-semibold text-right">530 HP (390 kW)</span>
+                    </div>
+                    <div class="flex justify-between gap-4 px-6 py-4">
+                        <span class="text-sm text-slate-400 font-medium">Tork</span>
+                        <span class="text-sm text-white font-semibold text-right">650 Nm</span>
+                    </div>
+                    <div class="flex justify-between gap-4 px-6 py-4">
+                        <span class="text-sm text-slate-400 font-medium">0–100 km/sa Hızlanma</span>
+                        <span class="text-sm text-white font-semibold text-right">3,5 saniye</span>
+                    </div>
+                    <div class="flex justify-between gap-4 px-6 py-4">
+                        <span class="text-sm text-slate-400 font-medium">Azami Hız</span>
+                        <span class="text-sm text-white font-semibold text-right">250 km/sa (Elektronik limitli)</span>
+                    </div>
+                    <div class="flex justify-between gap-4 px-6 py-4">
+                        <span class="text-sm text-slate-400 font-medium">Şanzıman</span>
+                        <span class="text-sm text-white font-semibold text-right">8 İleri M Steptronic Otomatik (Drivelogic özellikli)</span>
+                    </div>
+                </div>
+                <!-- Sağ Sütun -->
+                <div class="divide-y divide-white/5">
+                    <div class="flex justify-between gap-4 px-6 py-4">
+                        <span class="text-sm text-slate-400 font-medium">Çekiş Sistemi</span>
+                        <span class="text-sm text-white font-semibold text-right">M xDrive Akıllı Dört Çeker</span>
+                    </div>
+                    <div class="flex justify-between gap-4 px-6 py-4">
+                        <span class="text-sm text-slate-400 font-medium">Karma Yakıt Tüketimi</span>
+                        <span class="text-sm text-white font-semibold text-right">10,1 – 10,3 L / 100 km</span>
+                    </div>
+                    <div class="flex justify-between gap-4 px-6 py-4">
+                        <span class="text-sm text-slate-400 font-medium">Yakıt Deposu</span>
+                        <span class="text-sm text-white font-semibold text-right">59 L</span>
+                    </div>
+                    <div class="flex justify-between gap-4 px-6 py-4">
+                        <span class="text-sm text-slate-400 font-medium">Uzunluk / Yükseklik / Aks</span>
+                        <span class="text-sm text-white font-semibold text-right">4.801 mm / 1.398 mm / 2.857 mm</span>
+                    </div>
+                    <div class="flex justify-between gap-4 px-6 py-4">
+                        <span class="text-sm text-slate-400 font-medium">Boş Ağırlık</span>
+                        <span class="text-sm text-white font-semibold text-right">1.850 kg (Azami yüklü: 2.205 kg)</span>
+                    </div>
+                    <div class="flex justify-between gap-4 px-6 py-4">
+                        <span class="text-sm text-slate-400 font-medium">Bagaj Hacmi / Koltuk</span>
+                        <span class="text-sm text-white font-semibold text-right">440 L • 4 Koltuk</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- İÇ MEKÂN & STANDART DONANIMLAR -->
+    <section id="tasarim" class="py-16 lg:py-24 border-y border-white/10 bg-slate-950/60">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+                <!-- Sol İç Mekân Görseli (img/bmw/m4-ic.jpg) -->
+                <div class="lg:col-span-6 order-2 lg:order-1">
+                    <div class="relative rounded-3xl overflow-hidden border border-white/15 bg-slate-900 shadow-2xl aspect-[16/10] group">
+                        <img
+                            id="interiorImage"
+                            src="img/bmw/m4-ic.jpg"
+                            alt="2026 BMW M4 Competition İç Mekân ve Kokpit"
+                            class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                            onerror="this.style.display='none'; document.getElementById('interiorFallback').classList.remove('hidden');"
+                        >
+                        <!-- Yerel resim henüz yoksa gösterilecek yedek alan -->
+                        <div id="interiorFallback" class="hidden absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-slate-900 via-slate-950 to-slate-900">
+                            <svg class="w-16 h-16 text-slate-700 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>
+                            </svg>
+                            <p class="text-sm font-bold text-slate-200">İç Mekân Görseli</p>
+                            <p class="text-xs text-slate-400 mt-1 max-w-xs">
+                                Görseli görüntülemek için dosyayı <code class="text-m-light bg-white/5 px-1.5 py-0.5 rounded">img/bmw/m4-ic.jpg</code> konumuna ekleyin.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sağ Donanım Listesi -->
+                <div class="lg:col-span-6 order-1 lg:order-2 space-y-6">
+                    <div>
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="w-8 h-1 m-stripe rounded-full"></span>
+                            <span class="text-xs font-bold uppercase tracking-widest text-slate-400">Standart Donanım</span>
+                        </div>
+                        <h2 class="text-3xl sm:text-4xl font-black text-white tracking-tight">İç Mekân &amp; Tasarım</h2>
+                        <p class="text-slate-300 text-sm sm:text-base mt-3 leading-relaxed">
+                            Sürücü odaklı M kokpiti, karbon fiber hafifletme unsurları ve yüksek tutuşlu spor süspansiyon teknolojileriyle her virajda tam kontrol sağlar.
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div class="p-4 rounded-2xl bg-slate-900/90 border border-white/10 flex items-start gap-3">
+                            <span class="w-2 h-2 rounded-full bg-m-light mt-2 shrink-0"></span>
+                            <div>
+                                <h3 class="text-sm font-bold text-white">M Karbon Koltuklar</h3>
+                                <p class="text-xs text-slate-400 mt-0.5">Hafifletilmiş gövde ve yüksek yan destek</p>
+                            </div>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-slate-900/90 border border-white/10 flex items-start gap-3">
+                            <span class="w-2 h-2 rounded-full bg-m-light mt-2 shrink-0"></span>
+                            <div>
+                                <h3 class="text-sm font-bold text-white">Karbon Fiber İç Kaplama</h3>
+                                <p class="text-xs text-slate-400 mt-0.5">Motorsport hissini güçlendiren kokpit detayı</p>
+                            </div>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-slate-900/90 border border-white/10 flex items-start gap-3">
+                            <span class="w-2 h-2 rounded-full bg-m-dark mt-2 shrink-0"></span>
+                            <div>
+                                <h3 class="text-sm font-bold text-white">Harman Kardon Ses Sistemi</h3>
+                                <p class="text-xs text-slate-400 mt-0.5">Yüksek çözünürlüklü surround ses deneyimi</p>
+                            </div>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-slate-900/90 border border-white/10 flex items-start gap-3">
+                            <span class="w-2 h-2 rounded-full bg-m-dark mt-2 shrink-0"></span>
+                            <div>
+                                <h3 class="text-sm font-bold text-white">19"/20" M Stil 826 M Jantlar</h3>
+                                <p class="text-xs text-slate-400 mt-0.5">Çift kol tasarımlı hafif alaşım jantlar</p>
+                            </div>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-slate-900/90 border border-white/10 flex items-start gap-3">
+                            <span class="w-2 h-2 rounded-full bg-m-red mt-2 shrink-0"></span>
+                            <div>
+                                <h3 class="text-sm font-bold text-white">Adaptif Süspansiyon</h3>
+                                <p class="text-xs text-slate-400 mt-0.5">Yol ve pist koşullarına anlık uyum</p>
+                            </div>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-slate-900/90 border border-white/10 flex items-start gap-3">
+                            <span class="w-2 h-2 rounded-full bg-m-red mt-2 shrink-0"></span>
+                            <div>
+                                <h3 class="text-sm font-bold text-white">M Sport Diferansiyel</h3>
+                                <p class="text-xs text-slate-400 mt-0.5">Viraj çıkışlarında maksimum çekiş aktarımı</p>
+                            </div>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-slate-900/90 border border-white/10 flex items-start gap-3 sm:col-span-2">
+                            <span class="w-2 h-2 rounded-full bg-white mt-2 shrink-0"></span>
+                            <div>
+                                <h3 class="text-sm font-bold text-white">LED Ön Farlar &amp; BMW Individual Shadow Farlar</h3>
+                                <p class="text-xs text-slate-400 mt-0.5">Koyu tonlu agresif far tasarımı ve adaptif aydınlatma teknolojisi</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ETKİLEŞİMLİ RENK SEÇİCİ -->
+    <section id="renkler" class="py-16 lg:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto mb-12">
+            <div class="inline-flex items-center gap-2 mb-2">
+                <span class="w-8 h-1 m-stripe rounded-full"></span>
+                <span class="text-xs font-bold uppercase tracking-widest text-slate-400">2026 Türkiye Paleti</span>
+            </div>
+            <h2 class="text-3xl sm:text-4xl font-black text-white tracking-tight">Renk Seçenekleri</h2>
+            <p class="text-sm text-slate-400 mt-2">Aşağıdaki 8 metalik, opak ve mat metalik renkten birini seçerek önizlemeyi inceleyebilirsiniz.</p>
+        </div>
+
+        <div class="rounded-3xl bg-slate-900/80 border border-white/10 p-6 sm:p-10 shadow-2xl">
+            <!-- Seçili Renk Önizleme Alanı -->
+            <div id="colorPreviewBanner" class="rounded-2xl p-6 sm:p-8 mb-8 border border-white/15 transition-all duration-500 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <span id="selectedColorType" class="inline-block px-2.5 py-1 rounded-full bg-black/40 backdrop-blur-sm text-[11px] font-bold uppercase tracking-wider text-white mb-2"></span>
+                    <h3 id="selectedColorName" class="text-2xl sm:text-3xl font-black text-white drop-shadow"></h3>
+                </div>
+                <div class="text-left sm:text-right">
+                    <span class="block text-xs text-white/80 font-medium">Boya Kodu / Seri</span>
+                    <span id="selectedColorDesc" class="text-sm font-bold text-white drop-shadow"></span>
+                </div>
+            </div>
+
+            <!-- 8 Renk Düğmesi -->
+            <div id="colorSwatches" class="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-5">
+                <!-- JS ile doldurulacak -->
+            </div>
+        </div>
+    </section>
+
+    <!-- FİYAT VE DÖŞEME KARTI -->
+    <section id="fiyat" class="py-16 lg:py-24 border-t border-white/10 bg-gradient-to-b from-slate-950 to-black">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="rounded-3xl bg-slate-900/90 border border-white/15 overflow-hidden shadow-2xl">
+                <div class="h-1.5 w-full m-stripe"></div>
+                <div class="p-6 sm:p-10">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-8 border-b border-white/10">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-widest text-m-light">Aralık 2026 Türkiye Liste Fiyatı</span>
+                            <h2 class="text-2xl sm:text-3xl font-black text-white mt-1">BMW M4 Competition Coupé M xDrive</h2>
+                            <p class="text-sm text-slate-400 mt-1">530 HP • 8 İleri M Steptronic • M xDrive</p>
+                        </div>
+                        <div class="text-left md:text-right shrink-0">
+                            <p class="text-4xl sm:text-5xl font-black text-white tracking-tight">₺19.522.900</p>
+                            <p class="text-xs text-slate-400 mt-1">ÖTV ve KDV dahil tavsiye edilen fiyat</p>
+                        </div>
+                    </div>
+
+                    <!-- Opsiyonel İç Döşeme Seçenekleri -->
+                    <div class="pt-8">
+                        <h3 class="text-sm font-bold uppercase tracking-wider text-slate-300 mb-4">Opsiyonel İç Döşeme Seçenekleri</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="p-4 rounded-2xl bg-slate-950/80 border border-white/10 flex items-center gap-4">
+                                <div class="w-10 h-10 rounded-full shrink-0 border border-white/20" style="background: linear-gradient(135deg, #9b1c26 50%, #111827 50%);"></div>
+                                <div>
+                                    <p class="text-sm font-bold text-white">Fiona Kırmızı-Siyah Merino</p>
+                                    <p class="text-xs text-slate-400">BMW Individual Tam / Genişletilmiş Deri</p>
+                                </div>
+                            </div>
+                            <div class="p-4 rounded-2xl bg-slate-950/80 border border-white/10 flex items-center gap-4">
+                                <div class="w-10 h-10 rounded-full shrink-0 border border-white/20" style="background: linear-gradient(135deg, #274c77 50%, #111827 50%);"></div>
+                                <div>
+                                    <p class="text-sm font-bold text-white">Fjord Mavi-Siyah Merino</p>
+                                    <p class="text-xs text-slate-400">BMW Individual Tam / Genişletilmiş Deri</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ALT BİLGİ -->
+    <footer class="border-t border-white/10 py-8 text-center text-xs text-slate-500">
+        <div class="max-w-7xl mx-auto px-4">
+            <p class="font-semibold text-slate-400">2026 BMW M4 Competition Coupé M xDrive • Türkiye Tanıtım Sayfası</p>
+            <p class="mt-1">Belirtilen fiyat Aralık 2026 güncel liste fiyatı olup, donanım ve opsiyonlara göre değişiklik gösterebilir.</p>
+        </div>
+    </footer>
+
+    <script>
+        // 2026 Türkiye Renk Seçenekleri Verisi
+        const colors = [
+            {
+                name: "Sao Paulo Sarısı",
+                type: "Sao Paolo",
+                desc: "İkonik M Lansman Rengi",
+                bg: "linear-gradient(135deg, #d7e326 0%, #b5c417 60%, #8f9c0d 100%)",
+                bannerBg: "linear-gradient(120deg, #6f7a08 0%, #b5c417 55%, #3d4405 100%)"
+            },
+            {
+                name: "Isle of Man Yeşili",
+                type: "Metalik",
+                desc: "Derin Yarış Yeşili",
+                bg: "linear-gradient(135deg, #0c6e55 0%, #064d3b 55%, #032d22 100%)",
+                bannerBg: "linear-gradient(120deg, #032d22 0%, #0c6e55 55%, #021c15 100%)"
+            },
+            {
+                name: "Toronto Kırmızısı",
+                type: "Metalik",
+                desc: "Canlı Motorsport Kırmızısı",
+                bg: "linear-gradient(135deg, #d92626 0%, #991313 55%, #5c0a0a 100%)",
+                bannerBg: "linear-gradient(120deg, #5c0a0a 0%, #b91c1c 55%, #2e0505 100%)"
+            },
+            {
+                name: "Barcelona Mavisi",
+                type: "Metalik",
+                desc: "Zengin Koyu Mavi",
+                bg: "linear-gradient(135deg, #2563a8 0%, #153f70 55%, #0a203b 100%)",
+                bannerBg: "linear-gradient(120deg, #0a203b 0%, #1d4e89 55%, #061224 100%)"
+            },
+            {
+                name: "Frozen Portimao Mavisi",
+                type: "Mat Metalik",
+                desc: "Saten Mat Finish",
+                bg: "linear-gradient(135deg, #3b6ea5 0%, #244a75 60%, #17304d 100%)",
+                bannerBg: "linear-gradient(120deg, #17304d 0%, #2e5d91 55%, #0d1c2e 100%)"
+            },
+            {
+                name: "Brooklyn Grisi",
+                type: "Metalik",
+                desc: "Modern Açık M Grisi",
+                bg: "linear-gradient(135deg, #b8bec4 0%, #8f969e 55%, #666c73 100%)",
+                bannerBg: "linear-gradient(120deg, #4b5057 0%, #7d858e 55%, #2a2e33 100%)"
+            },
+            {
+                name: "Skyscraper Grisi",
+                type: "Metalik",
+                desc: "Gümüş Metalik Ton",
+                bg: "linear-gradient(135deg, #9aa0a6 0%, #6d737a 55%, #44484d 100%)",
+                bannerBg: "linear-gradient(120deg, #303438 0%, #5c6269 55%, #1d2024 100%)"
+            },
+            {
+                name: "Sapphire Siyahı",
+                type: "Metalik",
+                desc: "Derin Metalik Siyah",
+                bg: "linear-gradient(135deg, #32373d 0%, #14171a 55%, #050607 100%)",
+                bannerBg: "linear-gradient(120deg, #050607 0%, #1f2429 55%, #000000 100%)"
+            }
+        ];
+
+        let activeColorIndex = 1; // Varsayılan: Isle of Man Yeşili
+
+        function renderColorPicker() {
+            const swatchesContainer = document.getElementById("colorSwatches");
+            swatchesContainer.innerHTML = colors.map((c, idx) => {
+                const isActive = idx === activeColorIndex;
+                return `
+                    <button
+                        type="button"
+                        onclick="selectColor(${idx})"
+                        class="flex flex-col items-center gap-3 p-3 rounded-2xl border transition-all cursor-pointer
+                        ${isActive ? 'bg-white/10 border-white/40' : 'bg-slate-950/60 border-white/5 hover:border-white/25'}"
+                    >
+                        <div
+                            class="w-14 h-14 sm:w-16 sm:h-16 rounded-full swatch-ring transition-transform duration-300 ${isActive ? 'swatch-active' : ''}"
+                            style="background: ${c.bg};"
+                        ></div>
+                        <div class="text-center">
+                            <p class="text-xs sm:text-sm font-bold text-white leading-tight">${c.name}</p>
+                            <p class="text-[11px] text-slate-400 mt-0.5">${c.type}</p>
+                        </div>
+                    </button>
+                `;
+            }).join("");
+
+            // Önizleme Banner'ını Güncelle
+            const active = colors[activeColorIndex];
+            document.getElementById("colorPreviewBanner").style.background = active.bannerBg;
+            document.getElementById("selectedColorName").textContent = active.name;
+            document.getElementById("selectedColorType").textContent = active.type;
+            document.getElementById("selectedColorDesc").textContent = active.desc;
+        }
+
+        function selectColor(idx) {
+            activeColorIndex = idx;
+            renderColorPicker();
+        }
+
+        // Sayfa yüklendiğinde renk seçiciyi başlat
+        window.onload = function () {
+            renderColorPicker();
+        };
+    </script>
+</body>
+</html>
