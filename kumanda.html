@@ -1,0 +1,1292 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kumanda - Otomasyon Simülasyon Programı</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #0b1120;
+      --grid-minor: rgba(56, 189, 248, 0.06);
+      --grid-major: rgba(56, 189, 248, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #020617;
+      color: #e2e8f0;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Engineering Blueprint Grid */
+    .canvas-grid {
+      background-color: var(--bg-canvas);
+      background-image:
+        linear-gradient(to right, var(--grid-major) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-major) 1px, transparent 1px),
+        linear-gradient(to right, var(--grid-minor) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-minor) 1px, transparent 1px);
+      background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px;
+    }
+
+    /* Component Container */
+    .comp-node {
+      position: absolute;
+      cursor: grab;
+      transition: filter 0.15s ease, box-shadow 0.15s ease;
+    }
+    .comp-node:active {
+      cursor: grabbing;
+    }
+    .comp-node.selected > svg {
+      filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.85));
+    }
+    .sim-running .comp-node {
+      cursor: default;
+    }
+
+    /* Interactive Elements inside SVG */
+    .interactive-btn {
+      cursor: pointer;
+    }
+    .interactive-btn:hover {
+      filter: brightness(1.18);
+    }
+
+    /* Terminal Pin */
+    .terminal-pin {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border-radius: 9999px;
+      transform: translate(-50%, -50%);
+      background: #1e293b;
+      border: 2px solid #94a3b8;
+      cursor: crosshair;
+      z-index: 20;
+      transition: transform 0.12s ease, background-color 0.12s ease, border-color 0.12s ease;
+    }
+    .terminal-pin:hover {
+      transform: translate(-50%, -50%) scale(1.35);
+      border-color: #38bdf8;
+      background: #0ea5e9;
+    }
+    .terminal-pin.wire-source {
+      transform: translate(-50%, -50%) scale(1.45);
+      border-color: #facc15;
+      background: #eab308;
+      box-shadow: 0 0 10px rgba(250, 204, 21, 0.9);
+    }
+    .terminal-pin.energized-L1 { border-color: #ef4444; background: #ef4444; box-shadow: 0 0 6px #ef4444; }
+    .terminal-pin.energized-L2 { border-color: #f59e0b; background: #f59e0b; box-shadow: 0 0 6px #f59e0b; }
+    .terminal-pin.energized-L3 { border-color: #a855f7; background: #a855f7; box-shadow: 0 0 6px #a855f7; }
+    .terminal-pin.energized-N  { border-color: #38bdf8; background: #38bdf8; box-shadow: 0 0 6px #38bdf8; }
+
+    .terminal-label {
+      position: absolute;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      font-weight: 600;
+      color: #cbd5e1;
+      background: rgba(15, 23, 42, 0.85);
+      padding: 0 3px;
+      border-radius: 3px;
+      pointer-events: none;
+      white-space: nowrap;
+      transform: translate(-50%, -140%);
+      opacity: 0.9;
+    }
+
+    /* Wire animations */
+    .wire-path {
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: stroke 0.15s ease, filter 0.15s ease;
+    }
+    .wire-hit {
+      fill: none;
+      stroke: transparent;
+      stroke-width: 14px;
+      cursor: pointer;
+      pointer-events: stroke;
+    }
+    @keyframes flowDash {
+      from { stroke-dashoffset: 24; }
+      to { stroke-dashoffset: 0; }
+    }
+    .wire-flow {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.85);
+      stroke-width: 2px;
+      stroke-dasharray: 6 18;
+      animation: flowDash 0.6s linear infinite;
+      pointer-events: none;
+    }
+
+    /* Motor rotor spin */
+    @keyframes rotorSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .rotor-spinning {
+      transform-origin: 55px 52px;
+      animation: rotorSpin 0.55s linear infinite;
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+  </style>
+</head>
+<body class="h-screen w-screen flex flex-col">
+
+  <!-- ÜST ARAÇ ÇUBUĞU (TOP TOOLBAR) -->
+  <header class="bg-slate-900/95 border-b border-slate-700/80 px-3 py-2 flex flex-wrap items-center justify-between gap-2 z-30 shadow-lg">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-sky-500 to-blue-700 flex items-center justify-center shadow-md shadow-sky-500/20">
+        <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div>
+        <h1 class="text-sm sm:text-base font-bold text-slate-100 leading-tight">Kumanda - Otomasyon Simülasyonu</h1>
+        <p class="text-[11px] text-slate-400">Elektrik-Elektronik Eğitim Laboratuvarı</p>
+      </div>
+    </div>
+
+    <!-- Ortak Kontroller -->
+    <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+      <!-- Simülasyon Başlat / Durdur -->
+      <button id="btnSimToggle" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold text-xs sm:text-sm bg-emerald-600 hover:bg-emerald-500 text-white shadow-md shadow-emerald-900/40 transition active:scale-95">
+        <span id="simIcon">▶</span>
+        <span id="simText">Simülasyonu Başlat</span>
+      </button>
+
+      <div class="h-6 w-px bg-slate-700 mx-0.5 hidden sm:block"></div>
+
+      <!-- Mod Seçici: Taşı/Seç vs Kablo Bağla -->
+      <div class="flex bg-slate-800 p-0.5 rounded-lg border border-slate-700">
+        <button id="btnModeSelect" class="px-2.5 py-1 rounded-md text-xs font-medium bg-sky-600 text-white transition">
+          ✋ Taşı / Seç
+        </button>
+        <button id="btnModeWire" class="px-2.5 py-1 rounded-md text-xs font-medium text-slate-300 hover:text-white transition">
+          🔌 Kablo Bağla
+        </button>
+      </div>
+
+      <!-- Hazır Devreler -->
+      <div class="relative">
+        <select id="presetSelect" class="bg-slate-800 border border-slate-700 text-slate-200 text-xs rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-sky-500 cursor-pointer">
+          <option value="">📂 Hazır Devreler...</option>
+          <option value="basic">1. Temel Çalıştırma (Start - Kesik Çalışma)</option>
+          <option value="latching">2. Mühürlemeli Devre (Start - Stop + Lamba)</option>
+        </select>
+      </div>
+
+      <!-- Sil / Temizle -->
+      <button id="btnDeleteSelected" title="Seçili Elemanı Sil" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-rose-900/70 text-slate-300 hover:text-rose-200 border border-slate-700 transition">
+        🗑 Sil
+      </button>
+      <button id="btnClearWires" title="Tüm Kabloları Temizle" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-amber-900/60 text-slate-300 hover:text-amber-200 border border-slate-700 transition">
+        ✂ Kabloları Temizle
+      </button>
+      <button id="btnClearAll" title="Sayfayı Temizle" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-rose-900/70 text-slate-300 hover:text-rose-200 border border-slate-700 transition">
+        🧹 Temizle
+      </button>
+
+      <!-- Canlı Durum Rozeti -->
+      <div id="statusBadge" class="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-800 border border-slate-700 text-slate-300">
+        <span id="statusDot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+        <span id="statusLabel">Düzenleme Modu</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ANA ÇALIŞMA ALANI -->
+  <div class="flex-1 flex overflow-hidden relative">
+
+    <!-- SOL ELEMAN PALETİ -->
+    <aside class="w-48 sm:w-56 bg-slate-900/95 border-r border-slate-700/80 flex flex-col z-20 shrink-0">
+      <div class="px-3 py-2.5 border-b border-slate-800 flex items-center justify-between">
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Eleman Paleti</span>
+        <span class="text-[10px] text-slate-500">Tıkla & Ekle</span>
+      </div>
+      <div id="paletteList" class="flex-1 overflow-y-auto p-2 space-y-1.5">
+        <!-- JS ile doldurulacak -->
+      </div>
+      <div class="p-2.5 border-t border-slate-800 bg-slate-950/50 text-[11px] text-slate-400 leading-snug">
+        <span class="text-sky-400 font-semibold">İpucu:</span> İleride kendi görsellerinizi eklemek için koddaki <code class="text-amber-300">COMPONENT_DEFS</code> nesnesindeki SVG yerine <code class="text-amber-300">img/</code> yolu tanımlayabilirsiniz.
+      </div>
+    </aside>
+
+    <!-- MERKEZ ÇİZİM / SİMÜLASYON TUVALİ -->
+    <main class="flex-1 relative overflow-hidden canvas-grid" id="workspaceContainer">
+      <!-- Kablo Katmanı (SVG) -->
+      <svg id="wireLayer" class="absolute inset-0 w-full h-full pointer-events-none z-10"></svg>
+      <!-- Eleman Katmanı (HTML) -->
+      <div id="componentLayer" class="absolute inset-0 w-full h-full z-10"></div>
+
+      <!-- Geçici Mesaj Kutusu (Toast - alert() yerine) -->
+      <div id="toastBox" class="fixed top-16 left-1/2 -translate-x-1/2 bg-slate-800/95 border border-sky-500/60 text-slate-100 px-4 py-2 rounded-lg shadow-2xl text-xs font-medium pointer-events-none opacity-0 transition-opacity duration-200 z-50">
+      </div>
+    </main>
+  </div>
+
+  <!-- ALT DURUM VE BİLGİ PANELİ -->
+  <footer class="bg-slate-900/95 border-t border-slate-700/80 px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs z-30">
+    <div class="flex flex-wrap items-center gap-3 sm:gap-5">
+      <div class="flex items-center gap-1.5">
+        <span class="text-slate-400">Motor (M1):</span>
+        <span id="infoMotor" class="font-semibold text-slate-300 font-mono-tech">DURUYOR</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <span class="text-slate-400">Kontaktör (KM1):</span>
+        <span id="infoContactor" class="font-semibold text-slate-300 font-mono-tech">PASİF</span>
+      </div>
+      <div id="infoWarning" class="hidden items-center gap-1.5 text-amber-400 font-medium">
+        <span>⚠</span>
+        <span id="infoWarningText"></span>
+      </div>
+    </div>
+
+    <div class="hidden lg:flex items-center gap-4 text-[11px] text-slate-400">
+      <span><strong class="text-slate-200">Kablo Bağla:</strong> İki uca sırayla tıkla</span>
+      <span><strong class="text-slate-200">Kablo Sil:</strong> Kabloya sağ tıkla (veya kablo modunda tıkla)</span>
+      <span><strong class="text-slate-200">Test:</strong> Simülasyonu başlatıp sigortaları aç, Start'a bas!</span>
+    </div>
+  </footer>
+
+  <script>
+    /**
+     * KUMANDA - OTOMASYON SİMÜLASYON PROGRAMI
+     * Modüler Eleman Tanımları + Gerçek Zamanlı Grafik Tabanlı (BFS) Elektrik Simülasyon Motoru
+     */
+
+    // =========================================================================
+    // 1. RENK VE SABİT TANIMLARI
+    // =========================================================================
+    const WIRE_COLORS = {
+      L1: '#ef4444',      // Kırmızı (Faz R / L1)
+      L2: '#f59e0b',      // Sarı-Turuncu (Faz S / L2)
+      L3: '#a855f7',      // Mor-Gri (Faz T / L3)
+      N:  '#38bdf8',      // Mavi (Nötr)
+      CONTROL: '#eab308', // Sarı (Kumanda hattı)
+      DEFAULT: '#94a3b8'
+    };
+
+    // =========================================================================
+    // 2. ELEMAN TANIMLARI (İleride img/ klasöründen resim eklemeye uygun)
+    // =========================================================================
+    const COMPONENT_DEFS = {
+      supply3p: {
+        type: 'supply3p',
+        name: '3 Fazlı Şebeke',
+        short: 'L1-L2-L3-N',
+        width: 140,
+        height: 68,
+        // imgPath: 'img/supply3p.png', // <-- İsteğe bağlı harici görsel desteği
+        pins: [
+          { id: 'L1', label: 'L1', x: 22, y: 62, role: 'L1' },
+          { id: 'L2', label: 'L2', x: 54, y: 62, role: 'L2' },
+          { id: 'L3', label: 'L3', x: 86, y: 62, role: 'L3' },
+          { id: 'N',  label: 'N',  x: 118, y: 62, role: 'N' }
+        ],
+        renderSVG: (comp) => `
+          <svg width="140" height="68" viewBox="0 0 140 68">
+            <rect x="2" y="2" width="136" height="58" rx="8" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+            <rect x="8" y="8" width="124" height="22" rx="4" fill="#0f172a"/>
+            <text x="70" y="23" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="bold">3~ ŞEBEKE (400V)</text>
+            <circle cx="22" cy="44" r="7" fill="#ef4444"/><text x="22" y="47.5" text-anchor="middle" fill="#fff" font-size="8" font-weight="bold">L1</text>
+            <circle cx="54" cy="44" r="7" fill="#f59e0b"/><text x="54" y="47.5" text-anchor="middle" fill="#000" font-size="8" font-weight="bold">L2</text>
+            <circle cx="86" cy="44" r="7" fill="#a855f7"/><text x="86" y="47.5" text-anchor="middle" fill="#fff" font-size="8" font-weight="bold">L3</text>
+            <circle cx="118" cy="44" r="7" fill="#38bdf8"/><text x="118" y="47.5" text-anchor="middle" fill="#000" font-size="8" font-weight="bold">N</text>
+          </svg>
+        `
+      },
+
+      mcb3p: {
+        type: 'mcb3p',
+        name: '3 Fazlı Sigorta (Q1)',
+        short: '3P Otomat',
+        width: 112,
+        height: 110,
+        pins: [
+          { id: '1', label: '1', x: 20, y: 6 },
+          { id: '3', label: '3', x: 56, y: 6 },
+          { id: '5', label: '5', x: 92, y: 6 },
+          { id: '2', label: '2', x: 20, y: 104 },
+          { id: '4', label: '4', x: 56, y: 104 },
+          { id: '6', label: '6', x: 92, y: 104 }
+        ],
+        renderSVG: (comp) => {
+          const on = !!comp.state.closed;
+          return `
+          <svg width="112" height="110" viewBox="0 0 112 110">
+            <rect x="4" y="8" width="104" height="94" rx="7" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/>
+            <rect x="8" y="12" width="96" height="18" rx="3" fill="#cbd5e1"/>
+            <text x="56" y="24.5" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="bold">Q1 (3x16A)</text>
+            <!-- Faz ayırıcı çizgiler -->
+            <line x1="38" y1="30" x2="38" y2="96" stroke="#94a3b8" stroke-width="1"/>
+            <line x1="74" y1="30" x2="74" y2="96" stroke="#94a3b8" stroke-width="1"/>
+            <!-- Tıklanabilir mandal -->
+            <g class="interactive-btn" data-action="toggle-switch" data-id="${comp.id}">
+              <rect x="14" y="42" width="84" height="36" rx="4" fill="#1e293b"/>
+              <rect x="18" y="${on ? '45' : '61'}" width="76" height="14" rx="3" fill="${on ? '#16a34a' : '#dc2626'}"/>
+              <text x="56" y="${on ? '55' : '71'}" text-anchor="middle" fill="#fff" font-size="9" font-weight="bold">${on ? 'I - AÇIK (ON)' : 'O - KAPALI (OFF)'}</text>
+            </g>
+            <text x="56" y="92" text-anchor="middle" fill="#334155" font-size="8.5" font-weight="bold">Tıkla: Aç / Kapa</text>
+          </svg>
+        `;}
+      },
+
+      mcb1p: {
+        type: 'mcb1p',
+        name: '1 Fazlı Sigorta (Q2)',
+        short: '1P Kumanda',
+        width: 64,
+        height: 110,
+        pins: [
+          { id: '1', label: '1', x: 32, y: 6 },
+          { id: '2', label: '2', x: 32, y: 104 }
+        ],
+        renderSVG: (comp) => {
+          const on = !!comp.state.closed;
+          return `
+          <svg width="64" height="110" viewBox="0 0 64 110">
+            <rect x="4" y="8" width="56" height="94" rx="7" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/>
+            <rect x="8" y="12" width="48" height="18" rx="3" fill="#cbd5e1"/>
+            <text x="32" y="24.5" text-anchor="middle" fill="#0f172a" font-size="9.5" font-weight="bold">Q2 1P</text>
+            <g class="interactive-btn" data-action="toggle-switch" data-id="${comp.id}">
+              <rect x="12" y="42" width="40" height="36" rx="4" fill="#1e293b"/>
+              <rect x="15" y="${on ? '45' : '61'}" width="34" height="14" rx="3" fill="${on ? '#16a34a' : '#dc2626'}"/>
+              <text x="32" y="${on ? '55' : '71'}" text-anchor="middle" fill="#fff" font-size="8.5" font-weight="bold">${on ? 'I' : 'O'}</text>
+            </g>
+            <text x="32" y="92" text-anchor="middle" fill="#334155" font-size="8" font-weight="bold">B6A</text>
+          </svg>
+        `;}
+      },
+
+      contactor: {
+        type: 'contactor',
+        name: 'Kontaktör (KM1)',
+        short: 'Güç + Yrd. + Bobin',
+        width: 170,
+        height: 126,
+        pins: [
+          // Güç girişleri (üst)
+          { id: '1', label: '1', x: 22, y: 6 },
+          { id: '3', label: '3', x: 52, y: 6 },
+          { id: '5', label: '5', x: 82, y: 6 },
+          // Yardımcı kontak girişleri (üst)
+          { id: '13', label: '13', x: 118, y: 6 },
+          { id: '21', label: '21', x: 148, y: 6 },
+          // Güç çıkışları (alt)
+          { id: '2', label: '2', x: 22, y: 120 },
+          { id: '4', label: '4', x: 52, y: 120 },
+          { id: '6', label: '6', x: 82, y: 120 },
+          // Yardımcı kontak çıkışları (alt)
+          { id: '14', label: '14', x: 118, y: 120 },
+          { id: '22', label: '22', x: 148, y: 120 },
+          // Bobin uçları (sol/sağ)
+          { id: 'A1', label: 'A1', x: 6, y: 63 },
+          { id: 'A2', label: 'A2', x: 164, y: 63 }
+        ],
+        renderSVG: (comp) => {
+          const energized = !!comp.state.energized;
+          return `
+          <svg width="170" height="126" viewBox="0 0 170 126">
+            <rect x="6" y="8" width="158" height="110" rx="8" fill="#1e293b" stroke="${energized ? '#22c55e' : '#64748b'}" stroke-width="2.5"/>
+            <rect x="12" y="14" width="146" height="22" rx="4" fill="${energized ? '#14532d' : '#0f172a'}"/>
+            <text x="85" y="29" text-anchor="middle" fill="${energized ? '#86efac' : '#e2e8f0'}" font-size="11" font-weight="bold">KM1 ${energized ? '● ÇEKİLİ' : '○ BIRAKMIŞ'}</text>
+
+            <!-- İç kontak sembolleri -->
+            <g stroke="${energized ? '#4ade80' : '#94a3b8'}" stroke-width="2" fill="none">
+              <!-- 1-2, 3-4, 5-6 (Güç NO) -->
+              <line x1="22" y1="42" x2="${energized ? '22' : '15'}" y2="76"/>
+              <line x1="52" y1="42" x2="${energized ? '52' : '45'}" y2="76"/>
+              <line x1="82" y1="42" x2="${energized ? '82' : '75'}" y2="76"/>
+              <!-- 13-14 (NO) -->
+              <line x1="118" y1="42" x2="${energized ? '118' : '111'}" y2="76" stroke="${energized ? '#38bdf8' : '#94a3b8'}"/>
+              <!-- 21-22 (NC) -->
+              <line x1="148" y1="42" x2="${energized ? '156' : '148'}" y2="76" stroke="${energized ? '#f87171' : '#f59e0b'}"/>
+            </g>
+
+            <!-- Etiketler -->
+            <text x="52" y="96" text-anchor="middle" fill="#cbd5e1" font-size="8.5" font-weight="bold">GÜÇ (NO)</text>
+            <text x="118" y="96" text-anchor="middle" fill="#7dd3fc" font-size="8" font-weight="bold">NO</text>
+            <text x="148" y="96" text-anchor="middle" fill="#fcd34d" font-size="8" font-weight="bold">NC</text>
+
+            <!-- Bobin göstergesi -->
+            <rect x="48" y="102" width="74" height="12" rx="3" fill="${energized ? '#22c55e' : '#334155'}"/>
+            <text x="85" y="111" text-anchor="middle" fill="${energized ? '#052e16' : '#cbd5e1'}" font-size="8" font-weight="bold">BOBİN A1-A2</text>
+          </svg>
+        `;}
+      },
+
+      motor3p: {
+        type: 'motor3p',
+        name: '3 Fazlı Motor (M1)',
+        short: 'Asenkron 3~',
+        width: 110,
+        height: 112,
+        pins: [
+          { id: 'U1', label: 'U1', x: 25, y: 6 },
+          { id: 'V1', label: 'V1', x: 55, y: 6 },
+          { id: 'W1', label: 'W1', x: 85, y: 6 }
+        ],
+        renderSVG: (comp) => {
+          const running = !!comp.state.running;
+          return `
+          <svg width="110" height="112" viewBox="0 0 110 112">
+            <!-- Klemens kutusu -->
+            <rect x="15" y="8" width="80" height="16" rx="3" fill="#334155" stroke="#64748b" stroke-width="1.5"/>
+            <!-- Gövde -->
+            <circle cx="55" cy="60" r="38" fill="#1e293b" stroke="${running ? '#22c55e' : '#64748b'}" stroke-width="3.5"/>
+            <circle cx="55" cy="60" r="30" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+            <!-- Dönen Rotor / Pervane -->
+            <g class="${running ? 'rotor-spinning' : ''}" style="transform-origin: 55px 60px;">
+              <line x1="55" y1="34" x2="55" y2="86" stroke="${running ? '#4ade80' : '#475569'}" stroke-width="4" stroke-linecap="round"/>
+              <line x1="29" y1="60" x2="81" y2="60" stroke="${running ? '#4ade80' : '#475569'}" stroke-width="4" stroke-linecap="round"/>
+              <line x1="36" y1="41" x2="74" y2="79" stroke="${running ? '#22c55e' : '#475569'}" stroke-width="2.5" stroke-linecap="round"/>
+              <line x1="74" y1="41" x2="36" y2="79" stroke="${running ? '#22c55e' : '#475569'}" stroke-width="2.5" stroke-linecap="round"/>
+            </g>
+            <circle cx="55" cy="60" r="14" fill="#1e293b" stroke="${running ? '#4ade80' : '#64748b'}" stroke-width="2"/>
+            <text x="55" y="64" text-anchor="middle" fill="${running ? '#86efac' : '#e2e8f0'}" font-size="11" font-weight="bold">M 3~</text>
+            <!-- Alt durum etiketi -->
+            <rect x="18" y="94" width="74" height="16" rx="4" fill="${running ? '#16a34a' : '#334155'}"/>
+            <text x="55" y="105" text-anchor="middle" fill="#fff" font-size="8.5" font-weight="bold">${running ? 'ÇALIŞIYOR' : 'DURUYOR'}</text>
+          </svg>
+        `;}
+      },
+
+      btnStart: {
+        type: 'btnStart',
+        name: 'Start Butonu (NO)',
+        short: 'Yeşil (3-4)',
+        width: 68,
+        height: 92,
+        pins: [
+          { id: '3', label: '3', x: 34, y: 6 },
+          { id: '4', label: '4', x: 34, y: 86 }
+        ],
+        renderSVG: (comp) => {
+          const pressed = !!comp.state.pressed;
+          return `
+          <svg width="68" height="92" viewBox="0 0 68 92">
+            <rect x="6" y="10" width="56" height="72" rx="8" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
+            <text x="34" y="24" text-anchor="middle" fill="#86efac" font-size="9" font-weight="bold">START</text>
+            <g class="interactive-btn" data-action="momentary" data-id="${comp.id}">
+              <circle cx="34" cy="48" r="18" fill="#0f172a" stroke="#475569" stroke-width="2"/>
+              <circle cx="34" cy="48" r="${pressed ? '12' : '14'}" fill="${pressed ? '#22c55e' : '#16a34a'}" stroke="${pressed ? '#bbf7d0' : '#4ade80'}" stroke-width="2"/>
+              <text x="34" y="51.5" text-anchor="middle" fill="#fff" font-size="8.5" font-weight="bold">NO</text>
+            </g>
+            <text x="34" y="76" text-anchor="middle" fill="#94a3b8" font-size="7.5">Basılı Tut</text>
+          </svg>
+        `;}
+      },
+
+      btnStop: {
+        type: 'btnStop',
+        name: 'Stop Butonu (NC)',
+        short: 'Kırmızı (1-2)',
+        width: 68,
+        height: 92,
+        pins: [
+          { id: '1', label: '1', x: 34, y: 6 },
+          { id: '2', label: '2', x: 34, y: 86 }
+        ],
+        renderSVG: (comp) => {
+          const pressed = !!comp.state.pressed;
+          return `
+          <svg width="68" height="92" viewBox="0 0 68 92">
+            <rect x="6" y="10" width="56" height="72" rx="8" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
+            <text x="34" y="24" text-anchor="middle" fill="#fca5a5" font-size="9" font-weight="bold">STOP</text>
+            <g class="interactive-btn" data-action="momentary" data-id="${comp.id}">
+              <circle cx="34" cy="48" r="18" fill="#0f172a" stroke="#475569" stroke-width="2"/>
+              <circle cx="34" cy="48" r="${pressed ? '12' : '14'}" fill="${pressed ? '#ef4444' : '#dc2626'}" stroke="${pressed ? '#fecaca' : '#f87171'}" stroke-width="2"/>
+              <text x="34" y="51.5" text-anchor="middle" fill="#fff" font-size="8.5" font-weight="bold">NC</text>
+            </g>
+            <text x="34" y="76" text-anchor="middle" fill="#94a3b8" font-size="7.5">Basılı Tut</text>
+          </svg>
+        `;}
+      },
+
+      btnEstop: {
+        type: 'btnEstop',
+        name: 'Acil Stop (NC)',
+        short: 'Kalıcı Mantar',
+        width: 72,
+        height: 92,
+        pins: [
+          { id: '1', label: '1', x: 36, y: 6 },
+          { id: '2', label: '2', x: 36, y: 86 }
+        ],
+        renderSVG: (comp) => {
+          const latched = !!comp.state.pressed;
+          return `
+          <svg width="72" height="92" viewBox="0 0 72 92">
+            <rect x="6" y="10" width="60" height="72" rx="8" fill="#facc15" stroke="#ca8a04" stroke-width="2"/>
+            <text x="36" y="23" text-anchor="middle" fill="#0f172a" font-size="8.5" font-weight="bold">ACİL STOP</text>
+            <g class="interactive-btn" data-action="toggle-estop" data-id="${comp.id}">
+              <circle cx="36" cy="49" r="18" fill="${latched ? '#991b1b' : '#dc2626'}" stroke="#fef2f2" stroke-width="2"/>
+              <text x="36" y="52" text-anchor="middle" fill="#fff" font-size="7.5" font-weight="bold">${latched ? 'BASILI' : 'HAZIR'}</text>
+            </g>
+            <text x="36" y="77" text-anchor="middle" fill="#0f172a" font-size="7.2" font-weight="bold">Tıkla: Kilitle/Aç</text>
+          </svg>
+        `;}
+      },
+
+      lampGreen: {
+        type: 'lampGreen',
+        name: 'Sinyal Lambası (Yeşil)',
+        short: 'Çalışıyor (X1-X2)',
+        width: 64,
+        height: 82,
+        pins: [
+          { id: 'X1', label: 'X1', x: 32, y: 6 },
+          { id: 'X2', label: 'X2', x: 32, y: 76 }
+        ],
+        renderSVG: (comp) => {
+          const lit = !!comp.state.lit;
+          return `
+          <svg width="64" height="82" viewBox="0 0 64 82">
+            <rect x="8" y="10" width="48" height="62" rx="8" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
+            <circle cx="32" cy="41" r="17" fill="${lit ? '#4ade80' : '#14532d'}" stroke="${lit ? '#bbf7d0' : '#22c55e'}" stroke-width="2.5" style="${lit ? 'filter: drop-shadow(0 0 10px #4ade80);' : ''}"/>
+            <text x="32" y="44" text-anchor="middle" fill="${lit ? '#052e16' : '#86efac'}" font-size="8.5" font-weight="bold">H1</text>
+          </svg>
+        `;}
+      },
+
+      lampRed: {
+        type: 'lampRed',
+        name: 'Sinyal Lambası (Kırmızı)',
+        short: 'Duruyor (X1-X2)',
+        width: 64,
+        height: 82,
+        pins: [
+          { id: 'X1', label: 'X1', x: 32, y: 6 },
+          { id: 'X2', label: 'X2', x: 32, y: 76 }
+        ],
+        renderSVG: (comp) => {
+          const lit = !!comp.state.lit;
+          return `
+          <svg width="64" height="82" viewBox="0 0 64 82">
+            <rect x="8" y="10" width="48" height="62" rx="8" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
+            <circle cx="32" cy="41" r="17" fill="${lit ? '#f87171' : '#7f1d1d'}" stroke="${lit ? '#fecaca' : '#ef4444'}" stroke-width="2.5" style="${lit ? 'filter: drop-shadow(0 0 10px #f87171);' : ''}"/>
+            <text x="32" y="44" text-anchor="middle" fill="${lit ? '#450a0a' : '#fca5a5'}" font-size="8.5" font-weight="bold">H2</text>
+          </svg>
+        `;}
+      }
+    };
+
+    // =========================================================================
+    // 3. UYGULAMA DURUMU (STATE)
+    // =========================================================================
+    let state = {
+      components: [],      // { id, type, x, y, state: {} }
+      wires: [],           // { id, fromComp, fromPin, toComp, toPin, color }
+      mode: 'select',      // 'select' | 'wire'
+      simRunning: false,
+      selectedCompId: null,
+      wireStart: null,     // { compId, pinId }
+      nextId: 1,
+      energizedMap: {}     // key: `${compId}:${pinId}` -> Set(['L1','L2','L3','N'])
+    };
+
+    // DOM Referansları
+    const workspace = document.getElementById('workspaceContainer');
+    const componentLayer = document.getElementById('componentLayer');
+    const wireLayer = document.getElementById('wireLayer');
+    const paletteList = document.getElementById('paletteList');
+    const toastBox = document.getElementById('toastBox');
+
+    let toastTimer = null;
+    function showToast(msg) {
+      toastBox.textContent = msg;
+      toastBox.classList.remove('opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastBox.classList.add('opacity-0'), 2600);
+    }
+
+    // =========================================================================
+    // 4. PALETİ OLUŞTUR
+    // =========================================================================
+    function buildPalette() {
+      paletteList.innerHTML = '';
+      Object.values(COMPONENT_DEFS).forEach(def => {
+        const btn = document.createElement('button');
+        btn.className = 'w-full text-left px-2.5 py-2 rounded-lg bg-slate-800/80 hover:bg-slate-700/90 border border-slate-700/80 hover:border-sky-500/60 transition flex items-center justify-between gap-2 group';
+        btn.innerHTML = `
+          <div>
+            <div class="text-xs font-semibold text-slate-100 group-hover:text-sky-300">${def.name}</div>
+            <div class="text-[10px] text-slate-400 font-mono-tech">${def.short}</div>
+          </div>
+          <span class="text-slate-500 group-hover:text-sky-400 text-base font-bold">+</span>
+        `;
+        btn.addEventListener('click', () => {
+          const offset = (state.components.length % 6) * 28;
+          addComponent(def.type, 120 + offset, 80 + offset);
+          showToast(`${def.name} eklendi.`);
+        });
+        paletteList.appendChild(btn);
+      });
+    }
+
+    // =========================================================================
+    // 5. ELEMAN VE KABLO YÖNETİMİ
+    // =========================================================================
+    function addComponent(type, x, y, customId = null, initialState = {}) {
+      const id = customId || `${type}_${state.nextId++}`;
+      const comp = {
+        id,
+        type,
+        x,
+        y,
+        state: {
+          closed: false,   // sigortalar
+          pressed: false,  // butonlar
+          energized: false,// kontaktör
+          running: false,  // motor
+          lit: false,      // lamba
+          ...initialState
+        }
+      };
+      state.components.push(comp);
+      render();
+      return comp;
+    }
+
+    function addWire(fromComp, fromPin, toComp, toPin, color = null) {
+      if (fromComp === toComp && fromPin === toPin) return;
+      const exists = state.wires.some(w =>
+        (w.fromComp === fromComp && w.fromPin === fromPin && w.toComp === toComp && w.toPin === toPin) ||
+        (w.fromComp === toComp && w.fromPin === toPin && w.toComp === fromComp && w.toPin === fromPin)
+      );
+      if (exists) return;
+
+      let chosenColor = color;
+      if (!chosenColor) {
+        if (fromPin === 'L1' || toPin === 'L1') chosenColor = WIRE_COLORS.L1;
+        else if (fromPin === 'L2' || toPin === 'L2') chosenColor = WIRE_COLORS.L2;
+        else if (fromPin === 'L3' || toPin === 'L3') chosenColor = WIRE_COLORS.L3;
+        else if (fromPin === 'N' || toPin === 'N' || fromPin === 'A2' || toPin === 'A2' || fromPin === 'X2' || toPin === 'X2') chosenColor = WIRE_COLORS.N;
+        else chosenColor = WIRE_COLORS.CONTROL;
+      }
+
+      state.wires.push({
+        id: `w_${state.nextId++}`,
+        fromComp,
+        fromPin,
+        toComp,
+        toPin,
+        color: chosenColor
+      });
+      if (state.simRunning) runSimulation();
+      render();
+    }
+
+    function getPinCoords(compId, pinId) {
+      const comp = state.components.find(c => c.id === compId);
+      if (!comp) return null;
+      const def = COMPONENT_DEFS[comp.type];
+      const pin = def.pins.find(p => p.id === pinId);
+      if (!pin) return null;
+      return { x: comp.x + pin.x, y: comp.y + pin.y };
+    }
+
+    // =========================================================================
+    // 6. GERÇEK ZAMANLI SİMÜLASYON MOTORU (BFS GRAPH TRAVERSAL)
+    // =========================================================================
+    function buildAdjacency() {
+      const adj = {};
+      const connect = (k1, k2) => {
+        if (!adj[k1]) adj[k1] = [];
+        if (!adj[k2]) adj[k2] = [];
+        adj[k1].push(k2);
+        adj[k2].push(k1);
+      };
+
+      // Dış kablolar
+      for (const w of state.wires) {
+        connect(`${w.fromComp}:${w.fromPin}`, `${w.toComp}:${w.toPin}`);
+      }
+
+      // Eleman içi iletken yollar (anahtar/kontak durumuna göre)
+      for (const c of state.components) {
+        if (c.type === 'mcb3p' && c.state.closed) {
+          connect(`${c.id}:1`, `${c.id}:2`);
+          connect(`${c.id}:3`, `${c.id}:4`);
+          connect(`${c.id}:5`, `${c.id}:6`);
+        } else if (c.type === 'mcb1p' && c.state.closed) {
+          connect(`${c.id}:1`, `${c.id}:2`);
+        } else if (c.type === 'btnStart' && c.state.pressed) {
+          connect(`${c.id}:3`, `${c.id}:4`);
+        } else if ((c.type === 'btnStop' || c.type === 'btnEstop') && !c.state.pressed) {
+          connect(`${c.id}:1`, `${c.id}:2`);
+        } else if (c.type === 'contactor') {
+          if (c.state.energized) {
+            connect(`${c.id}:1`, `${c.id}:2`);
+            connect(`${c.id}:3`, `${c.id}:4`);
+            connect(`${c.id}:5`, `${c.id}:6`);
+            connect(`${c.id}:13`, `${c.id}:14`);
+          } else {
+            connect(`${c.id}:21`, `${c.id}:22`);
+          }
+        }
+      }
+      return adj;
+    }
+
+    function propagatePotentials(adj) {
+      const potentials = {}; // key -> Set of 'L1'|'L2'|'L3'|'N'
+      const addPot = (key, pot) => {
+        if (!potentials[key]) potentials[key] = new Set();
+        if (!potentials[key].has(pot)) {
+          potentials[key].add(pot);
+          return true;
+        }
+        return false;
+      };
+
+      const queue = [];
+      for (const c of state.components) {
+        if (c.type === 'supply3p') {
+          ['L1', 'L2', 'L3', 'N'].forEach(p => {
+            const key = `${c.id}:${p}`;
+            addPot(key, p);
+            queue.push({ key, pot: p });
+          });
+        }
+      }
+
+      while (queue.length > 0) {
+        const { key, pot } = queue.shift();
+        const neighbors = adj[key] || [];
+        for (const n of neighbors) {
+          if (addPot(n, pot)) {
+            queue.push({ key: n, pot });
+          }
+        }
+      }
+      return potentials;
+    }
+
+    function isPhase(set) {
+      return set && (set.has('L1') || set.has('L2') || set.has('L3'));
+    }
+
+    function hasNeutral(set) {
+      return set && set.has('N');
+    }
+
+    function runSimulation() {
+      if (!state.simRunning) {
+        state.energizedMap = {};
+        state.components.forEach(c => {
+          c.state.energized = false;
+          c.state.running = false;
+          c.state.lit = false;
+        });
+        updateStatusBar();
+        return;
+      }
+
+      // Mühürleme (self-latching) ve zincirleme kontaklar için sabit noktaya kadar iterasyon
+      let potentials = {};
+      for (let iter = 0; iter < 5; iter++) {
+        const adj = buildAdjacency();
+        potentials = propagatePotentials(adj);
+
+        let changed = false;
+        for (const c of state.components) {
+          if (c.type === 'contactor') {
+            const a1 = potentials[`${c.id}:A1`];
+            const a2 = potentials[`${c.id}:A2`];
+            const shouldEnergize =
+              (isPhase(a1) && hasNeutral(a2)) || (isPhase(a2) && hasNeutral(a1));
+            if (c.state.energized !== shouldEnergize) {
+              c.state.energized = shouldEnergize;
+              changed = true;
+            }
+          }
+        }
+        if (!changed) break;
+      }
+
+      // Motor ve Lamba değerlendirme
+      for (const c of state.components) {
+        if (c.type === 'motor3p') {
+          const u = potentials[`${c.id}:U1`] || new Set();
+          const v = potentials[`${c.id}:V1`] || new Set();
+          const w = potentials[`${c.id}:W1`] || new Set();
+          const allPhases = new Set([...u, ...v, ...w]);
+          const hasAll3 = allPhases.has('L1') && allPhases.has('L2') && allPhases.has('L3');
+          c.state.running = isPhase(u) && isPhase(v) && isPhase(w) && hasAll3;
+        } else if (c.type === 'lampGreen' || c.type === 'lampRed') {
+          const x1 = potentials[`${c.id}:X1`];
+          const x2 = potentials[`${c.id}:X2`];
+          c.state.lit = (isPhase(x1) && hasNeutral(x2)) || (isPhase(x2) && hasNeutral(x1));
+        }
+      }
+
+      state.energizedMap = potentials;
+      updateStatusBar();
+    }
+
+    function updateStatusBar() {
+      const motor = state.components.find(c => c.type === 'motor3p');
+      const contactor = state.components.find(c => c.type === 'contactor');
+      const infoMotor = document.getElementById('infoMotor');
+      const infoContactor = document.getElementById('infoContactor');
+      const infoWarning = document.getElementById('infoWarning');
+      const infoWarningText = document.getElementById('infoWarningText');
+
+      if (motor && motor.state.running) {
+        infoMotor.textContent = 'ÇALIŞIYOR (3 FAZ)';
+        infoMotor.className = 'font-semibold text-emerald-400 font-mono-tech';
+      } else {
+        infoMotor.textContent = 'DURUYOR';
+        infoMotor.className = 'font-semibold text-slate-400 font-mono-tech';
+      }
+
+      if (contactor && contactor.state.energized) {
+        infoContactor.textContent = 'ÇEKİLİ (ENERJİLİ)';
+        infoContactor.className = 'font-semibold text-emerald-400 font-mono-tech';
+      } else {
+        infoContactor.textContent = 'PASİF';
+        infoContactor.className = 'font-semibold text-slate-400 font-mono-tech';
+      }
+
+      // Eksik faz / nötr uyarısı
+      let warn = '';
+      if (state.simRunning && motor && !motor.state.running) {
+        const u = state.energizedMap[`${motor.id}:U1`];
+        const v = state.energizedMap[`${motor.id}:V1`];
+        const w = state.energizedMap[`${motor.id}:W1`];
+        const cnt = [isPhase(u), isPhase(v), isPhase(w)].filter(Boolean).length;
+        if (cnt > 0 && cnt < 3) {
+          warn = 'Dikkat: Motorda faz eksikliği var! (3 faz bağlantısını kontrol edin)';
+        }
+      }
+      if (warn) {
+        infoWarning.classList.remove('hidden');
+        infoWarning.classList.add('flex');
+        infoWarningText.textContent = warn;
+      } else {
+        infoWarning.classList.add('hidden');
+        infoWarning.classList.remove('flex');
+      }
+    }
+
+    // =========================================================================
+    // 7. ÇİZİM (RENDER)
+    // =========================================================================
+    function render() {
+      workspace.classList.toggle('sim-running', state.simRunning);
+      renderWires();
+      renderComponents();
+    }
+
+    function renderWires() {
+      wireLayer.innerHTML = '';
+      for (const w of state.wires) {
+        const p1 = getPinCoords(w.fromComp, w.fromPin);
+        const p2 = getPinCoords(w.toComp, w.toPin);
+        if (!p1 || !p2) continue;
+
+        // Düzenli eğrisel / dik yönlendirme
+        const midY = (p1.y + p2.y) / 2;
+        const d = `M ${p1.x} ${p1.y} C ${p1.x} ${midY}, ${p2.x} ${midY}, ${p2.x} ${p2.y}`;
+
+        // Enerji kontrolü
+        const e1 = state.energizedMap[`${w.fromComp}:${w.fromPin}`];
+        let activeColor = null;
+        if (state.simRunning && e1 && e1.size > 0) {
+          if (e1.has('L1')) activeColor = WIRE_COLORS.L1;
+          else if (e1.has('L2')) activeColor = WIRE_COLORS.L2;
+          else if (e1.has('L3')) activeColor = WIRE_COLORS.L3;
+          else if (e1.has('N')) activeColor = WIRE_COLORS.N;
+        }
+
+        const basePath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        basePath.setAttribute('d', d);
+        basePath.setAttribute('class', 'wire-path');
+        basePath.setAttribute('stroke', activeColor || w.color);
+        basePath.setAttribute('stroke-width', activeColor ? '3.5' : '2.5');
+        if (activeColor) {
+          basePath.style.filter = `drop-shadow(0 0 5px ${activeColor})`;
+        }
+        wireLayer.appendChild(basePath);
+
+        // Akım akış animasyonu
+        if (activeColor) {
+          const flowPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          flowPath.setAttribute('d', d);
+          flowPath.setAttribute('class', 'wire-flow');
+          wireLayer.appendChild(flowPath);
+        }
+
+        // Silme için geniş tıklama alanı
+        const hitPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        hitPath.setAttribute('d', d);
+        hitPath.setAttribute('class', 'wire-hit');
+        hitPath.addEventListener('contextmenu', (e) => {
+          e.preventDefault();
+          removeWire(w.id);
+        });
+        hitPath.addEventListener('click', (e) => {
+          if (state.mode === 'wire') {
+            e.stopPropagation();
+            removeWire(w.id);
+          }
+        });
+        wireLayer.appendChild(hitPath);
+      }
+    }
+
+    function removeWire(wireId) {
+      state.wires = state.wires.filter(w => w.id !== wireId);
+      runSimulation();
+      render();
+      showToast('Kablo silindi.');
+    }
+
+    function renderComponents() {
+      componentLayer.innerHTML = '';
+      for (const comp of state.components) {
+        const def = COMPONENT_DEFS[comp.type];
+        const el = document.createElement('div');
+        el.className = `comp-node ${state.selectedCompId === comp.id ? 'selected' : ''}`;
+        el.style.left = `${comp.x}px`;
+        el.style.top = `${comp.y}px`;
+        el.style.width = `${def.width}px`;
+        el.style.height = `${def.height}px`;
+        el.innerHTML = def.renderSVG(comp);
+
+        // Sürükleme & Seçme
+        el.addEventListener('mousedown', (e) => {
+          if (e.target.closest('.terminal-pin') || e.target.closest('.interactive-btn')) return;
+          state.selectedCompId = comp.id;
+          if (state.simRunning || state.mode === 'wire') {
+            render();
+            return;
+          }
+          startDrag(e, comp);
+        });
+
+        // Simülasyon içi etkileşimler (Sigorta, Start/Stop, Acil Stop)
+        el.querySelectorAll('.interactive-btn').forEach(btn => {
+          const action = btn.dataset.action;
+          if (action === 'toggle-switch') {
+            btn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              comp.state.closed = !comp.state.closed;
+              runSimulation();
+              render();
+            });
+          } else if (action === 'toggle-estop') {
+            btn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              comp.state.pressed = !comp.state.pressed;
+              runSimulation();
+              render();
+            });
+          } else if (action === 'momentary') {
+            const press = (e) => {
+              e.stopPropagation();
+              comp.state.pressed = true;
+              runSimulation();
+              render();
+            };
+            const release = () => {
+              if (comp.state.pressed) {
+                comp.state.pressed = false;
+                runSimulation();
+                render();
+              }
+            };
+            btn.addEventListener('mousedown', press);
+            btn.addEventListener('touchstart', press, { passive: true });
+            window.addEventListener('mouseup', release, { once: true });
+            window.addEventListener('touchend', release, { once: true });
+          }
+        });
+
+        // Klemens / Uç Noktaları (Terminal Pins)
+        def.pins.forEach(pin => {
+          const pinEl = document.createElement('div');
+          pinEl.className = 'terminal-pin';
+          pinEl.style.left = `${pin.x}px`;
+          pinEl.style.top = `${pin.y}px`;
+          pinEl.title = `${def.name} - Uç: ${pin.label}`;
+
+          if (state.wireStart && state.wireStart.compId === comp.id && state.wireStart.pinId === pin.id) {
+            pinEl.classList.add('wire-source');
+          }
+
+          if (state.simRunning) {
+            const pot = state.energizedMap[`${comp.id}:${pin.id}`];
+            if (pot) {
+              if (pot.has('L1')) pinEl.classList.add('energized-L1');
+              else if (pot.has('L2')) pinEl.classList.add('energized-L2');
+              else if (pot.has('L3')) pinEl.classList.add('energized-L3');
+              else if (pot.has('N')) pinEl.classList.add('energized-N');
+            }
+          }
+
+          pinEl.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (state.mode !== 'wire') {
+              setMode('wire');
+            }
+            if (!state.wireStart) {
+              state.wireStart = { compId: comp.id, pinId: pin.id };
+              render();
+            } else {
+              addWire(state.wireStart.compId, state.wireStart.pinId, comp.id, pin.id);
+              state.wireStart = null;
+              render();
+            }
+          });
+
+          const lbl = document.createElement('div');
+          lbl.className = 'terminal-label';
+          lbl.style.left = `${pin.x}px`;
+          lbl.style.top = `${pin.y}px`;
+          lbl.textContent = pin.label;
+
+          el.appendChild(lbl);
+          el.appendChild(pinEl);
+        });
+
+        componentLayer.appendChild(el);
+      }
+    }
+
+    function startDrag(e, comp) {
+      const startX = e.clientX;
+      const startY = e.clientY;
+      const origX = comp.x;
+      const origY = comp.y;
+
+      const onMove = (ev) => {
+        const dx = ev.clientX - startX;
+        const dy = ev.clientY - startY;
+        comp.x = Math.max(0, Math.round((origX + dx) / 10) * 10);
+        comp.y = Math.max(0, Math.round((origY + dy) / 10) * 10);
+        render();
+      };
+      const onUp = () => {
+        window.removeEventListener('mousemove', onMove);
+        window.removeEventListener('mouseup', onUp);
+      };
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onUp);
+    }
+
+    // =========================================================================
+    // 8. HAZIR DEVRELER (PRESETS)
+    // =========================================================================
+    function loadPreset(presetName) {
+      state.components = [];
+      state.wires = [];
+      state.wireStart = null;
+      state.selectedCompId = null;
+
+      if (presetName === 'basic') {
+        // Videodaki devre: 3 Fazlı Şebeke, 3'lü Sigorta, Kontaktör, Motor, 1'li Sigorta, Start Butonu (Kesik Çalışma)
+        addComponent('supply3p', 120, 20, 'SUP1');
+        addComponent('mcb3p',    90,  125, 'Q1', { closed: false });
+        addComponent('contactor',70,  275, 'KM1');
+        addComponent('motor3p',  100, 440, 'M1');
+        addComponent('mcb1p',    380, 125, 'Q2', { closed: false });
+        addComponent('btnStart', 378, 275, 'S1');
+
+        // Güç Devresi
+        addWire('SUP1', 'L1', 'Q1', '1', WIRE_COLORS.L1);
+        addWire('SUP1', 'L2', 'Q1', '3', WIRE_COLORS.L2);
+        addWire('SUP1', 'L3', 'Q1', '5', WIRE_COLORS.L3);
+        addWire('Q1', '2', 'KM1', '1', WIRE_COLORS.L1);
+        addWire('Q1', '4', 'KM1', '3', WIRE_COLORS.L2);
+        addWire('Q1', '6', 'KM1', '5', WIRE_COLORS.L3);
+        addWire('KM1', '2', 'M1', 'U1', WIRE_COLORS.L1);
+        addWire('KM1', '4', 'M1', 'V1', WIRE_COLORS.L2);
+        addWire('KM1', '6', 'M1', 'W1', WIRE_COLORS.L3);
+
+        // Kumanda Devresi
+        addWire('SUP1', 'L1', 'Q2', '1', WIRE_COLORS.L1);
+        addWire('Q2', '2', 'S1', '3', WIRE_COLORS.CONTROL);
+        addWire('S1', '4', 'KM1', 'A1', WIRE_COLORS.CONTROL);
+        addWire('SUP1', 'N', 'KM1', 'A2', WIRE_COLORS.N);
+
+        showToast('Temel Çalıştırma (Start - Kesik Çalışma) yüklendi.');
+      } else if (presetName === 'latching') {
+        // Mühürlemeli Start-Stop + Yeşil/Kırmızı Sinyal Lambalı Devre
+        addComponent('supply3p', 100, 15, 'SUP1');
+        addComponent('mcb3p',    70,  115, 'Q1', { closed: false });
+        addComponent('contactor',55,  265, 'KM1');
+        addComponent('motor3p',  85,  435, 'M1');
+
+        addComponent('mcb1p',    360, 115, 'Q2', { closed: false });
+        addComponent('btnStop',  358, 255, 'S0');
+        addComponent('btnStart', 358, 375, 'S1');
+
+        addComponent('lampGreen', 490, 265, 'H1');
+        addComponent('lampRed',   490, 385, 'H2');
+
+        // Güç
+        addWire('SUP1', 'L1', 'Q1', '1', WIRE_COLORS.L1);
+        addWire('SUP1', 'L2', 'Q1', '3', WIRE_COLORS.L2);
+        addWire('SUP1', 'L3', 'Q1', '5', WIRE_COLORS.L3);
+        addWire('Q1', '2', 'KM1', '1', WIRE_COLORS.L1);
+        addWire('Q1', '4', 'KM1', '3', WIRE_COLORS.L2);
+        addWire('Q1', '6', 'KM1', '5', WIRE_COLORS.L3);
+        addWire('KM1', '2', 'M1', 'U1', WIRE_COLORS.L1);
+        addWire('KM1', '4', 'M1', 'V1', WIRE_COLORS.L2);
+        addWire('KM1', '6', 'M1', 'W1', WIRE_COLORS.L3);
+
+        // Kumanda + Mühürleme
+        addWire('SUP1', 'L1', 'Q2', '1', WIRE_COLORS.L1);
+        addWire('Q2', '2', 'S0', '1', WIRE_COLORS.CONTROL);
+        addWire('S0', '2', 'S1', '3', WIRE_COLORS.CONTROL);
+        addWire('S1', '4', 'KM1', 'A1', WIRE_COLORS.CONTROL);
+        // Mühürleme (KM1 13-14 paralel S1 3-4)
+        addWire('S0', '2', 'KM1', '13', WIRE_COLORS.CONTROL);
+        addWire('KM1', '14', 'KM1', 'A1', WIRE_COLORS.CONTROL);
+        // Nötr
+        addWire('SUP1', 'N', 'KM1', 'A2', WIRE_COLORS.N);
+
+        // Sinyal Lambaları (Yeşil: KM1 NO üzerinden, Kırmızı: KM1 NC üzerinden)
+        addWire('Q2', '2', 'KM1', '21', WIRE_COLORS.CONTROL);
+        addWire('KM1', '14', 'H1', 'X1', '#4ade80');
+        addWire('H1', 'X2', 'SUP1', 'N', WIRE_COLORS.N);
+        addWire('KM1', '22', 'H2', 'X1', '#f87171');
+        addWire('H2', 'X2', 'SUP1', 'N', WIRE_COLORS.N);
+
+        showToast('Mühürlemeli Devre (Start - Stop + Lamba) yüklendi.');
+      }
+
+      runSimulation();
+      render();
+    }
+
+    // =========================================================================
+    // 9. ARAÇ ÇUBUĞU ETKİLEŞİMLERİ
+    // =========================================================================
+    function setMode(mode) {
+      state.mode = mode;
+      state.wireStart = null;
+      const btnSelect = document.getElementById('btnModeSelect');
+      const btnWire = document.getElementById('btnModeWire');
+      if (mode === 'select') {
+        btnSelect.className = 'px-2.5 py-1 rounded-md text-xs font-medium bg-sky-600 text-white transition';
+        btnWire.className = 'px-2.5 py-1 rounded-md text-xs font-medium text-slate-300 hover:text-white transition';
+      } else {
+        btnWire.className = 'px-2.5 py-1 rounded-md text-xs font-medium bg-amber-600 text-white transition';
+        btnSelect.className = 'px-2.5 py-1 rounded-md text-xs font-medium text-slate-300 hover:text-white transition';
+      }
+      render();
+    }
+
+    document.getElementById('btnModeSelect').addEventListener('click', () => setMode('select'));
+    document.getElementById('btnModeWire').addEventListener('click', () => setMode('wire'));
+
+    document.getElementById('btnSimToggle').addEventListener('click', () => {
+      state.simRunning = !state.simRunning;
+      const btn = document.getElementById('btnSimToggle');
+      const icon = document.getElementById('simIcon');
+      const text = document.getElementById('simText');
+      const dot = document.getElementById('statusDot');
+      const lbl = document.getElementById('statusLabel');
+
+      if (state.simRunning) {
+        btn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold text-xs sm:text-sm bg-rose-600 hover:bg-rose-500 text-white shadow-md shadow-rose-900/40 transition active:scale-95';
+        icon.textContent = '⏹';
+        text.textContent = 'Simülasyonu Durdur';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+        lbl.textContent = 'Simülasyon Çalışıyor';
+        showToast('Simülasyon başladı! Sigortaları açıp Start butonuna basın.');
+      } else {
+        btn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold text-xs sm:text-sm bg-emerald-600 hover:bg-emerald-500 text-white shadow-md shadow-emerald-900/40 transition active:scale-95';
+        icon.textContent = '▶';
+        text.textContent = 'Simülasyonu Başlat';
+        dot.className = 'w-2 h-2 rounded-full bg-slate-500';
+        lbl.textContent = 'Düzenleme Modu';
+      }
+      runSimulation();
+      render();
+    });
+
+    document.getElementById('presetSelect').addEventListener('change', (e) => {
+      if (e.target.value) {
+        loadPreset(e.target.value);
+        e.target.value = '';
+      }
+    });
+
+    document.getElementById('btnDeleteSelected').addEventListener('click', () => {
+      if (!state.selectedCompId) {
+        showToast('Önce silmek istediğiniz elemanı seçin.');
+        return;
+      }
+      const id = state.selectedCompId;
+      state.components = state.components.filter(c => c.id !== id);
+      state.wires = state.wires.filter(w => w.fromComp !== id && w.toComp !== id);
+      state.selectedCompId = null;
+      runSimulation();
+      render();
+      showToast('Seçili eleman ve kabloları silindi.');
+    });
+
+    document.getElementById('btnClearWires').addEventListener('click', () => {
+      state.wires = [];
+      state.wireStart = null;
+      runSimulation();
+      render();
+      showToast('Tüm kablolar temizlendi.');
+    });
+
+    document.getElementById('btnClearAll').addEventListener('click', () => {
+      state.components = [];
+      state.wires = [];
+      state.wireStart = null;
+      state.selectedCompId = null;
+      runSimulation();
+      render();
+      showToast('Çalışma alanı temizlendi.');
+    });
+
+    // Boş alana tıklayınca kablo seçimini/eleman seçimini iptal et
+    workspace.addEventListener('click', () => {
+      state.wireStart = null;
+      state.selectedCompId = null;
+      render();
+    });
+
+    // Başlangıç
+    buildPalette();
+    loadPreset('basic');
+  </script>
+</body>
+</html>
