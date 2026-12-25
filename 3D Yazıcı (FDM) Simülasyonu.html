@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Yazıcı (FDM) Çalışma Mantığı Simülasyonu</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        lab: {
+                            900: '#0b0f19',
+                            800: '#111827',
+                            700: '#1f2937',
+                            600: '#374151',
+                            accent: '#38bdf8',
+                            hot: '#f97316',
+                            bed: '#ef4444',
+                            ok: '#10b981'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0b0f19;
+            color: #e5e7eb;
+            overflow-x: hidden;
+        }
+        /* Özel Kaydırma Çubuğu */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #111827;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #374151;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #4b5563;
+        }
+        /* Range Input Özelleştirme */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 16px;
+            width: 16px;
+            border-radius: 50%;
+            background: #38bdf8;
+            cursor: pointer;
+            margin-top: -6px;
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 4px;
+            cursor: pointer;
+            background: #374151;
+            border-radius: 2px;
+        }
+        .glass-panel {
+            background: rgba(17, 24, 39, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(55, 65, 81, 0.6);
+        }
+        canvas {
+            touch-action: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sky-500/30">
+
+    <!-- Üst Başlık Çubuğu -->
+    <header class="border-b border-gray-800 bg-lab-900/90 sticky top-0 z-30 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/20">
+                    <i data-lucide="layers" class="w-6 h-6 text-white"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold tracking-tight text-white flex items-center gap-2">
+                        3D Yazıcı <span class="text-xs font-mono px-2 py-0.5 rounded bg-sky-500/10 text-sky-400 border border-sky-500/20">FDM Simülatörü</span>
+                    </h1>
+                    <p class="text-xs text-gray-400 hidden sm:block">Eriyik Yığma Modelleme Çalışma Mantığı</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center space-x-3">
+                <div id="statusBadge" class="flex items-center space-x-2 px-3 py-1.5 rounded-full bg-gray-800 border border-gray-700 text-xs font-medium">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" id="statusDot"></span>
+                    <span id="statusText" class="text-gray-200">Hazır</span>
+                </div>
+                <button id="toggleLabelsBtn" class="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-sky-500/10 hover:bg-sky-500/20 text-sky-400 border border-sky-500/30 text-xs font-medium transition-colors">
+                    <i data-lucide="tag" class="w-3.5 h-3.5"></i>
+                    <span class="hidden sm:inline">Etiketler</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Ana İçerik -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+        
+        <!-- Üst Grid: Simülasyon Alanı & Sağ Panel (Telemetri + G-Code) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            <!-- Sol Taraf: 3D İzometrik Canvas Simülasyonu -->
+            <div class="lg:col-span-8 flex flex-col space-y-4">
+                <div class="glass-panel rounded-2xl overflow-hidden shadow-2xl relative flex flex-col">
+                    <!-- Canvas Üst Bilgi Şeridi -->
+                    <div class="px-4 py-2.5 border-b border-gray-800/80 flex items-center justify-between bg-gray-900/50 text-xs text-gray-400">
+                        <div class="flex items-center space-x-2">
+                            <i data-lucide="box" class="w-4 h-4 text-sky-400"></i>
+                            <span id="canvasModelName" class="font-medium text-gray-200">Model: Kalibrasyon Küpü</span>
+                        </div>
+                        <div class="flex items-center space-x-4 font-mono">
+                            <span class="text-sky-400" id="layerDisplay">Katman: 0 / 12</span>
+                            <span class="text-gray-500">|</span>
+                            <span id="progressDisplay">0%</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Canvas Konteyneri -->
+                    <div class="relative w-full h-[380px] sm:h-[460px] bg-gradient-to-b from-[#0d1322] to-[#080c14]" id="canvasContainer">
+                        <canvas id="printerCanvas" class="w-full h-full block"></canvas>
+                        
+                        <!-- Isınma Uyarısı Overlay (Gerekirse) -->
+                        <div id="heatingOverlay" class="hidden absolute top-4 left-1/2 -translate-x-1/2 px-4 py-2 rounded-full bg-orange-500/20 border border-orange-500/40 backdrop-blur-md flex items-center space-x-2 text-orange-300 text-xs font-medium shadow-lg">
+                            <i data-lucide="flame" class="w-4 h-4 animate-bounce text-orange-400"></i>
+                            <span id="heatingText">Nozul ve Tabla Isınıyor...</span>
+                        </div>
+                    </div>
+
+                    <!-- Alt İlerleme & Scrubber Çubuğu -->
+                    <div class="p-4 bg-gray-900/80 border-t border-gray-800 space-y-3">
+                        <div class="flex items-center justify-between text-xs text-gray-400">
+                            <span class="flex items-center gap-1.5"><i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-sky-400"></i> Katman İnceleme (Scrubber)</span>
+                            <span class="font-mono text-gray-300" id="scrubberText">Süreç Başlangıcı</span>
+                        </div>
+                        <input type="range" id="progressScrubber" min="0" max="100" value="0" step="0.1" class="w-full">
+                        
+                        <!-- Kontrol Butonları -->
+                        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                            <div class="flex items-center space-x-2">
+                                <button id="playPauseBtn" class="flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-sm transition-all shadow-lg shadow-sky-500/25 active:scale-95">
+                                    <i data-lucide="play" class="w-4 h-4 fill-current" id="playIcon"></i>
+                                    <span id="playBtnText">Başlat</span>
+                                </button>
+                                <button id="resetBtn" class="flex items-center space-x-1.5 px-4 py-2.5 rounded-xl bg-gray-800 hover:bg-gray-700 text-gray-200 border border-gray-700 font-medium text-sm transition-all active:scale-95">
+                                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                                    <span>Sıfırla</span>
+                                </button>
+                            </div>
+
+                            <!-- Hız Kontrolü -->
+                            <div class="flex items-center space-x-3 bg-gray-800/60 px-3 py-1.5 rounded-xl border border-gray-700/60">
+                                <span class="text-xs text-gray-400">Hız:</span>
+                                <input type="range" id="speedSlider" min="0.5" max="5" step="0.5" value="2" class="w-20 sm:w-24">
+                                <span id="speedValue" class="text-xs font-mono font-semibold text-sky-400 w-8 text-right">2.0x</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Baskı Ayarları Kontrol Paneli -->
+                <div class="glass-panel rounded-2xl p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <!-- Model Seçici -->
+                    <div class="space-y-2">
+                        <label class="text-xs font-medium text-gray-400 flex items-center gap-1.5">
+                            <i data-lucide="shapes" class="w-3.5 h-3.5 text-sky-400"></i> 3D Model Seçimi
+                        </label>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <button data-model="cube" class="model-btn px-2 py-2 rounded-lg text-xs font-medium border transition-all bg-sky-500/20 border-sky-500 text-sky-300">Küp</button>
+                            <button data-model="pyramid" class="model-btn px-2 py-2 rounded-lg text-xs font-medium border transition-all bg-gray-800 border-gray-700 text-gray-400 hover:bg-gray-700">Piramit</button>
+                            <button data-model="cylinder" class="model-btn px-2 py-2 rounded-lg text-xs font-medium border transition-all bg-gray-800 border-gray-700 text-gray-400 hover:bg-gray-700">Kupa</button>
+                        </div>
+                    </div>
+
+                    <!-- Katman Yüksekliği / Çözünürlük -->
+                    <div class="space-y-2">
+                        <div class="flex justify-between text-xs">
+                            <label class="font-medium text-gray-400">Katman Sayısı (Çözünürlük)</label>
+                            <span id="layerCountLabel" class="font-mono text-sky-400">12 Katman</span>
+                        </div>
+                        <input type="range" id="layerSlider" min="6" max="20" step="2" value="12" class="w-full mt-2">
+                        <div class="flex justify-between text-[10px] text-gray-500">
+                            <span>Kaba (0.3mm)</span>
+                            <span>İnce (0.12mm)</span>
+                        </div>
+                    </div>
+
+                    <!-- Dolgu Oranı (Infill) -->
+                    <div class="space-y-2">
+                        <div class="flex justify-between text-xs">
+                            <label class="font-medium text-gray-400">Dolgu Oranı (Infill)</label>
+                            <span id="infillLabel" class="font-mono text-sky-400">20%</span>
+                        </div>
+                        <input type="range" id="infillSlider" min="0" max="100" step="20" value="20" class="w-full mt-2">
+                        <div class="flex justify-between text-[10px] text-gray-500">
+                            <span>Boş (%0)</span>
+                            <span>Dolu (%100)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sağ Taraf: Telemetri ve Canlı G-Code -->
+            <div class="lg:col-span-4 flex flex-col space-y-4">
+                
+                <!-- Telemetri Kartları -->
+                <div class="glass-panel rounded-2xl p-4 space-y-4">
+                    <h2 class="text-xs font-semibold uppercase tracking-wider text-gray-400 flex items-center gap-2">
+                        <i data-lucide="activity" class="w-4 h-4 text-sky-400"></i> Canlı Telemetri
+                    </h2>
+                    
+                    <!-- Sıcaklık Göstergeleri -->
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="bg-gray-900/80 rounded-xl p-3 border border-gray-800 relative overflow-hidden">
+                            <div class="flex items-center justify-between text-xs text-gray-400 mb-1">
+                                <span>Nozul (Hotend)</span>
+                                <i data-lucide="thermometer" class="w-3.5 h-3.5 text-orange-400"></i>
+                            </div>
+                            <div class="flex items-baseline space-x-1">
+                                <span id="nozzleTemp" class="text-2xl font-mono font-bold text-white">25</span>
+                                <span class="text-xs text-gray-400">°C</span>
+                                <span class="text-[10px] font-mono text-orange-400/80 ml-auto">/ 200°C</span>
+                            </div>
+                            <div class="w-full bg-gray-800 h-1.5 rounded-full mt-2 overflow-hidden">
+                                <div id="nozzleBar" class="bg-gradient-to-r from-amber-500 to-orange-500 h-full rounded-full transition-all duration-300" style="width: 12%"></div>
+                            </div>
+                        </div>
+
+                        <div class="bg-gray-900/80 rounded-xl p-3 border border-gray-800 relative overflow-hidden">
+                            <div class="flex items-center justify-between text-xs text-gray-400 mb-1">
+                                <span>Baskı Tablası</span>
+                                <i data-lucide="flame" class="w-3.5 h-3.5 text-red-400"></i>
+                            </div>
+                            <div class="flex items-baseline space-x-1">
+                                <span id="bedTemp" class="text-2xl font-mono font-bold text-white">24</span>
+                                <span class="text-xs text-gray-400">°C</span>
+                                <span class="text-[10px] font-mono text-red-400/80 ml-auto">/ 60°C</span>
+                            </div>
+                            <div class="w-full bg-gray-800 h-1.5 rounded-full mt-2 overflow-hidden">
+                                <div id="bedBar" class="bg-gradient-to-r from-red-600 to-rose-500 h-full rounded-full transition-all duration-300" style="width: 40%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- X, Y, Z Koordinatları -->
+                    <div class="bg-gray-900/80 rounded-xl p-3 border border-gray-800">
+                        <div class="text-[11px] text-gray-400 mb-2 flex justify-between">
+                            <span>Anlık Eksen Koordinatları (mm)</span>
+                            <span class="font-mono text-emerald-400">G90 Mutlak</span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2 font-mono text-center">
+                            <div class="bg-gray-950/60 py-2 rounded-lg border border-gray-800/80">
+                                <span class="text-[10px] text-red-400 block">X EKSENİ</span>
+                                <span id="coordX" class="text-sm font-semibold text-white">0.0</span>
+                            </div>
+                            <div class="bg-gray-950/60 py-2 rounded-lg border border-gray-800/80">
+                                <span class="text-[10px] text-emerald-400 block">Y EKSENİ</span>
+                                <span id="coordY" class="text-sm font-semibold text-white">0.0</span>
+                            </div>
+                            <div class="bg-gray-950/60 py-2 rounded-lg border border-gray-800/80">
+                                <span class="text-[10px] text-sky-400 block">Z EKSENİ</span>
+                                <span id="coordZ" class="text-sm font-semibold text-white">0.0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Canlı G-Code Terminali -->
+                <div class="glass-panel rounded-2xl flex-1 flex flex-col overflow-hidden min-h-[260px]">
+                    <div class="px-4 py-2.5 border-b border-gray-800 bg-gray-900/70 flex items-center justify-between">
+                        <h2 class="text-xs font-semibold uppercase tracking-wider text-gray-300 flex items-center gap-2">
+                            <i data-lucide="terminal" class="w-4 h-4 text-emerald-400"></i> Canlı G-Code Akışı
+                        </h2>
+                        <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-gray-800 text-gray-400">Marlin / Klipper</span>
+                    </div>
+                    <div id="gcodeContainer" class="flex-1 p-3 bg-[#070a12] font-mono text-xs overflow-y-auto space-y-1 max-h-[280px]">
+                        <div class="text-gray-500">; Simülasyonu başlatın...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Eğitim Bölümü: 3D Yazıcı Nasıl Çalışır? -->
+        <section class="glass-panel rounded-2xl p-6 space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-gray-800 pb-4">
+                <div>
+                    <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                        <i data-lucide="book-open" class="w-5 h-5 text-sky-400"></i> 3D Yazıcı (FDM) Nasıl Çalışır?
+                    </h2>
+                    <p class="text-sm text-gray-400 mt-1">Dijital bir fikrin katman katman gerçek bir nesneye dönüşmesinin 4 temel adımı.</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <!-- Adım 1 -->
+                <div class="bg-gray-900/60 border border-gray-800 rounded-xl p-4 hover:border-sky-500/40 transition-colors">
+                    <div class="w-8 h-8 rounded-lg bg-sky-500/10 text-sky-400 flex items-center justify-center font-bold text-sm mb-3 border border-sky-500/20">1</div>
+                    <h3 class="font-semibold text-white text-sm mb-1.5">3D Modelleme (CAD)</h3>
+                    <p class="text-xs text-gray-400 leading-relaxed">
+                        İlk olarak basılacak nesne bilgisayar ortamında (Blender, Fusion 360 vb.) tasarlanır ve genellikle <span class="text-sky-300 font-mono">.STL</span> veya <span class="text-sky-300 font-mono">.OBJ</span> formatında dışa aktarılır.
+                    </p>
+                </div>
+
+                <!-- Adım 2 -->
+                <div class="bg-gray-900/60 border border-gray-800 rounded-xl p-4 hover:border-indigo-500/40 transition-colors">
+                    <div class="w-8 h-8 rounded-lg bg-indigo-500/10 text-indigo-400 flex items-center justify-center font-bold text-sm mb-3 border border-indigo-500/20">2</div>
+                    <h3 class="font-semibold text-white text-sm mb-1.5">Dilimleme (Slicing)</h3>
+                    <p class="text-xs text-gray-400 leading-relaxed">
+                        Dilimleyici yazılım (Cura, PrusaSlicer) modeli yüzlerce yatay katmana böler, dolgu oranını (infill) hesaplar ve yazıcının anlayacağı <span class="text-indigo-300 font-mono">G-Code</span> komutlarına dönüştürür.
+                    </p>
+                </div>
+
+                <!-- Adım 3 -->
+                <div class="bg-gray-900/60 border border-gray-800 rounded-xl p-4 hover:border-orange-500/40 transition-colors">
+                    <div class="w-8 h-8 rounded-lg bg-orange-500/10 text-orange-400 flex items-center justify-center font-bold text-sm mb-3 border border-orange-500/20">3</div>
+                    <h3 class="font-semibold text-white text-sm mb-1.5">Isıtma ve Ekstrüzyon</h3>
+                    <p class="text-xs text-gray-400 leading-relaxed">
+                        PLA veya ABS filament, itici dişli (ekstrüder) ile ısı bloğuna (hotend) itilir. Nozul ~200°C'ye, tabla ise ilk katmanın yapışması için ~60°C'ye kadar ısıtılır.
+                    </p>
+                </div>
+
+                <!-- Adım 4 -->
+                <div class="bg-gray-900/60 border border-gray-800 rounded-xl p-4 hover:border-emerald-500/40 transition-colors">
+                    <div class="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center font-bold text-sm mb-3 border border-emerald-500/20">4</div>
+                    <h3 class="font-semibold text-white text-sm mb-1.5">Katman Katman Baskı</h3>
+                    <p class="text-xs text-gray-400 leading-relaxed">
+                        Nozul X ve Y eksenlerinde hareket ederek erimiş plastiği serer. Bir katman bittiğinde Z ekseni yükselir ve yeni katman bir öncekinin üzerine soğuyup kaynaşarak eklenir.
+                    </p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // İkonları Başlat
+        lucide.createIcons();
+
+        // === DOM ELEMANLARI ===
+        const canvas = document.getElementById('printerCanvas');
+        const ctx = canvas.getContext('2d');
+        const container = document.getElementById('canvasContainer');
+
+        const playPauseBtn = document.getElementById('playPauseBtn');
+        const playIcon = document.getElementById('playIcon');
+        const playBtnText = document.getElementById('playBtnText');
+        const resetBtn = document.getElementById('resetBtn');
+        const speedSlider = document.getElementById('speedSlider');
+        const speedValue = document.getElementById('speedValue');
+        const layerSlider = document.getElementById('layerSlider');
+        const layerCountLabel = document.getElementById('layerCountLabel');
+        const infillSlider = document.getElementById('infillSlider');
+        const infillLabel = document.getElementById('infillLabel');
+        const progressScrubber = document.getElementById('progressScrubber');
+        const toggleLabelsBtn = document.getElementById('toggleLabelsBtn');
+
+        const statusDot = document.getElementById('statusDot');
+        const statusText = document.getElementById('statusText');
+        const heatingOverlay = document.getElementById('heatingOverlay');
+        const nozzleTempEl = document.getElementById('nozzleTemp');
+        const nozzleBar = document.getElementById('nozzleBar');
+        const bedTempEl = document.getElementById('bedTemp');
+        const bedBar = document.getElementById('bedBar');
+        const coordXEl = document.getElementById('coordX');
+        const coordYEl = document.getElementById('coordY');
+        const coordZEl = document.getElementById('coordZ');
+        const layerDisplay = document.getElementById('layerDisplay');
+        const progressDisplay = document.getElementById('progressDisplay');
+        const scrubberText = document.getElementById('scrubberText');
+        const gcodeContainer = document.getElementById('gcodeContainer');
+        const canvasModelName = document.getElementById('canvasModelName');
+
+        // === SİMÜLASYON DURUMU ===
+        const state = {
+            isPlaying: false,
+            isHeating: false,
+            showLabels: true,
+            model: 'cube', // 'cube', 'pyramid', 'cylinder'
+            totalLayers: 12,
+            infill: 20,
+            speed: 2.0,
+            
+            // Sıcaklıklar
+            nozzleTemp: 25,
+            targetNozzleTemp: 200,
+            bedTemp: 24,
+            targetBedTemp: 60,
+
+            // İlerleme
+            segments: [], // Tüm baskı yolu segmentleri
+            currentSegmentIndex: 0,
+            segmentProgress: 0, // 0 ile 1 arası
+            totalSegments: 0,
+
+            // Mevcut Nozul Pozisyonu (Tabla merkezi 0,0, aralık -60 ile +60)
+            pos: { x: 0, y: 0, z: 35 },
+            spoolAngle: 0,
+            lastGcodeIndex: -1
+        };
+
+        // Model İsimleri
+        const modelNames = {
+            cube: 'Kalibrasyon Küpü',
+            pyramid: 'Mısır Piramidi',
+            cylinder: 'Silindirik Kupa'
+        };
+
+        // === 3D İZOMETRİK İZDÜŞÜM ===
+        // (x, y, z) koordinatlarını 2D canvas ekranına çevirir
+        function project(x, y, z, width, height) {
+            const scale = Math.min(width, height) / 280;
+            const originX = width * 0.5;
+            const originY = height * 0.72;
+
+            // İzometrik açılar (yaklaşık 30 derece)
+            const isoX = (x - y) * Math.cos(Math.PI / 6);
+            const isoY = (x + y) * Math.sin(Math.PI / 6) - z * 1.15;
+
+            return {
+                x: originX + isoX * scale,
+                y: originY + isoY * scale,
+                scale: scale
+            };
+        }
+
+        // === G-CODE VE YOL OLUŞTURUCU ===
+        function generatePrintPath() {
+            const segments = [];
+            const layers = state.totalLayers;
+            const layerHeight = 60 / layers; // Toplam yükseklik 60 birim
+            const infillDensity = state.infill; // 0, 20, 40, 60, 80, 100
+
+            for (let l = 0; l < layers; l++) {
+                const z = (l + 1) * layerHeight;
+                const progressRatio = l / Math.max(1, layers - 1);
+
+                let outerPoints = [];
+
+                if (state.model === 'cube') {
+                    const s = 38;
+                    outerPoints = [
+                        { x: -s, y: -s }, { x: s, y: -s },
+                        { x: s, y: s }, { x: -s, y: s }, { x: -s, y: -s }
+                    ];
+                } else if (state.model === 'pyramid') {
+                    const s = 42 * (1 - progressRatio * 0.88);
+                    outerPoints = [
+                        { x: -s, y: -s }, { x: s, y: -s },
+                        { x: s, y: s }, { x: -s, y: s }, { x: -s, y: -s }
+                    ];
+                } else if (state.model === 'cylinder') {
+                    const r = 34;
+                    const steps = 20;
+                    for (let i = 0; i <= steps; i++) {
+                        const a = (i / steps) * Math.PI * 2;
+                        outerPoints.push({ x: Math.cos(a) * r, y: Math.sin(a) * r });
+                    }
+                }
+
+                // Dış Duvar (Perimeter)
+                for (let i = 0; i < outerPoints.length - 1; i++) {
+                    segments.push({
+                        x1: outerPoints[i].x, y1: outerPoints[i].y,
+                        x2: outerPoints[i + 1].x, y2: outerPoints[i + 1].y,
+                        z: z, layer: l + 1, type: 'wall',
+                        gcode: `G1 X${(outerPoints[i+1].x + 100).toFixed(1)} Y${(outerPoints[i+1].y + 100).toFixed(1)} Z${(z * 0.25).toFixed(2)} E${((l * 10 + i) * 0.4).toFixed(2)}`
+                    });
+                }
+
+                // Dolgu (Infill) - Sadece küp ve piramitte veya kupanın tabanında
+                const isSolidLayer = (l === 0 || (state.model !== 'cylinder' && l === layers - 1));
+                const effectiveInfill = isSolidLayer ? 80 : (state.model === 'cylinder' && l > 1 ? 0 : infillDensity);
+
+                if (effectiveInfill > 0) {
+                    const step = Math.max(6, 26 - (effectiveInfill / 100) * 18);
+                    const s = state.model === 'pyramid' ? 40 * (1 - progressRatio * 0.88) : (state.model === 'cylinder' ? 28 : 34);
+                    
+                    if (s > 5) {
+                        const dir = l % 2 === 0;
+                        let toggle = false;
+                        for (let offset = -s + 4; offset < s - 4; offset += step) {
+                            const p1 = dir ? { x: -s + 2, y: offset } : { x: offset, y: -s + 2 };
+                            const p2 = dir ? { x: s - 2, y: offset } : { x: offset, y: s - 2 };
+                            
+                            // Silindir tabanı için daire içine kırp
+                            if (state.model === 'cylinder') {
+                                const d = Math.sqrt(Math.max(0, s * s - offset * offset));
+                                if (dir) { p1.x = -d; p2.x = d; } else { p1.y = -d; p2.y = d; }
+                            }
+
+                            segments.push({
+                                x1: toggle ? p2.x : p1.x, y1: toggle ? p2.y : p1.y,
+                                x2: toggle ? p1.x : p2.x, y2: toggle ? p1.y : p2.y,
+                                z: z, layer: l + 1, type: 'infill',
+                                gcode: `G1 X${(p2.x + 100).toFixed(1)} Y${(p2.y + 100).toFixed(1)} E${((l * 10) * 0.5).toFixed(2)} ; INFILL`
+                            });
+                            toggle = !toggle;
+                        }
+                    }
+                }
+            }
+
+            state.segments = segments;
+            state.totalSegments = segments.length;
+        }
+
+        // === G-CODE LOG EKLEME ===
+        function addGcodeLog(text, colorClass = 'text-gray-300') {
+            const div = document.createElement('div');
+            div.className = `${colorClass} leading-relaxed whitespace-nowrap`;
+            div.textContent = text;
+            gcodeContainer.appendChild(div);
+            
+            // Çok fazla satır birikmesini önle
+            while (gcodeContainer.children.length > 40) {
+                gcodeContainer.removeChild(gcodeContainer.firstChild);
+            }
+            gcodeContainer.scrollTop = gcodeContainer.scrollHeight;
+        }
+
+        // === CANVAS BOYUTLANDIRMA ===
+        function resizeCanvas() {
+            const rect = container.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        window.addEventListener('resize', resizeCanvas);
+
+        // === ÇİZİM FONKSİYONLARI ===
+        function drawLine3D(x1, y1, z1, x2, y2, z2, color, width, w, h) {
+            const p1 = project(x1, y1, z1, w, h);
+            const p2 = project(x2, y2, z2, w, h);
+            ctx.beginPath();
+            ctx.moveTo(p1.x, p1.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.strokeStyle = color;
+            ctx.lineWidth = width;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+        }
+
+        function drawLabel(text, x, y, z, w, h, align = 'left', offsetX = 0, offsetY = 0) {
+            if (!state.showLabels) return;
+            const p = project(x, y, z, w, h);
+            const lx = p.x + offsetX;
+            const ly = p.y + offsetY;
+
+            ctx.font = '500 11px Inter, sans-serif';
+            const metrics = ctx.measureText(text);
+            const padX = 8;
+            const boxW = metrics.width + padX * 2;
+            const boxH = 22;
+            const bx = align === 'right' ? lx - boxW : (align === 'center' ? lx - boxW / 2 : lx);
+
+            // Bağlantı çizgisi
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(lx, ly);
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.5)';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+
+            // Nokta
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
+            ctx.fillStyle = '#38bdf8';
+            ctx.fill();
+
+            // Etiket kutusu
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.4)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.roundRect(bx, ly - boxH / 2, boxW, boxH, 6);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#e0f2fe';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(text, bx + padX, ly);
+        }
+
+        function drawPrinter() {
+            const w = container.clientWidth;
+            const h = container.clientHeight;
+            ctx.clearRect(0, 0, w, h);
+
+            // 1. Isıtmalı Baskı Tablası (Heated Bed)
+            const bedSize = 75;
+            const bedCorners = [
+                project(-bedSize, -bedSize, 0, w, h),
+                project(bedSize, -bedSize, 0, w, h),
+                project(bedSize, bedSize, 0, w, h),
+                project(-bedSize, bedSize, 0, w, h)
+            ];
+
+            // Tabla gölgesi/kalınlığı
+            ctx.fillStyle = '#1e293b';
+            ctx.beginPath();
+            ctx.moveTo(bedCorners[1].x, bedCorners[1].y);
+            ctx.lineTo(bedCorners[2].x, bedCorners[2].y);
+            ctx.lineTo(bedCorners[2].x, bedCorners[2].y + 8);
+            ctx.lineTo(bedCorners[1].x, bedCorners[1].y + 8);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath();
+            ctx.moveTo(bedCorners[2].x, bedCorners[2].y);
+            ctx.lineTo(bedCorners[3].x, bedCorners[3].y);
+            ctx.lineTo(bedCorners[3].x, bedCorners[3].y + 8);
+            ctx.lineTo(bedCorners[2].x, bedCorners[2].y + 8);
+            ctx.closePath();
+            ctx.fill();
+
+            // Tabla üst yüzeyi (Isındıkça kırmızımsı parlar)
+            const heatRatio = Math.max(0, (state.bedTemp - 24) / (state.targetBedTemp - 24));
+            ctx.fillStyle = `rgba(${30 + heatRatio * 45}, ${41 - heatRatio * 10}, ${59 - heatRatio * 20}, 0.95)`;
+            ctx.strokeStyle = heatRatio > 0.3 ? `rgba(239, 68, 68, ${0.4 + heatRatio * 0.5})` : '#334155';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(bedCorners[0].x, bedCorners[0].y);
+            bedCorners.slice(1).forEach(p => ctx.lineTo(p.x, p.y));
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Tabla Izgarası
+            ctx.lineWidth = 0.7;
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.15)';
+            for (let g = -60; g <= 60; g += 20) {
+                drawLine3D(g, -bedSize, 0, g, bedSize, 0, 'rgba(148, 163, 184, 0.18)', 0.7, w, h);
+                drawLine3D(-bedSize, g, 0, bedSize, g, 0, 'rgba(148, 163, 184, 0.18)', 0.7, w, h);
+            }
+
+            // 2. Z-Ekseni Dikey Çerçeve Direkleri
+            const frameX = 88;
+            const frameHeight = 115;
+            drawLine3D(-frameX, -frameX, -10, -frameX, -frameX, frameHeight, '#475569', 7, w, h);
+            drawLine3D(frameX, -frameX, -10, frameX, -frameX, frameHeight, '#475569', 7, w, h);
+            // Üst köprü kirişi
+            drawLine3D(-frameX, -frameX, frameHeight, frameX, -frameX, frameHeight, '#64748b', 6, w, h);
+
+            // 3. Filament Makarası (Sol üst direğe monte)
+            const spoolP = project(-frameX - 18, -frameX, frameHeight - 15, w, h);
+            ctx.save();
+            ctx.translate(spoolP.x, spoolP.y);
+            ctx.rotate(state.spoolAngle);
+            ctx.beginPath();
+            ctx.arc(0, 0, 18 * spoolP.scale, 0, Math.PI * 2);
+            ctx.fillStyle = '#0f172a';
+            ctx.fill();
+            ctx.lineWidth = 3 * spoolP.scale;
+            ctx.strokeStyle = '#38bdf8';
+            ctx.stroke();
+            // Makara telleri
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 1.5;
+            for (let i = 0; i < 3; i++) {
+                const a = (i / 3) * Math.PI * 2;
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.lineTo(Math.cos(a) * 16 * spoolP.scale, Math.sin(a) * 16 * spoolP.scale);
+                ctx.stroke();
+            }
+            ctx.restore();
+
+            // 4. Katman Katman Basılmış Model (Filament İzleri)
+            const maxIdx = Math.min(state.currentSegmentIndex, state.totalSegments);
+            for (let i = 0; i < maxIdx; i++) {
+                const seg = state.segments[i];
+                // Yeni katmanlar parlak mavi, soğumuş alt katmanlar daha koyu ton
+                const distFromCurrent = maxIdx - i;
+                const isCooling = distFromCurrent < 15;
+                const color = seg.type === 'infill' 
+                    ? (isCooling ? '#fb923c' : '#0284c7') 
+                    : (isCooling ? '#f97316' : '#38bdf8');
+                const lw = seg.type === 'infill' ? 1.8 : 2.6;
+                drawLine3D(seg.x1, seg.y1, seg.z, seg.x2, seg.y2, seg.z, color, lw, w, h);
+            }
+
+            // Aktif çizilmekte olan segment
+            if (state.currentSegmentIndex < state.totalSegments && state.segmentProgress > 0) {
+                const seg = state.segments[state.currentSegmentIndex];
+                const curX = seg.x1 + (seg.x2 - seg.x1) * state.segmentProgress;
+                const curY = seg.y1 + (seg.y2 - seg.y1) * state.segmentProgress;
+                drawLine3D(seg.x1, seg.y1, seg.z, curX, curY, seg.z, '#fdba74', 3.0, w, h);
+            }
+
+            // 5. Hareketli X-Y Köprü Rayı (Gantry)
+            const gantryZ = state.pos.z + 18;
+            // X rayı
+            drawLine3D(-frameX, state.pos.y, gantryZ, frameX, state.pos.y, gantryZ, '#94a3b8', 4, w, h);
+            // Y ekseni bağlantı blokları
+            drawLine3D(-frameX, -frameX, gantryZ, -frameX, frameX, gantryZ, '#334155', 3, w, h);
+            drawLine3D(frameX, -frameX, gantryZ, frameX, frameX, gantryZ, '#334155', 3, w, h);
+
+            // 6. Filament İp Çizgisi (Makaradan Nozula)
+            const nozTop = project(state.pos.x, state.pos.y, gantryZ + 14, w, h);
+            ctx.beginPath();
+            ctx.moveTo(spoolP.x, spoolP.y - 12 * spoolP.scale);
+            ctx.quadraticCurveTo(spoolP.x + 40, spoolP.y - 60, nozTop.x, nozTop.y);
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.85)';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // 7. Ekstrüder / Baskı Kafası & Nozul (Hotend)
+            const nozBase = project(state.pos.x, state.pos.y, state.pos.z, w, h);
+            const nozHead = project(state.pos.x, state.pos.y, gantryZ, w, h);
+
+            // Baskı kafası gövdesi
+            ctx.fillStyle = '#1e293b';
+            ctx.strokeStyle = '#64748b';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.roundRect(nozHead.x - 10, nozHead.y - 12, 20, 22, 4);
+            ctx.fill();
+            ctx.stroke();
+
+            // Isınan Nozul Ucu (Sıcaklığa göre renk değiştirir)
+            const nozHeat = Math.max(0, (state.nozzleTemp - 25) / (state.targetNozzleTemp - 25));
+            const nozColor = nozHeat > 0.5 ? '#f97316' : (nozHeat > 0.1 ? '#eab308' : '#94a3b8');
+            
+            ctx.fillStyle = nozColor;
+            ctx.beginPath();
+            ctx.moveTo(nozHead.x - 5, nozHead.y + 10);
+            ctx.lineTo(nozHead.x + 5, nozHead.y + 10);
+            ctx.lineTo(nozBase.x, nozBase.y);
+            ctx.closePath();
+            ctx.fill();
+
+            // Nozul parıltısı (sıcakken)
+            if (nozHeat > 0.6 && state.isPlaying && !state.isHeating) {
+                ctx.beginPath();
+                ctx.arc(nozBase.x, nozBase.y, 6, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(249, 115, 22, 0.35)';
+                ctx.fill();
+            }
+
+            // 8. Bilgi Etiketleri (Tooltips)
+            drawLabel('Filament Makarası', -frameX - 18, -frameX, frameHeight - 15, w, h, 'right', -26, -10);
+            drawLabel('Nozul (Hotend)', state.pos.x, state.pos.y, state.pos.z + 2, w, h, 'left', 26, -12);
+            drawLabel('Isıtmalı Tabla', bedSize, bedSize * 0.4, 0, w, h, 'left', 22, 10);
+            drawLabel('Z Ekseni Rayı', frameX, -frameX, frameHeight * 0.6, w, h, 'left', 20, -10);
+        }
+
+        // === ANA ANİMASYON DÖNGÜSÜ ===
+        let lastTime = 0;
+        function loop(timestamp) {
+            if (!lastTime) lastTime = timestamp;
+            const dt = (timestamp - lastTime) / 1000;
+            lastTime = timestamp;
+
+            if (state.isPlaying) {
+                if (state.isHeating) {
+                    // Isınma aşaması simülasyonu
+                    state.nozzleTemp = Math.min(state.targetNozzleTemp, state.nozzleTemp + 75 * dt * Math.max(1, state.speed * 0.6));
+                    state.bedTemp = Math.min(state.targetBedTemp, state.bedTemp + 22 * dt * Math.max(1, state.speed * 0.6));
+
+                    if (state.nozzleTemp >= state.targetNozzleTemp && state.bedTemp >= state.targetBedTemp) {
+                        state.isHeating = false;
+                        heatingOverlay.classList.add('hidden');
+                        statusDot.className = 'w-2 h-2 rounded-full bg-sky-400 animate-pulse';
+                        statusText.textContent = 'Yazdırılıyor...';
+                        addGcodeLog('M109 S200 ; Nozul sıcaklığına ulaşıldı', 'text-orange-400');
+                        addGcodeLog('G28 ; Eksenler sıfırlandı (Homing)', 'text-emerald-400');
+                    }
+                } else {
+                    // Baskı aşaması
+                    const segSpeed = 4.5 * state.speed * dt;
+                    state.segmentProgress += segSpeed;
+
+                    while (state.segmentProgress >= 1 && state.currentSegmentIndex < state.totalSegments) {
+                        state.segmentProgress -= 1;
+                        state.currentSegmentIndex++;
+                    }
+
+                    if (state.currentSegmentIndex >= state.totalSegments) {
+                        state.currentSegmentIndex = state.totalSegments;
+                        state.segmentProgress = 0;
+                        state.isPlaying = false;
+                        updatePlayButtonUI();
+                        statusDot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+                        statusText.textContent = 'Baskı Tamamlandı';
+                        addGcodeLog('M104 S0 ; Isıtıcılar kapatıldı', 'text-emerald-400');
+                        addGcodeLog('; Baskı başarıyla tamamlandı!', 'text-sky-400 font-semibold');
+                    } else {
+                        const seg = state.segments[state.currentSegmentIndex];
+                        state.pos.x = seg.x1 + (seg.x2 - seg.x1) * state.segmentProgress;
+                        state.pos.y = seg.y1 + (seg.y2 - seg.y1) * state.segmentProgress;
+                        state.pos.z = seg.z;
+                        state.spoolAngle += dt * 1.5 * state.speed;
+
+                        if (state.currentSegmentIndex !== state.lastGcodeIndex && state.currentSegmentIndex % 2 === 0) {
+                            addGcodeLog(seg.gcode, seg.type === 'infill' ? 'text-sky-300/80' : 'text-gray-300');
+                            state.lastGcodeIndex = state.currentSegmentIndex;
+                        }
+                    }
+                }
+            }
+
+            updateUI();
+            drawPrinter();
+            requestAnimationFrame(loop);
+        }
+
+        function updateUI() {
+            // Sıcaklıklar
+            nozzleTempEl.textContent = Math.round(state.nozzleTemp);
+            nozzleBar.style.width = `${Math.min(100, (state.nozzleTemp / state.targetNozzleTemp) * 100)}%`;
+            bedTempEl.textContent = Math.round(state.bedTemp);
+            bedBar.style.width = `${Math.min(100, (state.bedTemp / state.targetBedTemp) * 100)}%`;
+
+            // Koordinatlar (Merkezden offsetli 100,100)
+            coordXEl.textContent = (state.pos.x + 100).toFixed(1);
+            coordYEl.textContent = (state.pos.y + 100).toFixed(1);
+            coordZEl.textContent = (state.pos.z * 0.25).toFixed(2);
+
+            // İlerleme
+            const pct = state.totalSegments > 0 ? Math.min(100, ((state.currentSegmentIndex + state.segmentProgress) / state.totalSegments) * 100) : 0;
+            progressDisplay.textContent = `${Math.round(pct)}%`;
+            progressScrubber.value = pct;
+
+            const currentSeg = state.segments[Math.min(state.currentSegmentIndex, state.totalSegments - 1)];
+            const currentLayer = state.currentSegmentIndex === 0 && !state.isPlaying ? 0 : (currentSeg ? currentSeg.layer : state.totalLayers);
+            layerDisplay.textContent = `Katman: ${currentLayer} / ${state.totalLayers}`;
+            scrubberText.textContent = currentLayer === 0 ? 'Süreç Başlangıcı' : `Katman ${currentLayer} inceleniyor`;
+        }
+
+        function updatePlayButtonUI() {
+            if (state.isPlaying) {
+                playBtnText.textContent = 'Duraklat';
+                playIcon.setAttribute('data-lucide', 'pause');
+                playPauseBtn.classList.replace('bg-sky-500', 'bg-amber-500');
+                playPauseBtn.classList.replace('hover:bg-sky-400', 'hover:bg-amber-400');
+            } else {
+                playBtnText.textContent = state.currentSegmentIndex >= state.totalSegments ? 'Tekrar Başlat' : 'Başlat';
+                playIcon.setAttribute('data-lucide', 'play');
+                playPauseBtn.classList.replace('bg-amber-500', 'bg-sky-500');
+                playPauseBtn.classList.replace('hover:bg-amber-400', 'hover:bg-sky-400');
+            }
+            lucide.createIcons();
+        }
+
+        function resetSimulation() {
+            state.isPlaying = false;
+            state.isHeating = false;
+            state.currentSegmentIndex = 0;
+            state.segmentProgress = 0;
+            state.nozzleTemp = 25;
+            state.bedTemp = 24;
+            state.pos = { x: 0, y: 0, z: 35 };
+            state.lastGcodeIndex = -1;
+            heatingOverlay.classList.add('hidden');
+            statusDot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+            statusText.textContent = 'Hazır';
+            gcodeContainer.innerHTML = '<div class="text-gray-500">; Simülasyon sıfırlandı. Başlatmak için tıklayın.</div>';
+            generatePrintPath();
+            updatePlayButtonUI();
+            updateUI();
+        }
+
+        // === ETKİLEŞİM DİNLEYİCİLERİ ===
+        playPauseBtn.addEventListener('click', () => {
+            if (state.currentSegmentIndex >= state.totalSegments) {
+                resetSimulation();
+            }
+            state.isPlaying = !state.isPlaying;
+
+            if (state.isPlaying && state.currentSegmentIndex === 0 && state.nozzleTemp < state.targetNozzleTemp) {
+                state.isHeating = true;
+                heatingOverlay.classList.remove('hidden');
+                statusDot.className = 'w-2 h-2 rounded-full bg-orange-400 animate-ping';
+                statusText.textContent = 'Isınıyor...';
+                gcodeContainer.innerHTML = '';
+                addGcodeLog('M140 S60 ; Tabla ısıtma başlatıldı', 'text-red-400');
+                addGcodeLog('M104 S200 ; Nozul ısıtma başlatıldı', 'text-orange-400');
+            } else if (state.isPlaying) {
+                statusDot.className = 'w-2 h-2 rounded-full bg-sky-400 animate-pulse';
+                statusText.textContent = 'Yazdırılıyor...';
+            } else {
+                statusDot.className = 'w-2 h-2 rounded-full bg-amber-400';
+                statusText.textContent = 'Duraklatıldı';
+            }
+            updatePlayButtonUI();
+        });
+
+        resetBtn.addEventListener('click', resetSimulation);
+
+        speedSlider.addEventListener('input', (e) => {
+            state.speed = parseFloat(e.target.value);
+            speedValue.textContent = `${state.speed.toFixed(1)}x`;
+        });
+
+        layerSlider.addEventListener('input', (e) => {
+            state.totalLayers = parseInt(e.target.value);
+            layerCountLabel.textContent = `${state.totalLayers} Katman`;
+            resetSimulation();
+        });
+
+        infillSlider.addEventListener('input', (e) => {
+            state.infill = parseInt(e.target.value);
+            infillLabel.textContent = `${state.infill}%`;
+            resetSimulation();
+        });
+
+        document.querySelectorAll('.model-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.model-btn').forEach(b => {
+                    b.className = 'model-btn px-2 py-2 rounded-lg text-xs font-medium border transition-all bg-gray-800 border-gray-700 text-gray-400 hover:bg-gray-700';
+                });
+                btn.className = 'model-btn px-2 py-2 rounded-lg text-xs font-medium border transition-all bg-sky-500/20 border-sky-500 text-sky-300';
+                state.model = btn.dataset.model;
+                canvasModelName.textContent = `Model: ${modelNames[state.model]}`;
+                resetSimulation();
+            });
+        });
+
+        progressScrubber.addEventListener('input', (e) => {
+            const pct = parseFloat(e.target.value) / 100;
+            state.isPlaying = false;
+            state.isHeating = false;
+            heatingOverlay.classList.add('hidden');
+            state.nozzleTemp = state.targetNozzleTemp;
+            state.bedTemp = state.targetBedTemp;
+            
+            const targetIdx = Math.floor(pct * state.totalSegments);
+            state.currentSegmentIndex = Math.min(targetIdx, state.totalSegments - 1);
+            state.segmentProgress = 0;
+
+            if (state.segments[state.currentSegmentIndex]) {
+                const seg = state.segments[state.currentSegmentIndex];
+                state.pos = { x: seg.x1, y: seg.y1, z: seg.z };
+            }
+            updatePlayButtonUI();
+            updateUI();
+        });
+
+        toggleLabelsBtn.addEventListener('click', () => {
+            state.showLabels = !state.showLabels;
+            toggleLabelsBtn.classList.toggle('opacity-50', !state.showLabels);
+        });
+
+        // Başlangıç
+        resizeCanvas();
+        generatePrintPath();
+        updateUI();
+        requestAnimationFrame(loop);
+    </script>
+</body>
+</html>
