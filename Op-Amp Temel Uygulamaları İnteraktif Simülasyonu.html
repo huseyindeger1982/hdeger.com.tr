@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Op-Amp Temel Uygulamaları İnteraktif Simülasyonu</title>
+  <style>
+    /* Genel Tasarım Değişkenleri (Koyu Mühendislik Teması - Varsayılan) */
+    :root {
+      --bg: #0b1120;
+      --bg-elevated: #111827;
+      --card: #161f33;
+      --card-border: #27354f;
+      --text: #e2e8f0;
+      --text-muted: #94a3b8;
+      --vin-color: #14b8a6;   /* Teal / Yeşil - Giriş */
+      --vout-color: #ec4899;  /* Magenta / Pembe - Çıkış */
+      --vref-color: #f59e0b;  /* Amber - Referans */
+      --grid-color: rgba(148, 163, 184, 0.14);
+      --axis-color: rgba(226, 232, 240, 0.38);
+      --input-bg: #0f172a;
+      --accent: #38bdf8;
+      --warn-bg: rgba(245, 158, 11, 0.12);
+      --warn-border: rgba(245, 158, 11, 0.45);
+      --warn-text: #fcd34d;
+      --scope-bg: #070d19;
+      --wire: #cbd5e1;
+      --opamp-fill: #1e293b;
+      --opamp-stroke: #38bdf8;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Açık Mühendislik Teması */
+    body.light {
+      --bg: #f1f5f9;
+      --bg-elevated: #ffffff;
+      --card: #ffffff;
+      --card-border: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --vin-color: #0d9488;
+      --vout-color: #db2777;
+      --vref-color: #d97706;
+      --grid-color: rgba(15, 23, 42, 0.1);
+      --axis-color: rgba(15, 23, 42, 0.45);
+      --input-bg: #f8fafc;
+      --accent: #0284c7;
+      --warn-bg: rgba(245, 158, 11, 0.12);
+      --warn-border: rgba(217, 119, 6, 0.5);
+      --warn-text: #92400e;
+      --scope-bg: #f8fafc;
+      --wire: #1e293b;
+      --opamp-fill: #e0f2fe;
+      --opamp-stroke: #0284c7;
+      --shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* Üst Başlık ve Lejant */
+    .header {
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--card-border);
+      padding: 1.75rem 1.25rem 1.5rem;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(8px);
+    }
+
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .title-group h1 {
+      font-size: clamp(1.35rem, 2.5vw, 1.9rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .title-group p {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      margin-top: 0.2rem;
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem 1.25rem;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1rem;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      padding: 0.5rem 0.9rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .swatch {
+      width: 16px;
+      height: 4px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .swatch.vin { background: var(--vin-color); }
+    .swatch.vout { background: var(--vout-color); }
+    .swatch.vref {
+      background: repeating-linear-gradient(
+        to right,
+        var(--vref-color) 0,
+        var(--vref-color) 5px,
+        transparent 5px,
+        transparent 8px
+      );
+    }
+
+    .theme-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--card-border);
+      padding: 0.5rem 0.95rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .theme-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Ana Konteyner */
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4rem;
+      display: flex;
+      flex-direction: column;
+      gap: 2.25rem;
+    }
+
+    /* Her Devre Kartı */
+    .circuit-card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 1.15rem 1.5rem;
+      border-bottom: 1px solid var(--card-border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      background: rgba(56, 189, 248, 0.04);
+    }
+
+    .card-header h2 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #0b1120;
+      font-size: 0.9rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .card-subtitle {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    /* İki Sütunlu Yerleşim (Sol Kontrol / Sağ Şema + Osiloskop) */
+    .card-body {
+      display: grid;
+      grid-template-columns: 330px 1fr;
+      gap: 0;
+    }
+
+    @media (max-width: 960px) {
+      .card-body {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .controls-panel {
+      padding: 1.35rem 1.5rem;
+      border-right: 1px solid var(--card-border);
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      background: rgba(0, 0, 0, 0.06);
+    }
+
+    @media (max-width: 960px) {
+      .controls-panel {
+        border-right: none;
+        border-bottom: 1px solid var(--card-border);
+      }
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .control-label span.unit {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .input-row {
+      display: grid;
+      grid-template-columns: 1fr 84px;
+      gap: 0.65rem;
+      align-items: center;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      background: var(--input-bg);
+      color: var(--text);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 0.42rem 0.55rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    input[type="number"]:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+    }
+
+    .reset-btn {
+      margin-top: 0.25rem;
+      padding: 0.55rem 0.9rem;
+      border-radius: 9px;
+      border: 1px solid var(--card-border);
+      background: transparent;
+      color: var(--text);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .reset-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    /* Formül ve Hesaplanan Değerler Kutusu */
+    .formula-box {
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 0.85rem 1rem;
+      margin-top: auto;
+    }
+
+    .formula-title {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 0.3rem;
+      font-weight: 700;
+    }
+
+    .formula-eq {
+      font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 0.6rem;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.45rem 0.75rem;
+      font-size: 0.82rem;
+    }
+
+    .metric-item {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .metric-item .m-label {
+      color: var(--text-muted);
+      font-size: 0.74rem;
+    }
+
+    .metric-item .m-val {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+
+    .clip-alert {
+      margin-top: 0.55rem;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--vout-color);
+      display: none;
+    }
+
+    .clip-alert.active {
+      display: block;
+    }
+
+    /* Sağ Panel: Şema + Osiloskop */
+    .visual-panel {
+      padding: 1.35rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+    }
+
+    .visual-top {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.1rem;
+    }
+
+    .schematic-box {
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 0.75rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 165px;
+    }
+
+    .schematic-box svg {
+      width: 100%;
+      max-width: 440px;
+      height: auto;
+    }
+
+    .scope-box {
+      background: var(--scope-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 0.65rem;
+      position: relative;
+    }
+
+    .scope-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-bottom: 0.4rem;
+      padding: 0 0.25rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    canvas.scope-canvas {
+      width: 100%;
+      height: 230px;
+      display: block;
+      border-radius: 8px;
+    }
+
+    /* Bilgi / Hata Düzeltme Notu */
+    .info-note {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      border-radius: 12px;
+      padding: 0.8rem 1rem;
+      font-size: 0.86rem;
+      line-height: 1.45;
+    }
+
+    .info-note strong {
+      font-weight: 700;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      padding-bottom: 2rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Üst Başlık ve Sabit Lejant -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="title-group">
+        <h1>Op-Amp Temel Uygulamaları İnteraktif Simülasyonu</h1>
+        <p>Gerçek zamanlı devre parametreleri, doğru işaret/faz analizi ve ±Vcc doyma (kırpılma) görselleştirmesi</p>
+      </div>
+      <div class="header-controls">
+        <div class="legend" aria-label="Sinyal Renk Lejantı">
+          <span class="legend-item"><span class="swatch vin"></span>Giriş Sinyali (V<sub>in</sub>)</span>
+          <span class="legend-item"><span class="swatch vout"></span>Çıkış Sinyali (V<sub>out</sub>)</span>
+          <span class="legend-item"><span class="swatch vref"></span>Referans (V<sub>ref</sub>)</span>
+        </div>
+        <button id="themeToggle" class="theme-btn" type="button">☀️ Açık Tema</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" id="app"></main>
+
+  <footer>
+    İnteraktif Analog Elektronik Simülasyonu — Tüm hesaplamalar ve dalga şekilleri tarayıcıda gerçek zamanlı olarak oluşturulur.
+  </footer>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* -----------------------------
+         Tema Değiştirici (Koyu / Açık)
+      ------------------------------ */
+      const themeBtn = document.getElementById("themeToggle");
+      themeBtn.addEventListener("click", () => {
+        const isLight = document.body.classList.toggle("light");
+        themeBtn.textContent = isLight ? "🌙 Koyu Tema" : "☀️ Açık Tema";
+        drawAll();
+      });
+
+      /* -----------------------------
+         Yardımcı Fonksiyonlar
+      ------------------------------ */
+      function clamp(val, min, max) {
+        return Math.max(min, Math.min(max, val));
+      }
+
+      function fmt(num, digits = 2) {
+        if (!Number.isFinite(num)) return "—";
+        return Number(num.toFixed(digits)).toString();
+      }
+
+      /* SVG Ortak Stil Değerleri */
+      function svgStyles() {
+        return `
+          <style>
+            .w { stroke: var(--wire); stroke-width: 2.2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+            .tri { fill: var(--opamp-fill); stroke: var(--opamp-stroke); stroke-width: 2.4; stroke-linejoin: round; }
+            .txt { fill: var(--text); font-family: -apple-system, sans-serif; font-size: 13px; font-weight: 700; }
+            .txt-sm { fill: var(--text-muted); font-family: -apple-system, sans-serif; font-size: 11px; font-weight: 600; }
+            .plus { fill: #ef4444; font-family: monospace; font-size: 16px; font-weight: 800; }
+            .minus { fill: #38bdf8; font-family: monospace; font-size: 17px; font-weight: 800; }
+            .dot { fill: var(--wire); }
+          </style>
+        `;
+      }
+
+      /* Direnç SVG Sembolü (Yatay) */
+      function resistorH(x, y, label, labelOffsetY = -12) {
+        return `
+          <path class="w" d="M ${x} ${y} l 6 -7 l 8 14 l 8 -14 l 8 14 l 8 -14 l 6 7" />
+          <text class="txt" x="${x + 22}" y="${y + labelOffsetY}" text-anchor="middle">${label}</text>
+        `;
+      }
+
+      /* Kondansatör SVG Sembolü (Yatay) */
+      function capacitorH(x, y, label, labelOffsetY = -14) {
+        return `
+          <line class="w" x1="${x}" y1="${y}" x2="${x + 12}" y2="${y}" />
+          <line class="w" x1="${x + 12}" y1="${y - 12}" x2="${x + 12}" y2="${y + 12}" />
+          <line class="w" x1="${x + 20}" y1="${y - 12}" x2="${x + 20}" y2="${y + 12}" />
+          <line class="w" x1="${x + 20}" y1="${y}" x2="${x + 32}" y2="${y}" />
+          <text class="txt" x="${x + 16}" y="${y + labelOffsetY}" text-anchor="middle">${label}</text>
+        `;
+      }
+
+      /* Toprak Sembolü */
+      function ground(x, y) {
+        return `
+          <line class="w" x1="${x}" y1="${y}" x2="${x}" y2="${y + 10}" />
+          <line class="w" x1="${x - 10}" y1="${y + 10}" x2="${x + 10}" y2="${y + 10}" />
+          <line class="w" x1="${x - 6}" y1="${y + 15}" x2="${x + 6}" y2="${y + 15}" />
+          <line class="w" x1="${x - 2.5}" y1="${y + 20}" x2="${x + 2.5}" y2="${y + 20}" />
+        `;
+      }
+
+      /* -----------------------------
+         6 Devre Tanımı ve Varsayılanlar
+      ------------------------------ */
+      const circuits = [
+        {
+          id: "buffer",
+          num: 1,
+          title: "Buffer (Gerilim İzleyici / Tampon)",
+          subtitle: "Yüksek giriş empedansı, düşük çıkış empedansı • Birim kazanç",
+          formula: "V<sub>out</sub> = V<sub>in</sub>",
+          defaults: { vin: 3, freq: 1, vcc: 15 },
+          controls: [
+            { key: "vin", label: "Giriş Genliği (V<sub>in</sub>)", unit: "V", min: 0.5, max: 20, step: 0.5 },
+            { key: "freq", label: "Frekans (f)", unit: "Hz", min: 0.5, max: 5, step: 0.5 },
+            { key: "vcc", label: "Besleme (±V<sub>cc</sub>)", unit: "V", min: 3, max: 24, step: 1 }
+          ],
+          svg: () => `
+            <svg viewBox="0 0 420 155" aria-label="Buffer devre şeması">
+              ${svgStyles()}
+              <!-- Op-Amp -->
+              <polygon class="tri" points="165,30 165,110 255,70" />
+              <text class="plus" x="174" y="55">+</text>
+              <text class="minus" x="174" y="95">−</text>
+              <!-- Vin -->
+              <circle class="w" cx="70" cy="50" r="4" />
+              <text class="txt" x="58" y="55" text-anchor="end">Vin</text>
+              <line class="w" x1="74" y1="50" x2="165" y2="50" />
+              <!-- Geri besleme -->
+              <line class="w" x1="255" y1="70" x2="295" y2="70" />
+              <circle class="dot" cx="295" cy="70" r="3.5" />
+              <polyline class="w" points="295,70 295,128 135,128 135,90 165,90" />
+              <!-- Vout -->
+              <line class="w" x1="295" y1="70" x2="345" y2="70" />
+              <circle class="w" cx="349" cy="70" r="4" />
+              <text class="txt" x="360" y="75">Vout</text>
+            </svg>
+          `,
+          compute: (p) => {
+            const voutMaxIdeal = p.vin;
+            const clipped = voutMaxIdeal > p.vcc;
+            return {
+              metrics: [
+                { label: "Gerilim Kazancı (Aᵥ)", val: "1.00 (0°)" },
+                { label: "Çıkış Tepe (Vout_max)", val: fmt(Math.min(voutMaxIdeal, p.vcc)) + " V" }
+              ],
+              clipped,
+              vScale: Math.max(p.vcc, p.vin) * 1.12,
+              hasVref: false,
+              wave: (t) => {
+                const vin = p.vin * Math.sin(2 * Math.PI * p.freq * t);
+                const vout = clamp(vin, -p.vcc, p.vcc);
+                return { vin, vout };
+              }
+            };
+          }
+        },
+        {
+          id: "noninv",
+          num: 2,
+          title: "Evirmeyen Yükselteç (Non-Inverting Amplifier)",
+          subtitle: "Giriş ile aynı fazda (0°), direnç oranına bağlı yükseltme",
+          formula: "V<sub>out</sub> = (1 + R<sub>f</sub> / R<sub>g</sub>) · V<sub>in</sub>",
+          defaults: { vin: 2, rf: 10, rg: 10, freq: 1, vcc: 15 },
+          controls: [
+            { key: "vin", label: "Giriş Genliği (V<sub>in</sub>)", unit: "V", min: 0.2, max: 12, step: 0.2 },
+            { key: "rf", label: "Geri Besleme (R<sub>f</sub>)", unit: "kΩ", min: 1, max: 100, step: 1 },
+            { key: "rg", label: "Toprak Direnci (R<sub>g</sub>)", unit: "kΩ", min: 1, max: 100, step: 1 },
+            { key: "freq", label: "Frekans (f)", unit: "Hz", min: 0.5, max: 5, step: 0.5 },
+            { key: "vcc", label: "Besleme (±V<sub>cc</sub>)", unit: "V", min: 3, max: 24, step: 1 }
+          ],
+          svg: () => `
+            <svg viewBox="0 0 420 175" aria-label="Evirmeyen yükselteç devre şeması">
+              ${svgStyles()}
+              <polygon class="tri" points="165,25 165,105 255,65" />
+              <text class="plus" x="174" y="50">+</text>
+              <text class="minus" x="174" y="90">−</text>
+              <!-- Vin -->
+              <circle class="w" cx="70" cy="45" r="4" />
+              <text class="txt" x="58" y="50" text-anchor="end">Vin</text>
+              <line class="w" x1="74" y1="45" x2="165" y2="45" />
+              <!-- Rg ve Toprak -->
+              <polyline class="w" points="165,85 135,85 135,130" />
+              <circle class="dot" cx="135" cy="130" r="3.5" />
+              ${resistorH(75, 130, "Rg", -12)}
+              <line class="w" x1="119" y1="130" x2="135" y2="130" />
+              <polyline class="w" points="75,130 60,130 60,138" />
+              ${ground(60, 138)}
+              <!-- Rf -->
+              <line class="w" x1="135" y1="130" x2="195" y2="130" />
+              ${resistorH(195, 130, "Rf", -12)}
+              <polyline class="w" points="239,130 295,130 295,65" />
+              <!-- Çıkış -->
+              <line class="w" x1="255" y1="65" x2="345" y2="65" />
+              <circle class="dot" cx="295" cy="65" r="3.5" />
+              <circle class="w" cx="349" cy="65" r="4" />
+              <text class="txt" x="360" y="70">Vout</text>
+            </svg>
+          `,
+          compute: (p) => {
+            const av = 1 + p.rf / p.rg;
+            const voutMaxIdeal = av * p.vin;
+            const clipped = voutMaxIdeal > p.vcc;
+            return {
+              metrics: [
+                { label: "Gerilim Kazancı (Aᵥ)", val: fmt(av) + " (0°)" },
+                { label: "İdeal Vout_max", val: fmt(voutMaxIdeal) + " V" }
+              ],
+              clipped,
+              vScale: Math.max(p.vcc, p.vin) * 1.12,
+              hasVref: false,
+              wave: (t) => {
+                const vin = p.vin * Math.sin(2 * Math.PI * p.freq * t);
+                const vout = clamp(av * vin, -p.vcc, p.vcc);
+                return { vin, vout };
+              }
+            };
+          }
+        },
+        {
+          id: "inv",
+          num: 3,
+          title: "Eviren Yükselteç (Inverting Amplifier)",
+          subtitle: "Giriş ile 180° faz farkı (ters çevrilmiş çıkış)",
+          formula: "V<sub>out</sub> = −(R<sub>f</sub> / R<sub>in</sub>) · V<sub>in</sub>",
+          defaults: { vin: 2, rf: 20, rin: 10, freq: 1, vcc: 15 },
+          controls: [
+            { key: "vin", label: "Giriş Genliği (V<sub>in</sub>)", unit: "V", min: 0.2, max: 12, step: 0.2 },
+            { key: "rf", label: "Geri Besleme (R<sub>f</sub>)", unit: "kΩ", min: 1, max: 100, step: 1 },
+            { key: "rin", label: "Giriş Direnci (R<sub>in</sub>)", unit: "kΩ", min: 1, max: 100, step: 1 },
+            { key: "freq", label: "Frekans (f)", unit: "Hz", min: 0.5, max: 5, step: 0.5 },
+            { key: "vcc", label: "Besleme (±V<sub>cc</sub>)", unit: "V", min: 3, max: 24, step: 1 }
+          ],
+          svg: () => `
+            <svg viewBox="0 0 420 165" aria-label="Eviren yükselteç devre şeması">
+              ${svgStyles()}
+              <polygon class="tri" points="165,55 165,135 255,95" />
+              <text class="minus" x="174" y="80">−</text>
+              <text class="plus" x="174" y="120">+</text>
+              <!-- Vin ve Rin -->
+              <circle class="w" cx="55" cy="75" r="4" />
+              <text class="txt" x="45" y="80" text-anchor="end">Vin</text>
+              <line class="w" x1="59" y1="75" x2="78" y2="75" />
+              ${resistorH(78, 75, "Rin", -12)}
+              <line class="w" x1="122" y1="75" x2="165" y2="75" />
+              <circle class="dot" cx="142" cy="75" r="3.5" />
+              <!-- Rf -->
+              <polyline class="w" points="142,75 142,32 195,32" />
+              ${resistorH(195, 32, "Rf", -12)}
+              <polyline class="w" points="239,32 295,32 295,95" />
+              <!-- + Toprak -->
+              <polyline class="w" points="165,115 135,115 135,128" />
+              ${ground(135, 128)}
+              <!-- Çıkış -->
+              <line class="w" x1="255" y1="95" x2="345" y2="95" />
+              <circle class="dot" cx="295" cy="95" r="3.5" />
+              <circle class="w" cx="349" cy="95" r="4" />
+              <text class="txt" x="360" y="100">Vout</text>
+            </svg>
+          `,
+          compute: (p) => {
+            const av = -p.rf / p.rin;
+            const voutMaxIdeal = Math.abs(av) * p.vin;
+            const clipped = voutMaxIdeal > p.vcc;
+            return {
+              metrics: [
+                { label: "Gerilim Kazancı (Aᵥ)", val: fmt(av) + " (180°)" },
+                { label: "İdeal Vout_max", val: fmt(voutMaxIdeal) + " V" }
+              ],
+              clipped,
+              vScale: Math.max(p.vcc, p.vin) * 1.12,
+              hasVref: false,
+              wave: (t) => {
+                const vin = p.vin * Math.sin(2 * Math.PI * p.freq * t);
+                const vout = clamp(av * vin, -p.vcc, p.vcc);
+                return { vin, vout };
+              }
+            };
+          }
+        },
+        {
+          id: "comp",
+          num: 4,
+          title: "Karşılaştırıcı (Comparator)",
+          subtitle: "Açık çevrim karşılaştırma: Vᵢₙ > Vᵣₑ𝒻 ise +Vᶜᶜ, değilse −Vᶜᶜ",
+          formula: "V<sub>out</sub> = +V<sub>cc</sub> (V<sub>in</sub> &gt; V<sub>ref</sub>) / −V<sub>cc</sub> (aksi halde)",
+          defaults: { vin: 5, vref: 1.5, freq: 1, vcc: 12 },
+          controls: [
+            { key: "vin", label: "Giriş Genliği (V<sub>in</sub>)", unit: "V", min: 0.5, max: 15, step: 0.5 },
+            { key: "vref", label: "Referans (V<sub>ref</sub>)", unit: "V", min: -10, max: 10, step: 0.5 },
+            { key: "freq", label: "Frekans (f)", unit: "Hz", min: 0.5, max: 5, step: 0.5 },
+            { key: "vcc", label: "Besleme (±V<sub>cc</sub>)", unit: "V", min: 3, max: 24, step: 1 }
+          ],
+          svg: () => `
+            <svg viewBox="0 0 420 140" aria-label="Karşılaştırıcı devre şeması">
+              ${svgStyles()}
+              <polygon class="tri" points="165,30 165,110 255,70" />
+              <text class="plus" x="174" y="55">+</text>
+              <text class="minus" x="174" y="95">−</text>
+              <!-- Vin -->
+              <circle class="w" cx="95" cy="50" r="4" />
+              <text class="txt" x="83" y="55" text-anchor="end">Vin</text>
+              <line class="w" x1="99" y1="50" x2="165" y2="50" />
+              <!-- Vref -->
+              <circle class="w" cx="95" cy="90" r="4" />
+              <text class="txt" x="83" y="95" text-anchor="end">Vref</text>
+              <line class="w" x1="99" y1="90" x2="165" y2="90" />
+              <!-- Vout -->
+              <line class="w" x1="255" y1="70" x2="325" y2="70" />
+              <circle class="w" cx="329" cy="70" r="4" />
+              <text class="txt" x="340" y="75">Vout</text>
+            </svg>
+          `,
+          compute: (p) => {
+            const duty =
+              Math.abs(p.vref) >= p.vin
+                ? p.vref < 0 ? 100 : 0
+                : ((Math.PI - 2 * Math.asin(p.vref / p.vin)) / (2 * Math.PI)) * 100;
+            return {
+              metrics: [
+                { label: "HIGH Doluluk Oranı", val: fmt(duty, 1) + "%" },
+                { label: "Çıkış Seviyeleri", val: "±" + fmt(p.vcc) + " V" }
+              ],
+              clipped: false,
+              vScale: Math.max(p.vcc, p.vin, Math.abs(p.vref)) * 1.15,
+              hasVref: true,
+              vref: p.vref,
+              wave: (t) => {
+                const vin = p.vin * Math.sin(2 * Math.PI * p.freq * t);
+                const vout = vin > p.vref ? p.vcc : -p.vcc;
+                return { vin, vout };
+              }
+            };
+          }
+        },
+        {
+          id: "integrator",
+          num: 5,
+          title: "İntegral Alıcı (Integrator)",
+          subtitle: "Kare dalga giriş → Ters eğimli üçgen dalga çıkış (Düzeltilmiş Faz)",
+          formula: "V<sub>out</sub> = −(1 / RC) ∫ V<sub>in</sub> dt",
+          defaults: { vin: 2, r: 10, c: 10, freq: 2, vcc: 15 },
+          controls: [
+            { key: "vin", label: "Kare Dalga Genliği (V<sub>in</sub>)", unit: "V", min: 0.5, max: 12, step: 0.5 },
+            { key: "r", label: "Direnç (R)", unit: "kΩ", min: 1, max: 100, step: 1 },
+            { key: "c", label: "Kondansatör (C)", unit: "µF", min: 1, max: 100, step: 1 },
+            { key: "freq", label: "Frekans (f)", unit: "Hz", min: 0.5, max: 6, step: 0.5 },
+            { key: "vcc", label: "Besleme (±V<sub>cc</sub>)", unit: "V", min: 3, max: 24, step: 1 }
+          ],
+          note: "<strong>Doğruluk Notu:</strong> Formüldeki <strong>eksi (−) işareti</strong> nedeniyle kare dalga giriş (yeşil) pozitifteyken çıkış (pembe) <strong>aşağı doğru eğimli iner</strong>, negatifteyken <strong>yukarı doğru eğimli çıkar</strong>.",
+          svg: () => `
+            <svg viewBox="0 0 420 165" aria-label="İntegral alıcı devre şeması">
+              ${svgStyles()}
+              <polygon class="tri" points="165,55 165,135 255,95" />
+              <text class="minus" x="174" y="80">−</text>
+              <text class="plus" x="174" y="120">+</text>
+              <!-- Vin ve R -->
+              <circle class="w" cx="55" cy="75" r="4" />
+              <text class="txt" x="45" y="80" text-anchor="end">Vin</text>
+              <line class="w" x1="59" y1="75" x2="78" y2="75" />
+              ${resistorH(78, 75, "R", -12)}
+              <line class="w" x1="122" y1="75" x2="165" y2="75" />
+              <circle class="dot" cx="142" cy="75" r="3.5" />
+              <!-- Geri besleme C -->
+              <polyline class="w" points="142,75 142,32 201,32" />
+              ${capacitorH(201, 32, "C", -15)}
+              <polyline class="w" points="233,32 295,32 295,95" />
+              <!-- + Toprak -->
+              <polyline class="w" points="165,115 135,115 135,128" />
+              ${ground(135, 128)}
+              <!-- Çıkış -->
+              <line class="w" x1="255" y1="95" x2="345" y2="95" />
+              <circle class="dot" cx="295" cy="95" r="3.5" />
+              <circle class="w" cx="349" cy="95" r="4" />
+              <text class="txt" x="360" y="100">Vout</text>
+            </svg>
+          `,
+          compute: (p) => {
+            const rc = p.r * 1e3 * p.c * 1e-6; // saniye
+            const halfPeriod = 1 / (2 * p.freq);
+            const peakIdeal = (p.vin * halfPeriod) / (2 * rc);
+            const clipped = peakIdeal > p.vcc;
+            return {
+              metrics: [
+                { label: "Zaman Sabiti (RC)", val: fmt(rc * 1000, 1) + " ms" },
+                { label: "İdeal Vout_max", val: fmt(peakIdeal) + " V" }
+              ],
+              clipped,
+              vScale: Math.max(p.vcc, p.vin, Math.min(peakIdeal * 1.15, p.vcc * 1.15)) * 1.05,
+              hasVref: false,
+              wave: (t) => {
+                const phase = (t * p.freq) % 1;
+                const vin = phase < 0.5 ? p.vin : -p.vin;
+                // DC ofsetsiz ortalama 0 etrafında simetrik üçgen:
+                // phase 0 -> 0.5 (vin > 0): +peakIdeal'den -peakIdeal'e İNER
+                // phase 0.5 -> 1 (vin < 0): -peakIdeal'den +peakIdeal'e ÇIKAR
+                let voutIdeal;
+                if (phase < 0.5) {
+                  voutIdeal = peakIdeal - (phase / 0.5) * (2 * peakIdeal);
+                } else {
+                  voutIdeal = -peakIdeal + ((phase - 0.5) / 0.5) * (2 * peakIdeal);
+                }
+                return { vin, vout: clamp(voutIdeal, -p.vcc, p.vcc) };
+              }
+            };
+          }
+        },
+        {
+          id: "differentiator",
+          num: 6,
+          title: "Türev Alıcı (Differentiator)",
+          subtitle: "Üçgen dalga giriş → Ters fazlı kare dalga çıkış (Düzeltilmiş 180° Faz)",
+          formula: "V<sub>out</sub> = −RC · (dV<sub>in</sub> / dt)",
+          defaults: { vin: 2, r: 10, c: 10, freq: 2, vcc: 15 },
+          controls: [
+            { key: "vin", label: "Üçgen Dalga Genliği (V<sub>in</sub>)", unit: "V", min: 0.5, max: 12, step: 0.5 },
+            { key: "r", label: "Direnç (R)", unit: "kΩ", min: 1, max: 100, step: 1 },
+            { key: "c", label: "Kondansatör (C)", unit: "µF", min: 1, max: 100, step: 1 },
+            { key: "freq", label: "Frekans (f)", unit: "Hz", min: 0.5, max: 6, step: 0.5 },
+            { key: "vcc", label: "Besleme (±V<sub>cc</sub>)", unit: "V", min: 3, max: 24, step: 1 }
+          ],
+          note: "<strong>Düzeltilen Hata:</strong> Birçok kaynak görselinde bu çıkış ters çizilir. Formüldeki <strong>eksi (−) işareti</strong> nedeniyle; giriş üçgen dalga (yeşil) <strong>yukarı yükselirken</strong> (eğim pozitif) çıkış kare dalga (pembe) <strong>negatifte (aşağıda)</strong>, giriş <strong>aşağı inerken</strong> (eğim negatif) çıkış <strong>pozitifte (yukarıda)</strong> olmalıdır.",
+          svg: () => `
+            <svg viewBox="0 0 420 165" aria-label="Türev alıcı devre şeması">
+              ${svgStyles()}
+              <polygon class="tri" points="165,55 165,135 255,95" />
+              <text class="minus" x="174" y="80">−</text>
+              <text class="plus" x="174" y="120">+</text>
+              <!-- Vin ve C -->
+              <circle class="w" cx="55" cy="75" r="4" />
+              <text class="txt" x="45" y="80" text-anchor="end">Vin</text>
+              <line class="w" x1="59" y1="75" x2="84" y2="75" />
+              ${capacitorH(84, 75, "C", -15)}
+              <line class="w" x1="116" y1="75" x2="165" y2="75" />
+              <circle class="dot" cx="142" cy="75" r="3.5" />
+              <!-- Geri besleme R -->
+              <polyline class="w" points="142,75 142,32 195,32" />
+              ${resistorH(195, 32, "R", -12)}
+              <polyline class="w" points="239,32 295,32 295,95" />
+              <!-- + Toprak -->
+              <polyline class="w" points="165,115 135,115 135,128" />
+              ${ground(135, 128)}
+              <!-- Çıkış -->
+              <line class="w" x1="255" y1="95" x2="345" y2="95" />
+              <circle class="dot" cx="295" cy="95" r="3.5" />
+              <circle class="w" cx="349" cy="95" r="4" />
+              <text class="txt" x="360" y="100">Vout</text>
+            </svg>
+          `,
+          compute: (p) => {
+            const rc = p.r * 1e3 * p.c * 1e-6; // saniye
+            // Üçgen dalga eğimi: ±(4 * Vin * f)
+            const slope = 4 * p.vin * p.freq;
+            const voutAmpIdeal = rc * slope;
+            const clipped = voutAmpIdeal > p.vcc;
+            return {
+              metrics: [
+                { label: "Zaman Sabiti (RC)", val: fmt(rc * 1000, 1) + " ms" },
+                { label: "İdeal Vout_max", val: fmt(voutAmpIdeal) + " V" }
+              ],
+              clipped,
+              vScale: Math.max(p.vcc, p.vin, Math.min(voutAmpIdeal * 1.15, p.vcc * 1.15)) * 1.05,
+              hasVref: false,
+              wave: (t) => {
+                const phase = (t * p.freq) % 1;
+                // phase 0 -> 0.5: üçgen -Vin'den +Vin'e YUKARI yükselir => dVin/dt > 0 => Vout NEGATİF (-voutAmpIdeal)
+                // phase 0.5 -> 1: üçgen +Vin'den -Vin'e AŞAĞI iner => dVin/dt < 0 => Vout POZİTİF (+voutAmpIdeal)
+                let vin, voutIdeal;
+                if (phase < 0.5) {
+                  vin = -p.vin + (phase / 0.5) * (2 * p.vin);
+                  voutIdeal = -voutAmpIdeal;
+                } else {
+                  vin = p.vin - ((phase - 0.5) / 0.5) * (2 * p.vin);
+                  voutIdeal = +voutAmpIdeal;
+                }
+                return { vin, vout: clamp(voutIdeal, -p.vcc, p.vcc) };
+              }
+            };
+          }
+        }
+      ];
+
+      /* -----------------------------
+         Arayüzü Oluştur
+      ------------------------------ */
+      const app = document.getElementById("app");
+      const state = {};
+      const refs = {};
+
+      circuits.forEach((c) => {
+        state[c.id] = { ...c.defaults };
+
+        const card = document.createElement("section");
+        card.className = "circuit-card";
+        card.id = `card-${c.id}`;
+
+        const controlsHTML = c.controls
+          .map((ctrl) => {
+            const val = c.defaults[ctrl.key];
+            return `
+              <div class="control-group">
+                <label class="control-label" for="${c.id}-${ctrl.key}-num">
+                  <span>${ctrl.label}</span>
+                  <span class="unit">${ctrl.unit}</span>
+                </label>
+                <div class="input-row">
+                  <input type="range" id="${c.id}-${ctrl.key}-range"
+                         min="${ctrl.min}" max="${ctrl.max}" step="${ctrl.step}" value="${val}" />
+                  <input type="number" id="${c.id}-${ctrl.key}-num"
+                         min="${ctrl.min}" max="${ctrl.max}" step="${ctrl.step}" value="${val}" />
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+
+        const noteHTML = c.note ? `<div class="info-note">${c.note}</div>` : "";
+
+        card.innerHTML = `
+          <div class="card-header">
+            <h2><span class="badge">${c.num}</span>${c.title}</h2>
+            <span class="card-subtitle">${c.subtitle}</span>
+          </div>
+          <div class="card-body">
+            <div class="controls-panel">
+              ${controlsHTML}
+              <button type="button" class="reset-btn" id="${c.id}-reset">↺ Varsayılana Dön</button>
+              <div class="formula-box">
+                <div class="formula-title">Formül &amp; Anlık Değerler</div>
+                <div class="formula-eq">${c.formula}</div>
+                <div class="metrics" id="${c.id}-metrics"></div>
+                <div class="clip-alert" id="${c.id}-clip">⚠ Doyma (Clipping): Çıkış ±V<sub>cc</sub> sınırında kırpılıyor.</div>
+              </div>
+            </div>
+            <div class="visual-panel">
+              <div class="schematic-box">${c.svg()}</div>
+              <div class="scope-box">
+                <div class="scope-meta">
+                  <span id="${c.id}-scope-scale">Ölçek: ±15 V</span>
+                  <span>Zaman Penceresi: 2.0 s</span>
+                </div>
+                <canvas class="scope-canvas" id="${c.id}-canvas"></canvas>
+              </div>
+              ${noteHTML}
+            </div>
+          </div>
+        `;
+
+        app.appendChild(card);
+
+        refs[c.id] = {
+          canvas: document.getElementById(`${c.id}-canvas`),
+          metrics: document.getElementById(`${c.id}-metrics`),
+          clip: document.getElementById(`${c.id}-clip`),
+          scopeScale: document.getElementById(`${c.id}-scope-scale`)
+        };
+
+        // Slider ve Number input senkronizasyonu
+        c.controls.forEach((ctrl) => {
+          const rangeEl = document.getElementById(`${c.id}-${ctrl.key}-range`);
+          const numEl = document.getElementById(`${c.id}-${ctrl.key}-num`);
+
+          const updateVal = (raw) => {
+            const parsed = parseFloat(raw);
+            if (!Number.isFinite(parsed)) return;
+            const clamped = clamp(parsed, ctrl.min, ctrl.max);
+            state[c.id][ctrl.key] = clamped;
+            rangeEl.value = clamped;
+            if (document.activeElement !== numEl) numEl.value = clamped;
+            drawCircuit(c);
+          };
+
+          rangeEl.addEventListener("input", (e) => {
+            numEl.value = e.target.value;
+            updateVal(e.target.value);
+          });
+          numEl.addEventListener("input", (e) => updateVal(e.target.value));
+          numEl.addEventListener("change", (e) => {
+            const clamped = clamp(parseFloat(e.target.value) || ctrl.min, ctrl.min, ctrl.max);
+            numEl.value = clamped;
+            rangeEl.value = clamped;
+            state[c.id][ctrl.key] = clamped;
+            drawCircuit(c);
+          });
+        });
+
+        // Varsayılana Dön butonu
+        document.getElementById(`${c.id}-reset`).addEventListener("click", () => {
+          state[c.id] = { ...c.defaults };
+          c.controls.forEach((ctrl) => {
+            document.getElementById(`${c.id}-${ctrl.key}-range`).value = c.defaults[ctrl.key];
+            document.getElementById(`${c.id}-${ctrl.key}-num`).value = c.defaults[ctrl.key];
+          });
+          drawCircuit(c);
+        });
+      });
+
+      /* -----------------------------
+         Osiloskop Çizim Fonksiyonu
+      ------------------------------ */
+      function drawCircuit(c) {
+        const p = state[c.id];
+        const res = c.compute(p);
+        const { canvas, metrics, clip, scopeScale } = refs[c.id];
+
+        // Anlık metrikleri güncelle
+        metrics.innerHTML = res.metrics
+          .map(
+            (m) => `
+              <div class="metric-item">
+                <span class="m-label">${m.label}</span>
+                <span class="m-val">${m.val}</span>
+              </div>
+            `
+          )
+          .join("");
+
+        clip.classList.toggle("active", Boolean(res.clipped));
+        scopeScale.textContent = `Düşey Ölçek: ±${fmt(res.vScale, 1)} V  •  ±Vcc: ±${fmt(p.vcc, 1)} V`;
+
+        // Yüksek çözünürlüklü (Retina/DPR) canvas ayarı
+        const rect = canvas.getBoundingClientRect();
+        const width = Math.max(300, Math.floor(rect.width));
+        const height = Math.max(180, Math.floor(rect.height));
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
+
+        const ctx = canvas.getContext("2d");
+        ctx.scale(dpr, dpr);
+
+        const styles = getComputedStyle(document.body);
+        const gridColor = styles.getPropertyValue("--grid-color").trim();
+        const axisColor = styles.getPropertyValue("--axis-color").trim();
+        const vinColor = styles.getPropertyValue("--vin-color").trim();
+        const voutColor = styles.getPropertyValue("--vout-color").trim();
+        const vrefColor = styles.getPropertyValue("--vref-color").trim();
+        const textMuted = styles.getPropertyValue("--text-muted").trim();
+
+        const padL = 42;
+        const padR = 14;
+        const padT = 16;
+        const padB = 22;
+        const plotW = width - padL - padR;
+        const plotH = height - padT - padB;
+        const midY = padT + plotH / 2;
+
+        const vToY = (v) => midY - (v / res.vScale) * (plotH / 2);
+
+        // Arka plan ızgarası
+        ctx.clearRect(0, 0, width, height);
+        ctx.strokeStyle = gridColor;
+        ctx.lineWidth = 1;
+
+        const xDivs = 8;
+        for (let i = 0; i <= xDivs; i++) {
+          const x = padL + (plotW / xDivs) * i;
+          ctx.beginPath();
+          ctx.moveTo(x, padT);
+          ctx.lineTo(x, padT + plotH);
+          ctx.stroke();
+        }
+
+        const yDivs = 4;
+        for (let j = 0; j <= yDivs; j++) {
+          const y = padT + (plotH / yDivs) * j;
+          ctx.beginPath();
+          ctx.moveTo(padL, y);
+          ctx.lineTo(padL + plotW, y);
+          ctx.stroke();
+        }
+
+        // ±Vcc kırpılma sınır çizgileri (hafif kesikli)
+        ctx.save();
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = "rgba(236, 72, 153, 0.35)";
+        ctx.lineWidth = 1;
+        [p.vcc, -p.vcc].forEach((rail) => {
+          const ry = vToY(rail);
+          if (ry >= padT && ry <= padT + plotH) {
+            ctx.beginPath();
+            ctx.moveTo(padL, ry);
+            ctx.lineTo(padL + plotW, ry);
+            ctx.stroke();
+          }
+        });
+        ctx.restore();
+
+        // 0V Eksen Çizgisi
+        ctx.strokeStyle = axisColor;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(padL, midY);
+        ctx.lineTo(padL + plotW, midY);
+        ctx.stroke();
+
+        // Y ekseni etiketleri
+        ctx.fillStyle = textMuted;
+        ctx.font = "11px -apple-system, sans-serif";
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+        ctx.fillText(`+${fmt(res.vScale, 0)}V`, padL - 6, padT + 4);
+        ctx.fillText("0V", padL - 6, midY);
+        ctx.fillText(`-${fmt(res.vScale, 0)}V`, padL - 6, padT + plotH - 4);
+
+        // X ekseni zaman etiketleri (2 saniye pencere)
+        const totalTime = 2.0;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        for (let i = 0; i <= 4; i++) {
+          const x = padL + (plotW / 4) * i;
+          ctx.fillText(`${fmt((totalTime / 4) * i, 1)}s`, x, padT + plotH + 5);
+        }
+
+        // Vref kesikli çizgisi (sadece Comparator)
+        if (res.hasVref) {
+          const yRef = vToY(res.vref);
+          ctx.save();
+          ctx.setLineDash([6, 5]);
+          ctx.strokeStyle = vrefColor;
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(padL, yRef);
+          ctx.lineTo(padL + plotW, yRef);
+          ctx.stroke();
+          ctx.fillStyle = vrefColor;
+          ctx.textAlign = "right";
+          ctx.textBaseline = "bottom";
+          ctx.font = "bold 11px -apple-system, sans-serif";
+          ctx.fillText(`Vref = ${fmt(res.vref)}V`, padL + plotW - 4, yRef - 3);
+          ctx.restore();
+        }
+
+        // Dalga Şekillerini Çiz
+        const samples = Math.max(600, Math.floor(plotW * 2));
+        ctx.lineJoin = "round";
+        ctx.lineCap = "round";
+
+        // Giriş Sinyali (Vin - Yeşil/Teal)
+        ctx.beginPath();
+        ctx.strokeStyle = vinColor;
+        ctx.lineWidth = 2.4;
+        for (let i = 0; i <= samples; i++) {
+          const t = (i / samples) * totalTime;
+          const x = padL + (i / samples) * plotW;
+          const { vin } = res.wave(t);
+          const y = vToY(vin);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        // Çıkış Sinyali (Vout - Pembe/Magenta)
+        ctx.beginPath();
+        ctx.strokeStyle = voutColor;
+        ctx.lineWidth = 2.6;
+        for (let i = 0; i <= samples; i++) {
+          const t = (i / samples) * totalTime;
+          const x = padL + (i / samples) * plotW;
+          const { vout } = res.wave(t);
+          const y = vToY(vout);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+
+      function drawAll() {
+        circuits.forEach(drawCircuit);
+      }
+
+      // İlk çizim ve pencere yeniden boyutlandırma
+      window.addEventListener("load", drawAll);
+      let resizeTimer;
+      window.addEventListener("resize", () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(drawAll, 80);
+      });
+    })();
+  </script>
+</body>
+</html>
