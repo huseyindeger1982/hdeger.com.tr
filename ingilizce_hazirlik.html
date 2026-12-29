@@ -56,11 +56,12 @@
     .panel.active { display: block; }
     .card h2 { margin: 0 0 12px; font-size: 1.15rem; color: var(--primary); border-bottom: 2px solid #e2e8f0; padding-bottom: 6px; }
     .sub-note { font-size: 0.88rem; color: var(--muted); margin: -4px 0 12px; }
+    .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.9rem; }
     th, td { border: 1px solid var(--border); padding: 9px 11px; text-align: left; vertical-align: top; }
     th { background: #e0f2fe; color: #0c4a6e; }
 
-    .sentence-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 10px; }
+    .sentence-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 10px; }
     .s-card {
       background: var(--soft); border: 1px solid var(--border); border-radius: 12px;
       padding: 12px 14px; cursor: pointer; transition: border-color 0.15s, background 0.15s;
@@ -119,7 +120,7 @@
         <button class="btn" type="button" onclick="setT(45)">45 dk</button>
         <button class="btn" type="button" onclick="setT(60)">60 dk</button>
         <button class="btn btn-primary" type="button" onclick="togT()" id="tBtn">Başlat</button>
-        <button class="btn" type="button" onclick="setT(30)">Sıfırla</button>
+        <button class="btn" type="button" onclick="resetT()">Sıfırla</button>
       </div>
       <div>Açılan Kart: <b id="openedCount">0</b></div>
     </div>
@@ -134,43 +135,45 @@
     <div id="u1" class="panel active">
       <div class="card">
         <h2>1. Ünite: Present Tenses, Time Markers, Habits &amp; Question Tags</h2>
-        <table>
-          <thead>
-            <tr><th>Konu</th><th>Kural &amp; Vurgu</th><th>Örnek &amp; Türkçe</th></tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>Present Simple / Cont.</td>
-              <td>Genel: V1 / V1+<span class="ed">s</span> • Şimdi: <span class="aux">am/is/are</span> + V-<span class="ed">ing</span></td>
-              <td>Eren <span class="aux">is</span> revis<span class="ed">ing</span> <span class="v1">(V1: revise)</span> for the exam now.
-                <br><i>Eren şu an sınav için tekrar yapıyor.</i></td>
-            </tr>
-            <tr>
-              <td>Present Perfect</td>
-              <td><span class="aux">have / has</span> + V3 (just, already, yet, for, since, ever, never, so far)</td>
-              <td>We <span class="aux">have</span> already finish<span class="ed">ed</span> <span class="v1">(V1: finish)</span> the worksheet.
-                <br><i>Çalışma kâğıdını çoktan bitirdik.</i></td>
-            </tr>
-            <tr>
-              <td>Present Perfect Cont.</td>
-              <td><span class="aux">have / has been</span> + V-<span class="ed">ing</span></td>
-              <td>She <span class="aux">has been</span> study<span class="ed">ing</span> <span class="v1">(V1: study)</span> since noon.
-                <br><i>Öğleden beri ders çalışıyor.</i></td>
-            </tr>
-            <tr>
-              <td>used to / be / get used to</td>
-              <td>Geçmiş: <span class="aux">used to</span> + V1 • Alışkın/Alışmak: <span class="aux">be/get used to</span> + V-<span class="ed">ing</span></td>
-              <td>I <span class="aux">am getting used to</span> wak<span class="ed">ing</span> <span class="v1">(V1: wake)</span> up early.
-                <br><i>Erken kalkmaya alışıyorum.</i></td>
-            </tr>
-            <tr>
-              <td>Question Tags</td>
-              <td>Olumlu → Olumsuz • Olumsuz → Olumlu • Let&apos;s → <span class="aux">shall we</span>?</td>
-              <td>Let&apos;s check the answers, <span class="aux">shall we</span>?
-                <br><i>Cevapları kontrol edelim, değil mi?</i></td>
-            </tr>
-          </tbody>
-        </table>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Konu</th><th>Kural &amp; Vurgu</th><th>Örnek &amp; Türkçe</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Present Simple / Cont.</td>
+                <td>Genel: V1 / V1+<span class="ed">s</span> • Şimdi: <span class="aux">am/is/are</span> + V-<span class="ed">ing</span></td>
+                <td>Eren <span class="aux">is</span> revis<span class="ed">ing</span> <span class="v1">(V1: revise)</span> for the exam now.
+                  <br><i>Eren şu an sınav için tekrar yapıyor.</i></td>
+              </tr>
+              <tr>
+                <td>Present Perfect</td>
+                <td><span class="aux">have / has</span> + V3 (just, already, yet, for, since, ever, never, so far)</td>
+                <td>We <span class="aux">have</span> already finish<span class="ed">ed</span> <span class="v1">(V1: finish)</span> the worksheet.
+                  <br><i>Çalışma kâğıdını çoktan bitirdik.</i></td>
+              </tr>
+              <tr>
+                <td>Present Perfect Cont.</td>
+                <td><span class="aux">have / has been</span> + V-<span class="ed">ing</span></td>
+                <td>She <span class="aux">has been</span> study<span class="ed">ing</span> <span class="v1">(V1: study)</span> since noon.
+                  <br><i>Öğleden beri ders çalışıyor.</i></td>
+              </tr>
+              <tr>
+                <td>used to / be / get used to</td>
+                <td>Geçmiş: <span class="aux">used to</span> + V1 • Alışkın/Alışmak: <span class="aux">be/get used to</span> + V-<span class="ed">ing</span></td>
+                <td>I <span class="aux">am getting used to</span> wak<span class="ed">ing</span> <span class="v1">(V1: wake)</span> up early.
+                  <br><i>Erken kalkmaya alışıyorum.</i></td>
+              </tr>
+              <tr>
+                <td>Question Tags</td>
+                <td>Olumlu → Olumsuz • Olumsuz → Olumlu • Let&apos;s → <span class="aux">shall we</span>?</td>
+                <td>Let&apos;s check the answers, <span class="aux">shall we</span>?
+                  <br><i>Cevapları kontrol edelim, değil mi?</i></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
       <div class="card">
         <h2>1. Ünite Cümle Kartları (Dokun → Türkçe Gör)</h2>
@@ -181,31 +184,33 @@
     <div id="u2" class="panel">
       <div class="card">
         <h2>2. Ünite: Active–Passive, Causatives &amp; Making Suggestions</h2>
-        <table>
-          <thead>
-            <tr><th>Yapı</th><th>Kural &amp; Vurgu</th><th>Örnek &amp; Türkçe</th></tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>Passive</td>
-              <td><span class="aux">am/is/are</span>, <span class="aux">was/were</span>, <span class="aux">have/has been</span> + V3</td>
-              <td>All the dishes <span class="aux">are</span> wash<span class="ed">ed</span> <span class="v1">(V1: wash)</span>.
-                <br><i>Bütün bulaşıklar yıkanır.</i></td>
-            </tr>
-            <tr>
-              <td>Causatives</td>
-              <td><span class="aux">have/get</span> + nesne + V3 • <span class="aux">have</span> + kişi + V1 • <span class="aux">get</span> + kişi + <span class="aux">to</span> V1</td>
-              <td>We <span class="aux">have</span> our worksheets copi<span class="ed">ed</span> <span class="v1">(V1: copy)</span>.
-                <br><i>Çalışma kâğıtlarımızı çoğaltırız.</i></td>
-            </tr>
-            <tr>
-              <td>Suggestions</td>
-              <td><span class="aux">Shall we</span> / <span class="aux">Shall I</span> / <span class="aux">Let&apos;s</span> / <span class="aux">Why don&apos;t we</span></td>
-              <td><span class="aux">Shall we</span> creat<span class="ed">e</span> <span class="v1">(V1: create)</span> a charter?
-                <br><i>Bir kurallar listesi oluşturalım mı?</i></td>
-            </tr>
-          </tbody>
-        </table>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Yapı</th><th>Kural &amp; Vurgu</th><th>Örnek &amp; Türkçe</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Passive</td>
+                <td><span class="aux">am/is/are</span>, <span class="aux">was/were</span>, <span class="aux">have/has been</span> + V3</td>
+                <td>All the dishes <span class="aux">are</span> wash<span class="ed">ed</span> <span class="v1">(V1: wash)</span>.
+                  <br><i>Bütün bulaşıklar yıkanır.</i></td>
+              </tr>
+              <tr>
+                <td>Causatives</td>
+                <td><span class="aux">have/get</span> + nesne + V3 • <span class="aux">have</span> + kişi + V1 • <span class="aux">get</span> + kişi + <span class="aux">to</span> V1</td>
+                <td>We <span class="aux">have</span> our worksheets copi<span class="ed">ed</span> <span class="v1">(V1: copy)</span>.
+                  <br><i>Çalışma kâğıtlarımızı çoğalttırırız.</i></td>
+              </tr>
+              <tr>
+                <td>Suggestions</td>
+                <td><span class="aux">Shall we</span> / <span class="aux">Shall I</span> / <span class="aux">Let&apos;s</span> / <span class="aux">Why don&apos;t we</span></td>
+                <td><span class="aux">Shall we</span> create <span class="v1">(V1: create)</span> a charter?
+                  <br><i>Bir kurallar listesi oluşturalım mı?</i></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
       <div class="card">
         <h2>2. Ünite — 20 Cümle Kartı (Dokun → Türkçe Gör)</h2>
@@ -217,31 +222,33 @@
     <div id="u3" class="panel">
       <div class="card">
         <h2>3. Ünite: Past Tenses, Time Conjunctions &amp; Past Habits</h2>
-        <table>
-          <thead>
-            <tr><th>Yapı</th><th>Kural &amp; Vurgu</th><th>Örnek &amp; Türkçe</th></tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>Past Tenses</td>
-              <td>V<span class="ed">2</span> / <span class="aux">didn&apos;t</span> V1 • <span class="aux">was/were</span> V-<span class="ed">ing</span> • <span class="aux">had</span> V3 • <span class="aux">had been</span> V-<span class="ed">ing</span></td>
-              <td>Ryan <span class="aux">was</span> sitt<span class="ed">ing</span> <span class="v1">(V1: sit)</span> on a bench.
-                <br><i>Ryan bir bankta oturuyordu.</i></td>
-            </tr>
-            <tr>
-              <td>Time Clauses</td>
-              <td>when, while, as soon as, after, before, by the time, until</td>
-              <td><span class="aux">By the time</span> we arrived, the bell <span class="aux">had</span> rung <span class="v1">(V1: ring)</span>.
-                <br><i>Vardığımızda zil çalmıştı.</i></td>
-            </tr>
-            <tr>
-              <td>Past Habits &amp; Used to</td>
-              <td><span class="aux">used to</span> + V1 • <span class="aux">would</span> + V1 • <span class="aux">be/get used to</span> + V-<span class="ed">ing</span></td>
-              <td>I <span class="aux">got used to</span> limit<span class="ed">ing</span> <span class="v1">(V1: limit)</span> screen time.
-                <br><i>Ekran süresini kısıtlamaya alıştım.</i></td>
-            </tr>
-          </tbody>
-        </table>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Yapı</th><th>Kural &amp; Vurgu</th><th>Örnek &amp; Türkçe</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Past Tenses</td>
+                <td>V<span class="ed">2</span> / <span class="aux">didn&apos;t</span> V1 • <span class="aux">was/were</span> V-<span class="ed">ing</span> • <span class="aux">had</span> V3 • <span class="aux">had been</span> V-<span class="ed">ing</span></td>
+                <td>Ryan <span class="aux">was</span> sitt<span class="ed">ing</span> <span class="v1">(V1: sit)</span> on a bench.
+                  <br><i>Ryan bir bankta oturuyordu.</i></td>
+              </tr>
+              <tr>
+                <td>Time Clauses</td>
+                <td>when, while, as soon as, after, before, by the time, until</td>
+                <td><span class="aux">By the time</span> we arrived, the bell <span class="aux">had</span> rung <span class="v1">(V1: ring)</span>.
+                  <br><i>Vardığımızda zil çalmıştı.</i></td>
+              </tr>
+              <tr>
+                <td>Past Habits &amp; Used to</td>
+                <td><span class="aux">used to</span> + V1 • <span class="aux">would</span> + V1 • <span class="aux">be/get used to</span> + V-<span class="ed">ing</span></td>
+                <td>I <span class="aux">got used to</span> limit<span class="ed">ing</span> <span class="v1">(V1: limit)</span> screen time.
+                  <br><i>Ekran süresini kısıtlamaya alıştım.</i></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
       <div class="card">
         <h2>3. Ünite — 20 Cümle Kartı (Dokun → Türkçe Gör)</h2>
@@ -269,8 +276,13 @@
   <script>
     (function () {
       const target = new Date('2027-01-11T09:00:00');
-      const d = Math.ceil((target - new Date()) / 86400000);
-      document.getElementById('cd').textContent = d > 0 ? `Sınava ${d} gün kaldı` : 'Sınav günü!';
+      const now = new Date();
+      // Takvim günü farkı (saatten bağımsız)
+      const d = Math.round((new Date(2027, 0, 11) - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
+      let text = `Sınava ${d} gün kaldı`;
+      if (d === 0) text = 'Sınav günü!';
+      if (d < 0 || now - target > 86400000) text = 'Sınav tamamlandı';
+      document.getElementById('cd').textContent = text;
     })();
 
     function openTab(id, btn) {
@@ -281,37 +293,39 @@
       if (btn) btn.classList.add('active');
     }
 
+    let duration = 30;
     let sec = 1800;
     let iv = null;
     function rT() {
       document.getElementById('tDisp').textContent =
         `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
     }
-    function setT(m) {
+    function stopT() {
       clearInterval(iv);
       iv = null;
+      document.getElementById('tBtn').textContent = 'Başlat';
+    }
+    function setT(m) {
+      stopT();
+      duration = m;
       sec = m * 60;
       rT();
-      document.getElementById('tBtn').textContent = 'Başlat';
+    }
+    function resetT() {
+      setT(duration);
     }
     function togT() {
       if (iv) {
-        clearInterval(iv);
-        iv = null;
-        document.getElementById('tBtn').textContent = 'Başlat';
-      } else {
-        document.getElementById('tBtn').textContent = 'Duraklat';
-        iv = setInterval(() => {
-          if (sec > 0) {
-            sec--;
-            rT();
-          } else {
-            clearInterval(iv);
-            iv = null;
-            document.getElementById('tBtn').textContent = 'Başlat';
-          }
-        }, 1000);
+        stopT();
+        return;
       }
+      if (sec === 0) resetT();
+      document.getElementById('tBtn').textContent = 'Duraklat';
+      iv = setInterval(() => {
+        sec--;
+        rT();
+        if (sec <= 0) stopT();
+      }, 1000);
     }
 
     let opened = 0;
@@ -360,13 +374,13 @@
       { topic: 'Passive (Cont.)', en: 'The cake <span class="aux">is being</span> bak<span class="ed">ed</span> <span class="v1">(V1: bake)</span> right now.', tr: 'Pasta şu an pişiriliyor.' },
       { topic: 'Passive (Modal)', en: 'Rules <span class="aux">must be</span> follow<span class="ed">ed</span> <span class="v1">(V1: follow)</span> in the lab.', tr: 'Laboratuvarda kurallara uyulmalıdır.' },
       { topic: 'Causative (have)', en: 'I <span class="aux">had</span> my hair cut <span class="v1">(V1: cut)</span> at the barber.', tr: 'Berberde saçımı kestirdim.' },
-      { topic: 'Causative (have)', en: 'We <span class="aux">have</span> our worksheets copi<span class="ed">ed</span> <span class="v1">(V1: copy)</span> every week.', tr: 'Çalışma kâğıtlarımızı her hafta çoğaltırız.' },
+      { topic: 'Causative (have)', en: 'We <span class="aux">have</span> our worksheets copi<span class="ed">ed</span> <span class="v1">(V1: copy)</span> every week.', tr: 'Çalışma kâğıtlarımızı her hafta çoğalttırırız.' },
       { topic: 'Causative (have)', en: 'The school <span class="aux">has</span> the laptops check<span class="ed">ed</span> <span class="v1">(V1: check)</span> monthly.', tr: 'Okul bilgisayarları aylık kontrol ettirir.' },
       { topic: 'Causative (get)', en: 'She <span class="aux">got</span> her car wash<span class="ed">ed</span> <span class="v1">(V1: wash)</span> on Sunday.', tr: 'Pazar günü arabasını yıkattı.' },
       { topic: 'Causative (person)', en: 'We <span class="aux">had</span> the mechanic fix <span class="v1">(V1: fix)</span> the brakes.', tr: 'Frenleri tamirciye tamir ettirdik.' },
       { topic: 'Causative (person)', en: 'Mom <span class="aux">got</span> me <span class="aux">to</span> tidy <span class="v1">(V1: tidy)</span> my desk.', tr: 'Annem masamı toplamamı sağladı.' },
-      { topic: 'Causative (make)', en: 'The teacher <span class="aux">made</span> us rewrite <span class="v1">(V1: rewrite)</span> the task.', tr: 'Öğretmen görevi yeniden yazdırmamızı sağladı.' },
-      { topic: 'Suggestion', en: '<span class="aux">Shall we</span> creat<span class="ed">e</span> <span class="v1">(V1: create)</span> a classroom charter?', tr: 'Birlikte sınıf kuralları oluşturalım mı?' },
+      { topic: 'Causative (make)', en: 'The teacher <span class="aux">made</span> us rewrite <span class="v1">(V1: rewrite)</span> the task.', tr: 'Öğretmen bize görevi yeniden yazdırdı.' },
+      { topic: 'Suggestion', en: '<span class="aux">Shall we</span> create <span class="v1">(V1: create)</span> a classroom charter?', tr: 'Birlikte sınıf kuralları oluşturalım mı?' },
       { topic: 'Suggestion', en: '<span class="aux">Shall I</span> help <span class="v1">(V1: help)</span> you with the project?', tr: 'Projede sana yardım edeyim mi?' },
       { topic: 'Suggestion', en: '<span class="aux">Let&apos;s</span> submit <span class="v1">(V1: submit)</span> the assignment early.', tr: 'Ödevi erken gönderelim.' },
       { topic: 'Suggestion', en: '<span class="aux">Why don&apos;t we</span> organize <span class="v1">(V1: organize)</span> a study group?', tr: 'Neden bir çalışma grubu kurmuyoruz?' },
@@ -383,7 +397,7 @@
       { topic: 'While + V-ing', en: '<span class="aux">While</span> I <span class="aux">was</span> walk<span class="ed">ing</span>, it start<span class="ed">ed</span> to rain. <span class="v1">(V1: start)</span>', tr: 'Ben yürürken yağmur yağmaya başladı.' },
       { topic: 'Past Perfect', en: 'I <span class="aux">had</span> already finish<span class="ed">ed</span> <span class="v1">(V1: finish)</span> my homework.', tr: 'Ödevimi çoktan bitirmiştim.' },
       { topic: 'Past Perfect', en: 'Emma <span class="aux">had</span> shar<span class="ed">ed</span> <span class="v1">(V1: share)</span> the file before noon.', tr: 'Emma dosyayı öğleden önce paylaşmıştı.' },
-      { topic: 'Past Perfect Cont.', en: 'I <span class="aux">had been</span> try<span class="ed">ing</span> <span class="v1">(V1: try)</span> for weeks. <span class="v1">(V1: try)</span>', tr: 'Haftalardır deniyordum.' },
+      { topic: 'Past Perfect Cont.', en: 'I <span class="aux">had been</span> try<span class="ed">ing</span> <span class="v1">(V1: try)</span> for weeks.', tr: 'Haftalardır deniyordum.' },
       { topic: 'Past Perfect Cont.', en: 'They <span class="aux">had been</span> wait<span class="ed">ing</span> <span class="v1">(V1: wait)</span> for two hours.', tr: 'İki saattir bekliyorlardı.' },
       { topic: 'After + Had V3', en: '<span class="aux">After</span> he <span class="aux">had</span> saved <span class="v1">(V1: save)</span> the draft, he closed it.', tr: 'Taslağı kaydettikten sonra kapattı.' },
       { topic: 'Before + V2', en: 'I <span class="aux">had</span> read <span class="v1">(V1: read)</span> the text <span class="aux">before</span> the quiz started.', tr: 'Quiz başlamadan önce metni okumuştum.' },
@@ -392,7 +406,7 @@
       { topic: 'Until', en: 'We wait<span class="ed">ed</span> <span class="aux">until</span> the teacher arrived. <span class="v1">(V1: arrive)</span>', tr: 'Öğretmen gelene kadar bekledik.' },
       { topic: 'used to', en: 'I <span class="aux">used to</span> play <span class="v1">(V1: play)</span> chess every evening.', tr: 'Her akşam satranç oynardım.' },
       { topic: 'would', en: 'He <span class="aux">would</span> walk <span class="v1">(V1: walk)</span> to school in spring.', tr: 'İlkbaharda okula yürüyerek giderdi.' },
-      { topic: 'was/were used to', en: 'I <span class="aux">{ topic: 'was/were used to', en: 'I <span class="aux">was used to</span> study<span class="ed">ing</span> <span class="v1">(V1: study)</span> late at night.', tr: 'Gece geç saatlerde ders çalışmaya alışkındım.' },
+      { topic: 'was/were used to', en: 'I <span class="aux">was used to</span> study<span class="ed">ing</span> <span class="v1">(V1: study)</span> late at night.', tr: 'Gece geç saatlerde ders çalışmaya alışkındım.' },
       { topic: 'get used to (Past)', en: 'She <span class="aux">got used to</span> limit<span class="ed">ing</span> <span class="v1">(V1: limit)</span> her screen time.', tr: 'Ekran süresini kısıtlamaya alıştı.' },
       { topic: 'Past Perfect (-)', en: 'We <span class="aux">hadn&apos;t</span> seen <span class="v1">(V1: see)</span> such a clear chart before.', tr: 'Daha önce bu kadar net bir tablo görmemiştik.' }
     ];
@@ -428,7 +442,7 @@
       { unit: '3. Ünite', en: 'develop', tr: 'geliştirmek' },
       { unit: '3. Ünite', en: 'habit', tr: 'alışkanlık' },
       { unit: '3. Ünite', en: 'cycle', tr: 'döngü' },
-      { unit: '3. Ünite', en: 'stay hydrated', tr: 'suyu yeterli içmek, susuz kalmamak' },
+      { unit: '3. Ünite', en: 'stay hydrated', tr: 'yeterli su içmek, susuz kalmamak' },
       { unit: '3. Ünite', en: 'sweat', tr: 'terlemek' },
       { unit: '3. Ünite', en: 'spread', tr: 'yayılmak, yaymak' },
       { unit: '3. Ünite', en: 'feedback', tr: 'geri bildirim' },
@@ -436,10 +450,7 @@
       { unit: '3. Ünite', en: 'strengthen', tr: 'güçlendirmek' }
     ];
 
-    let currentFilter = 'ALL';
-
     function renderVocab(filter) {
-      currentFilter = filter;
       const box = document.getElementById('vocabCards');
       if (!box) return;
       box.innerHTML = '';
