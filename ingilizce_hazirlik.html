@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Eren | 7. Sınıf İngilizce 2. Yazılı Kampı (Tam Sürüm)</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --soft: #f8fafc;
+      --soft-2: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #0369a1;
+      --success: #15803d;
+      --danger: #b91c1c;
+      --aux: #dc2626;      /* Yardımcı fiil / çatı / kalıp (KIRMIZI) */
+      --ed: #0284c7;       /* -ed / -ing / ek (MAVİ) */
+      --v1-bg: #fef08a;    /* V1 kök etiketi (SARI) */
+      --tr: #334155;       /* Türkçe karşılık */
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 18px; line-height: 1.55; }
+    .wrap { max-width: 1060px; margin: 0 auto; }
+    header, .legend, .timer-bar, .card {
+      background: #ffffff; border: 1px solid var(--border); border-radius: 14px;
+      padding: 16px 20px; margin-bottom: 14px;
+    }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+    header h1 { margin: 0; font-size: 1.4rem; color: var(--primary); }
+    header p { margin: 4px 0 0; color: var(--muted); font-size: 0.92rem; }
+    .badge {
+      background: #fef3c7; color: #92400e; border: 1px solid #f59e0b;
+      padding: 6px 12px; border-radius: 999px; font-weight: 700; font-size: 0.86rem;
+    }
+    .legend { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; font-size: 0.9rem; background: var(--soft); }
+    .aux { color: var(--aux); font-weight: 700; }
+    .ed { color: var(--ed); font-weight: 700; }
+    .v1 {
+      background: var(--v1-bg); color: #0f172a; border: 1px solid #eab308;
+      padding: 1px 6px; border-radius: 5px; font-family: monospace; font-size: 0.83rem; font-weight: 700;
+    }
+    .tr { display: block; margin-top: 4px; color: var(--tr); font-size: 0.88rem; font-style: italic; font-weight: 400; }
+    .timer-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; background: var(--soft); }
+    .timer { font-size: 1.5rem; font-weight: 800; color: var(--primary); font-variant-numeric: tabular-nums; }
+    .btn {
+      background: var(--soft-2); color: var(--text); border: 1px solid var(--border);
+      padding: 8px 13px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.88rem;
+    }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .tab {
+      background: #fff; color: var(--muted); border: 1px solid var(--border);
+      padding: 10px 14px; border-radius: 10px; cursor: pointer; font-weight: 700; font-size: 0.9rem;
+    }
+    .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card h2 { margin: 0 0 12px; font-size: 1.15rem; color: var(--primary); border-bottom: 2px solid #e2e8f0; padding-bottom: 6px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.91rem; }
+    th, td { border: 1px solid var(--border); padding: 9px 11px; text-align: left; vertical-align: top; }
+    th { background: #e0f2fe; color: #0c4a6e; }
+    .q-box {
+      background: var(--soft); border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px; margin-bottom: 12px;
+    }
+    .q-box p { margin: 0 0 10px; font-weight: 700; }
+    .opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px; }
+    .opt {
+      background: #fff; color: var(--text); border: 1px solid #94a3b8;
+      padding: 9px 12px; border-radius: 8px; cursor: pointer; text-align: left; font-size: 0.9rem;
+    }
+    .opt.ok { background: #dcfce7; border-color: var(--success); color: #14532d; font-weight: 700; }
+    .opt.no { background: #fee2e2; border-color: var(--danger); color: #7f1d1d; font-weight: 700; }
+    .exp {
+      display: none; margin-top: 9px; padding: 9px 12px; border-radius: 8px;
+      background: #eff6ff; border-left: 4px solid var(--primary); font-size: 0.88rem;
+    }
+    .vocab-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 10px; }
+    .v-card {
+      background: var(--soft); border: 1px solid var(--border); border-radius: 10px;
+      padding: 11px 13px; cursor: pointer;
+    }
+    .v-card .ans { display: none; margin-top: 5px; color: var(--primary); font-weight: 600; font-size: 0.9rem; }
+    .v-card.open .ans { display: block; }
+    .day-check {
+      display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+      background: var(--soft); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 8px; cursor: pointer;
+    }
+    .day-check.done { opacity: 0.7; text-decoration: line-through; background: #dcfce7; }
+    .input-box {
+      width: 100%; padding: 9px 12px; border-radius: 8px; border: 1px solid #94a3b8;
+      background: #fff; color: var(--text); font-size: 0.95rem; margin-bottom: 8px;
+    }
+    @media print {
+      .timer-bar, .tabs, .btn { display: none !important; }
+      .panel { display: block !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>📘 Eren'in İngilizce 2. Yazılı Çalışma Sayfası</h1>
+        <p>11 Ocak Sınavı • Yoğunluk: <strong>2. ve 3. Ünite</strong> • Theme 2 &amp; Theme 3 Kelime + Gramer</p>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <div class="badge" id="cd">Hesaplanıyor...</div>
+        <button class="btn" onclick="window.print()">🖨️ Yazdır / PDF</button>
+      </div>
+    </header>
+
+    <div class="legend">
+      <strong>Görsel Kodlama:</strong>
+      <span><span class="aux">Kırmızı</span> = Yardımcı fiil / Passive &amp; Causative / Öneri</span>
+      <span><span class="ed">Mavi</span> = -ed / -ing / ek</span>
+      <span><span class="v1">(V1: kök)</span> = Fiilin yalın hali</span>
+      <span><i>İtalik</i> = Türkçe karşılık</span>
+    </div>
+
+    <div class="timer-bar">
+      <div>
+        <div style="font-size:0.78rem;color:var(--muted);">Günlük Çalışma Sayacı (30–60 dk)</div>
+        <div class="timer" id="tDisp">30:00</div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;">
+        <button class="btn" onclick="setT(30)">30 dk</button>
+        <button class="btn" onclick="setT(45)">45 dk</button>
+        <button class="btn" onclick="setT(60)">60 dk</button>
+        <button class="btn btn-primary" onclick="togT()" id="tBtn">Başlat</button>
+        <button class="btn" onclick="setT(30)">Sıfırla</button>
+      </div>
+      <div>Doğru: <b id="scOk">0</b> • Yanlış: <b id="scNo">0</b></div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" onclick="openTab('u2',this)">⭐ 2. Ünite (Passive, Causative, Öneri)</button>
+      <button class="tab" onclick="openTab('u3',this)">⭐ 3. Ünite (Past &amp; Habits)</button>
+      <button class="tab" onclick="openTab('vocab',this)">📚 Tüm Kelime Kartları</button>
+      <button class="tab" onclick="openTab('plan',this)">📅 30–60 dk Plan</button>
+    </div>
+
+    <!-- 2. ÜNİTE -->
+    <div id="u2" class="panel active">
+      <div class="card">
+        <h2>2. Ünite: Active–Passive, Causatives &amp; Suggestions</h2>
+        <table>
+          <thead>
+            <tr><th>Yapı</th><th>Kural &amp; Vurgu</th><th>Örnek &amp; Türkçe</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Passive (Present)</td>
+              <td><span class="aux">am / is / are</span> + V3</td>
+              <td>All the dishes <span class="aux">are</span> wash<span class="ed">ed</span> <span class="v1">(V1: wash)</span>.
+                <span class="tr">Bütün bulaşıklar yıkanır.</span></td>
+            </tr>
+            <tr>
+              <td>Passive (Past / Perf.)</td>
+              <td><span class="aux">was / were</span> + V3 • <span class="aux">have/has been</span> + V3</td>
+              <td>A quiet area <span class="aux">has been</span> set up <span class="v1">(V1: set)</span>.
+                <span class="tr">Sessiz bir alan kuruldu.</span></td>
+            </tr>
+            <tr>
+              <td>Causative (Nesne)</td>
+              <td><span class="aux">have / get</span> + nesne + V3</td>
+              <td>We <span class="aux">have</span> our worksheets copi<span class="ed">ed</span> <span class="v1">(V1: copy)</span>.
+                <span class="tr">Çalışma kâğıtlarımızı çoğaltırız.</span></td>
+            </tr>
+            <tr>
+              <td>Causative (Kişi)</td>
+              <td><span class="aux">have</span> + kişi + V1 • <span class="aux">get</span> + kişi + <span class="aux">to</span> V1</td>
+              <td>We ask the caretaker <span class="aux">to</span> fix <span class="v1">(V1: fix)</span> the shelf.
+                <span class="tr">Raftaki işi görevliye yaptırırız.</span></td>
+            </tr>
+            <tr>
+              <td>Suggestions</td>
+              <td><span class="aux">Shall we</span> + V1 • <span class="aux">Shall I</span> + V1 • <span class="aux">Why don't we</span> + V1</td>
+              <td><span class="aux">Shall we</span> creat<span class="ed">e</span> <span class="v1">(V1: create)</span> a classroom charter?
+                <span class="tr">Birlikte sınıf kuralları oluşturalım mı?</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h2>2. Ünite İnteraktif Testi</h2>
+        <div id="qU2"></div>
+      </div>
+      <div class="card">
+        <h2>✍️ Active → Passive &amp; Causative Dönüştürme</h2>
+        <div id="transBox"></div>
+      </div>
+    </div>
+
+    <!-- 3. ÜNİTE -->
+    <div id="u3" class="panel">
+      <div class="card">
+        <h2>3. Ünite: Geçmiş Zamanlar (Narrations) &amp; Alışkanlıklar</h2>
+        <table>
+          <thead>
+            <tr><th>Yapı</th><th>Kural &amp; Vurgu</th><th>Örnek Cümle &amp; Türkçe</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Simple Past</td>
+              <td>Olumlu: V<span class="ed">2</span> • Olumsuz: <span class="aux">didn't</span> + V1</td>
+              <td>Ryan look<span class="ed">ed</span> <span class="v1">(V1: look)</span> distracted.
+                <span class="tr">Ryan'ın dikkati dağılmış görünüyordu.</span></td>
+            </tr>
+            <tr>
+              <td>Past Continuous</td>
+              <td><span class="aux">was / were</span> + V-<span class="ed">ing</span></td>
+              <td>Ryan <span class="aux">was</span> sitt<span class="ed">ing</span> <span class="v1">(V1: sit)</span> on a bench.
+                <span class="tr">Ryan bir bankta oturuyordu.</span></td>
+            </tr>
+            <tr>
+              <td>Past Perfect</td>
+              <td><span class="aux">had</span> + V3</td>
+              <td>I <span class="aux">had</span> also done <span class="v1">(V1: do)</span> athletic sports.
+                <span class="tr">Atletik sporlar da yapmıştım.</span></td>
+            </tr>
+            <tr>
+              <td>Past Perfect Cont.</td>
+              <td><span class="aux">had been</span> + V-<span class="ed">ing</span></td>
+              <td>I <span class="aux">had been</span> try<span class="ed">ing</span> <span class="v1">(V1: try)</span> for weeks.
+                <span class="tr">Haftalardır ayak uydurmaya çalışıyordum.</span></td>
+            </tr>
+            <tr>
+              <td>was/were used to</td>
+              <td><span class="aux">was/were used to</span> + V-<span class="ed">ing</span></td>
+              <td>I <span class="aux">was used to</span> being <span class="v1">(V1: be)</span> online.
+                <span class="tr">Çevrim içi olmaya alışkındım.</span></td>
+            </tr>
+            <tr>
+              <td>got used to</td>
+              <td><span class="aux">got used to</span> + V-<span class="ed">ing</span></td>
+              <td>I <span class="aux">got used to</span> limit<span class="ed">ing</span> <span class="v1">(V1: limit)</span> screen time.
+                <span class="tr">Ekran süresini kısıtlamaya alıştım.</span></td>
+            </tr>
+            <tr>
+              <td>would (Past Habit)</td>
+              <td><span class="aux">would</span> + V1 (sadece eylem fiilleri)</td>
+              <td>He <span class="aux">would</span> walk <span class="v1">(V1: walk)</span> every morning.
+                <span class="tr">Her sabah yürürdü.</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h2>3. Ünite İnteraktif Testi</h2>
+        <div id="qU3"></div>
+      </div>
+    </div>
+
+    <!-- KELİMELER -->
+    <div id="vocab" class="panel">
+      <div class="card">
+        <h2>📚 Theme 2 &amp; Theme 3 Kelime Kartları (Tıkla, Türkçesini Gör)</h2>
+        <div class="vocab-grid" id="vocabCards"></div>
+      </div>
+    </div>
+
+    <!-- PLAN -->
+    <div id="plan" class="panel">
+      <div class="card">
+        <h2>📅 Günlük 30–60 Dakikalık Tekrar Listesi</h2>
+        <div id="planBox"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const d = Math.ceil((new Date('2027-01-11T09:00:00') - new Date()) / 86400000);
+    document.getElementById('cd').textContent = d > 0 ? `Sınava ${d} gün kaldı` : 'Sınav günü!';
+
+    function openTab(id, btn) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    let sec = 1800, iv = null;
+    const rT = () => {
+      document.getElementById('tDisp').textContent =
+        `${String(Math.floor(sec/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`;
+    };
+    function setT(m) { clearInterval(iv); iv = null; sec = m * 60; rT(); document.getElementById('tBtn').textContent = 'Başlat'; }
+    function togT() {
+      if (iv) { clearInterval(iv); iv = null; document.getElementById('tBtn').textContent = 'Başlat'; }
+      else { document.getElementById('tBtn').textContent = 'Duraklat'; iv = setInterval(() => { if (sec > 0) { sec--; rT(); } }, 1000); }
+    }
+
+    let sc = JSON.parse(localStorage.getItem('eren_sc_final') || '{"ok":0,"no":0}');
+    const rSc = () => { document.getElementById('scOk').textContent = sc.ok; document.getElementById('scNo').textContent = sc.no; };
+    rSc();
+
+    const vocabData = [
+      ['Record', 'Kaydetmek'], ['Regulate', 'Düzenlemek'], ['Clean', 'Temizlemek'],
+      ['Examine', 'Muayene etmek'], ['Print', 'Bastırmak'], ['Paint', 'Boyamak'],
+      ['Wash', 'Yıkamak'], ['Cut', 'Kestirmek'], ['Squeeze', 'Sıkmak'],
+      ['Deliver', 'Teslim etmek'], ['Photocopy', 'Fotokopi çekmek'], ['Decorate', 'Süslemek'],
+      ['Assignment', 'Ödev'], ['Assignment deadline', 'Ödev teslim tarihi'], ['Task', 'Görev'],
+      ['Topic', 'Konu'], ['Confidence', 'Özgüven'], ['Overwhelmed', 'Boğulmuş, bunalmış'],
+      ['Conflict', 'Çatışma'], ['Maintain', 'Sürdürmek'], ['Interaction', 'Etkileşim'],
+      ['Engagement', 'Meşguliyet / katılım'], ['Distracted', 'Dikkati dağılmış'], ['Submit', 'Göndermek'],
+      ['Memorise', 'Ezberlemek'], ['Humorous', 'Mizahi'], ['Noisy', 'Gürültülü'],
+      ['Restriction', 'Kısıtlama, sınır'], ['Concentration', 'Konsantrasyon'], ['Scroll', 'Ekran kaydırmak'],
+      ['Stretching', 'Esneme'], ['Monitoring', 'İzleme, takip'], ['Develop', 'Geliştirmek'],
+      ['Habit', 'Alışkanlık'], ['Cycle', 'Döngü'], ['Stay hydrated', 'Yeterince su içmiş olma'],
+      ['Sweat', 'Terlemek'], ['Spread', 'Yaymak / yayılmak'], ['Feedback', 'Dönüt, geri bildirim'],
+      ['Challenge', 'Zorluk'], ['Strengthen', 'Güçlendirmek']
+    ];
+    const vGrid = document.getElementById('vocabCards');
+    vocabData.forEach(([en, tr]) => {
+      const el = document.createElement('div');
+      el.className = 'v-card';
+      el.innerHTML = `<strong>${en}</strong><div class="ans">${tr}</div>`;
+      el.onclick = () => el.classList.toggle('open');
+      vGrid.appendChild(el);
+    });
+
+    const qU2 = [
+      {
+        q: 'Each month, the school <span class="aux">has</span> the laptops ____ by a technician.',
+        tr: 'Her ay okul bilgisayarları bir teknisyene kontrol ettirir.',
+        opts: ['check<span class="ed">ed</span> <span class="v1">(V1: check)</span>', 'check', 'checking'],
+        ans: 0,
+        exp: 'Causative nesne: <span class="aux">has</span> + nesne + V3.'
+      },
+      {
+        q: 'The committee <span class="aux">has</span> the shelves ____ once a term.',
+        tr: 'Kurul dönem başına rafları tamir ettirir.',
+        opts: ['repair<span class="ed">ed</span> <span class="v1">(V1: repair)</span>', 'to repair', 'repairs'],
+        ans: 0,
+        exp: 'Nesne + V3 (repairs/to repair değil).'
+      },
+      {
+        q: '____ we invite the other classes so everyone can see them?',
+        tr: 'Herkesin görmesi için diğer sınıfları da davet edelim mi?',
+        opts: ['<span class="aux">Shall</span>', '<span class="aux">Has</span>', '<span class="aux">Were</span>'],
+        ans: 0,
+        exp: 'Birlikte öneri: <span class="aux">Shall we</span> + V1.'
+      }
+    ];
+
+    const qU3 = [
+      {
+        q: 'While the others <span class="aux">were</span> stretch<span class="ed">ing</span>, Ryan ____ on a bench.',
+        tr: 'Diğerleri esneme yaparken Ryan bir bankta oturuyordu.',
+        opts: ['<span class="aux">was</span> sitt<span class="ed">ing</span> <span class="v1">(V1: sit)</span>', 'sat <span class="v1">(V1: sit)</span>', '<span class="aux">had</span> sat'],
+        ans: 0,
+        exp: 'Aynı anda süren geçmiş eylem: <span class="aux">was</span> + V-<span class="ed">ing</span>.'
+      },
+      {
+        q: 'By the time Emma went to bed, she <span class="aux">had</span> already ____ private info.',
+        tr: 'Emma yattığında çoktan özel bilgi paylaşmış olmuştu.',
+        opts: ['shar<span class="ed">ed</span> <span class="v1">(V1: share)</span>', 'sharing', 'shares'],
+        ans: 0,
+        exp: 'Past Perfect: <span class="aux">had</span> + V3.'
+      },
+      {
+        q: 'Slowly, I <span class="aux">got used to</span> ____ my social media time.',
+        tr: 'Yavaş yavaş sosyal medya süremi kısıtlamaya alıştım.',
+        opts: ['limit<span class="ed">ing</span> <span class="v1">(V1: limit)</span>', 'limit', 'limited'],
+        ans: 0,
+        exp: '<span class="aux">got used to</span> + V-<span class="ed">ing</span>.'
+      }
+    ];
+
+    function mountQ(id, arr) {
+      const box = document.getElementById(id);
+      arr.forEach((item, i) => {
+        const d = document.createElement('div');
+        d.className = 'q-box';
+        d.innerHTML = `<p>${i+1}. ${item.q}<span class="tr">Türkçesi: ${item.tr}</span></p><div class="opts"></div><div class="exp">💡 ${item.exp}</div>`;
+        const opts = d.querySelector('.opts');
+        const exp = d.querySelector('.exp');
+        item.opts.forEach((o, oi) => {
+          const b = document.createElement('button');
+          b.className = 'opt';
+          b.innerHTML = o;
+          b.onclick = () => {
+            if (b.disabled) return;
+            opts.querySelectorAll('.opt').forEach(x => x.disabled = true);
+            if (oi === item.ans) { b.classList.add('ok'); sc.ok++; }
+            else { b.classList.add('no'); opts.children[item.ans].classList.add('ok'); sc.no++; }
+            localStorage.setItem('eren_sc_final', JSON.stringify(sc));
+            rSc();
+            exp.style.display = 'block';
+          };
+          opts.appendChild(b);
+        });
+        box.appendChild(d);
+      });
+    }
+    mountQ('qU2', qU2);
+    mountQ('qU3', qU3);
+
+    const trList = [
+      { a: 'All the dishes are washed by my mother. <span class="v1">(V1: wash)</span>', tr: 'Active çevirisi (Bütün bulaşıklar annem tarafından yıkanır)', ans: 'my mother washes all the dishes' },
+      { a: 'They maintain<span class="ed">ed</span> the system. <span class="v1">(V1: maintain)</span>', tr: 'Passive çevirisi (Sistem sürdürüldü.)', ans: 'the system was maintained' }
+    ];
+    const tBox = document.getElementById('transBox');
+    trList.forEach((t, i) => {
+      const d = document.createElement('div');
+      d.className = 'q-box';
+      d.innerHTML = `<p>${i+1}. ${t.a}<span class="tr">Hedef: ${t.tr}</span></p><input class="input-box" placeholder="Cevabı yaz..."><button class="btn btn-primary">Kontrol Et</button><div class="exp"></div>`;
+      const inp = d.querySelector('input'), exp = d.querySelector('.exp');
+      d.querySelector('button').onclick = () => {
+        exp.style.display = 'block';
+        exp.textContent = inp.value.trim().toLowerCase().replace(/\.$/,'') === t.ans ? '✅ Doğru!' : `Örnek: ${t.ans}`;
+      };
+      tBox.appendChild(d);
+    });
+
+    const days = [
+      'Gün 1 (40 dk): 2. Ünite – Passive & Causative tablosu + 2. Ünite testi',
+      'Gün 2 (45 dk): 2. Ünite – Dönüştürme kutusu + Shall we/I öneri kalıpları',
+      'Gün 3 (45 dk): 3. Ünite – Past / Past Cont. / Past Perfect + 3. Ünite testi',
+      'Gün 4 (35 dk): Theme 2 & Theme 3 kelime kartlarını tekrar et',
+      'Gün 5 (30 dk): Hata kontrolü ve yanlış çıkan soruları yeniden çöz'
+    ];
+    let done = JSON.parse(localStorage.getItem('eren_days_final') || '[]');
+    const pBox = document.getElementById('planBox');
+    days.forEach((txt, i) => {
+      const l = document.createElement('label');
+      l.className = 'day-check' + (done.includes(i) ? ' done' : '');
+      l.innerHTML = `<input type="checkbox" ${done.includes(i)?'checked':''}> <span>${txt}</span>`;
+      l.querySelector('input').onchange = (e) => {
+        if (e.target.checked) { if (!done.includes(i)) done.push(i); l.classList.add('done'); }
+        else { done = done.filter(x => x !== i); l.classList.remove('done'); }
+        localStorage.setItem('eren_days_final', JSON.stringify(done));
+      };
+      pBox.appendChild(l);
+    });
+  </script>
+</body>
+</html>
