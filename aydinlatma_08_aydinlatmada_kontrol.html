@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>8. Ünite: Aydınlatmada Kontrol | hdeger.com.tr</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-soft: #e0f2fe;
+      --success: #15803d;
+      --success-bg: #f0fdf4;
+      --warn: #b45309;
+      --warn-bg: #fffbeb;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .topbar-inner {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 0.85rem 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .back-link {
+      text-decoration: none;
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 0.95rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .back-link:hover { text-decoration: underline; }
+
+    .unit-badge {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+    }
+
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4rem;
+    }
+
+    header.hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 2rem;
+      margin-bottom: 1.75rem;
+    }
+
+    header.hero h1 {
+      font-size: 1.85rem;
+      margin-bottom: 0.5rem;
+      color: var(--text);
+    }
+
+    header.hero p {
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    .toc {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 1.25rem;
+    }
+
+    .toc a {
+      text-decoration: none;
+      font-size: 0.86rem;
+      font-weight: 500;
+      color: var(--text);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 0.4rem 0.8rem;
+      border-radius: 8px;
+      transition: all 0.15s ease;
+    }
+
+    .toc a:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    section.card h2 {
+      font-size: 1.35rem;
+      color: var(--accent);
+      margin-bottom: 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid var(--surface-soft);
+    }
+
+    section.card h3 {
+      font-size: 1.08rem;
+      margin: 1.25rem 0 0.6rem;
+      color: var(--text);
+    }
+
+    p { margin-bottom: 0.75rem; }
+
+    ul, ol {
+      padding-left: 1.35rem;
+      margin-bottom: 0.85rem;
+    }
+
+    li { margin-bottom: 0.4rem; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+      margin: 1rem 0;
+    }
+
+    .info-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.1rem;
+    }
+
+    .info-box strong {
+      display: block;
+      color: var(--text);
+      margin-bottom: 0.3rem;
+    }
+
+    .note {
+      background: var(--warn-bg);
+      border-left: 4px solid var(--warn);
+      padding: 0.9rem 1.1rem;
+      border-radius: 8px;
+      margin: 1rem 0;
+      font-size: 0.95rem;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin: 1rem 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      min-width: 580px;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.6rem 0.75rem;
+      text-align: left;
+    }
+
+    th {
+      background: var(--surface-soft);
+      font-weight: 600;
+    }
+
+    /* Etkileşimli RGB & PWM Dimmer Simülatörü */
+    .sim-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      margin: 1.25rem 0;
+    }
+
+    .sim-grid {
+      display: grid;
+      grid-template-columns: 1fr 220px;
+      gap: 1.25rem;
+      align-items: center;
+    }
+
+    @media (max-width: 640px) {
+      .sim-grid { grid-template-columns: 1fr; }
+    }
+
+    .slider-group {
+      margin-bottom: 0.75rem;
+    }
+
+    .slider-group label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+
+    .slider-group input[type="range"] {
+      width: 100%;
+      cursor: pointer;
+    }
+
+    .rgb-preview {
+      height: 155px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+      color: #ffffff;
+      transition: background-color 0.1s ease;
+    }
+
+    .rgb-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.9rem;
+      background: rgba(15, 23, 42, 0.55);
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+      margin-top: 0.4rem;
+    }
+
+    /* Yazılı Sınav Soruları Akordeon */
+    .exam-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .toggle-all-btn {
+      padding: 0.5rem 0.95rem;
+      border-radius: 8px;
+      border: 1px solid var(--accent);
+      background: var(--surface);
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .toggle-all-btn:hover {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .qa-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 0.75rem;
+      overflow: hidden;
+      background: var(--surface);
+    }
+
+    .qa-question {
+      width: 100%;
+      text-align: left;
+      background: var(--surface);
+      border: none;
+      padding: 1rem 1.15rem;
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      transition: background 0.15s ease;
+    }
+
+    .qa-question:hover {
+      background: var(--surface-soft);
+    }
+
+    .qa-icon {
+      color: var(--accent);
+      font-size: 1.1rem;
+      flex-shrink: 0;
+      transition: transform 0.2s ease;
+    }
+
+    .qa-item.open .qa-icon {
+      transform: rotate(180deg);
+    }
+
+    .qa-answer {
+      display: none;
+      padding: 0.95rem 1.15rem;
+      background: var(--success-bg);
+      border-top: 1px solid #bbf7d0;
+      color: #14532d;
+      font-size: 0.95rem;
+    }
+
+    .qa-item.open .qa-answer {
+      display: block;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: 2rem;
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="topbar">
+    <div class="topbar-inner">
+      <a class="back-link" href="index.html">&larr; Ana Sayfaya Dön (hdeger.com.tr)</a>
+      <span class="unit-badge">8. Öğrenme Birimi &bull; Aydınlatma ve Kontrolü (11-12)</span>
+    </div>
+  </nav>
+
+  <div class="container">
+    <header class="hero">
+      <h1>8. Ünite: Aydınlatmada Kontrol</h1>
+      <p>Aydınlatmada kullanılan sensörler, dimmerler, RGB kontrol cihazları ve sinyal yükselticiler, mikrodenetleyici tabanlı PWM/piksel kontrolü ile DALI, DMX ve KNX akıllı sistemleri.</p>
+      <div class="toc">
+        <a href="#bolum-1">8.1 Sensörler</a>
+        <a href="#bolum-2">8.2 Dimmerler</a>
+        <a href="#bolum-3">8.3 RGB ve Yükselticiler</a>
+        <a href="#bolum-4">8.4 Mikrodenetleyiciler</a>
+        <a href="#bolum-5">8.5 DALI, DMX, KNX</a>
+        <a href="#yazili-sorular">Yazılı Sınav Soruları</a>
+      </div>
+    </header>
+
+    <!-- 8.1 SENSÖRLER -->
+    <section class="card" id="bolum-1">
+      <h2>8.1. Aydınlatmada Kullanılan Sensörler</h2>
+      <p>Sensörler, ortamdaki fiziksel değişimleri (ışık, hareket, ses, dokunma, zaman) algılayarak aydınlatma armatürlerini otomatik olarak devreye alıp çıkarır ve yüksek enerji tasarrufu sağlar.</p>
+
+      <div class="grid-2">
+        <div class="info-box">
+          <strong>8.1.1. Fotoseller (LDR – Foto Dirençli)</strong>
+          Ortam ışığı azaldığında (hava karardığında) direnci değişerek lambayı otomatik yakar, gün doğduğunda söndürür. Sokak, bahçe ve bina çevre aydınlatmalarında kullanılır.
+        </div>
+        <div class="info-box">
+          <strong>8.1.2. Hareket Sensörleri (PIR Dedektörleri)</strong>
+          Canlıların yaydığı kızılötesi (IR) ısı değişimini algılayarak lambayı yakar. Üzerinde <em>TIME</em> (yanma süresi) ve <em>LUX</em> (gündüz/gece eşiği) ayar potları bulunur.
+        </div>
+        <div class="info-box">
+          <strong>8.1.3. Zaman Röleleri</strong>
+          Aydınlatmanın belirli gün ve saatlerde (astronomik veya haftalık zaman saati) ya da butona basıldıktan sonra belirli süre (merdiven otomatiği) çalışmasını sağlar.
+        </div>
+        <div class="info-box">
+          <strong>8.1.4. Renk Sensörleri</strong>
+          Nesnelerden yansıyan ışığın RGB bileşenlerini ölçerek ortam rengine veya gün ışığına uyumlu dinamik aydınlatma kontrolü yapar.
+        </div>
+        <div class="info-box">
+          <strong>8.1.5. Ses Sensörleri</strong>
+          Ortamdaki belirli desibelin üzerindeki sesleri (alkış, ayak sesi vb.) algılayarak lambayı yakar. Genellikle koridor ve merdiven boşluklarında kullanılır.
+        </div>
+        <div class="info-box">
+          <strong>8.1.6. Dokunmatik Sensörler</strong>
+          İnsan parmağının oluşturduğu kapasitif değişimi algılayarak mekanik anahtar olmadan dokunmayla açma-kapama ve parlaklık ayarı yapar.
+        </div>
+      </div>
+    </section>
+
+    <!-- 8.2 DİMMERLER -->
+    <section class="card" id="bolum-2">
+      <h2>8.2. Dimmerler (Işık Kısıcılar / Loşlaştırıcılar)</h2>
+      <p><strong>Dimmer:</strong> Lambaya uygulanan gerilim, akım veya darbe genişliğini (PWM) değiştirerek ışık şiddetini isteğe göre ayarlayan kontrol cihazıdır. Hem görsel konfor hem de enerji tasarrufu sağlar.</p>
+      <ul>
+        <li><strong>Manuel Dimmerler:</strong> Duvar tipi döner potansiyometreli veya dokunmatik dimmer anahtarlardır.</li>
+        <li><strong>IR (Kızılötesi) Kumandalı Dimmerler:</strong> Kumanda ile alıcı gözün birbirini doğrudan görmesi gerekir (kısa mesafe, oda içi).</li>
+        <li><strong>RF (Radyo Frekanslı) Kumandalı Dimmerler:</strong> Duvar ve engellerin arkasından da çalışabilir, görüş hattı gerektirmez.</li>
+        <li><strong>Bluetooth ve Wi-Fi Dimmerler:</strong> Akıllı telefon uygulamalarıyla kontrol edilir; Wi-Fi dimmerler internet üzerinden uzaktan kontrol ve senaryo/zamanlama imkânı sunar.</li>
+        <li><strong>Sinyal Yükselticiler (Repeater):</strong> Dimmer veya kontrol cihazının çıkış gücü uzun LED hatlarına yetmediğinde, kontrol sinyalini bozmadan yeni bir güç kaynağı üzerinden çoğaltarak hattı uzatır.</li>
+      </ul>
+    </section>
+
+    <!-- 8.3 RGB KONTROL VE SİMÜLATÖR -->
+    <section class="card" id="bolum-3">
+      <h2>8.3. RGB Kontrol Cihazları ve Etkileşimli Simülatör</h2>
+      <p>RGB kontrol cihazları, kırmızı (R), yeşil (G) ve mavi (B) kanallarına uygulanan <strong>PWM (Darbe Genişlik Modülasyonu)</strong> sinyallerini değiştirerek milyonlarca renk tonu ve animasyon üretir. Uzun RGB şeritlerde akım kapasitesi aşıldığında <strong>LED sinyal yükseltici (repeater)</strong> eklenir.</p>
+
+      <div class="sim-box">
+        <strong style="display:block; margin-bottom:0.75rem; color:var(--accent);">Etkileşimli PWM Dimmer ve RGB Renk Karıştırıcı</strong>
+        <div class="sim-grid">
+          <div>
+            <div class="slider-group">
+              <label>Kırmızı (R) PWM: <span id="lblR">255</span></label>
+              <input type="range" id="rngR" min="0" max="255" value="255" style="accent-color:#dc2626;" />
+            </div>
+            <div class="slider-group">
+              <label>Yeşil (G) PWM: <span id="lblG">140</span></label>
+              <input type="range" id="rngG" min="0" max="255" value="140" style="accent-color:#16a34a;" />
+            </div>
+            <div class="slider-group">
+              <label>Mavi (B) PWM: <span id="lblB">0</span></label>
+              <input type="range" id="rngB" min="0" max="255" value="0" style="accent-color:#2563eb;" />
+            </div>
+            <div class="slider-group" style="margin-bottom:0;">
+              <label>Genel Dimmer Parlaklığı: <span id="lblDim">%100</span></label>
+              <input type="range" id="rngDim" min="0" max="100" value="100" style="accent-color:#0284c7;" />
+            </div>
+          </div>
+          <div class="rgb-preview" id="rgbPreview">
+            <span id="lblDuty">Parlaklık: %100</span>
+            <span class="rgb-code" id="lblHex">#FF8C00</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8.4 MİKRO KONTROLÖRLER -->
+    <section class="card" id="bolum-4">
+      <h2>8.4. Mikro Kontrolörler ile Aydınlatma Kontrolü</h2>
+      <p>Arduino, ESP32 gibi mikrodenetleyiciler; sensörlerden gelen verileri işleyerek LED'lerin açılıp kapanmasını, parlaklığını (<strong>PWM / analogWrite</strong>), RGB renk geçişlerini ve adreslenebilir piksel LED'leri (WS2812B vb.) programlanabilir şekilde kontrol eder.</p>
+      <div class="note">
+        <strong>Donanım Güvenliği Kuralı:</strong> Mikrodenetleyici çıkış pinleri yalnızca çok düşük akım (genellikle 20–40 mA) verebilir. Yüksek güçlü LED şeritler, Power LED'ler veya 220 V lambalar doğrudan pine bağlanmamalı; araya mutlaka <strong>MOSFET, transistör veya röle sürücü katı</strong> konulmalıdır.
+      </div>
+    </section>
+
+    <!-- 8.5 AKILLI AYDINLATMA SİSTEMLERİ -->
+    <section class="card" id="bolum-5">
+      <h2>8.5. Akıllı Aydınlatma Kontrol Sistemleri (Piksel, DALI, DMX, KNX)</h2>
+      <p>Büyük binalarda, sahnelerde ve akıllı evlerde profesyonel aydınlatma yönetimi için uluslararası dijital kontrol protokolleri kullanılır:</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Sistem / Protokol</th>
+              <th>Temel Özellik</th>
+              <th>Kapasite / Hat Yapısı</th>
+              <th>Başlıca Kullanım Alanı</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Piksel Kontrol</strong></td>
+              <td>Her LED çipini (pikseli) ayrı ayrı adresleyip renk ve animasyon verir.</td>
+              <td>SPI / Tek veri hattı (WS2812, WS2811 vb.)</td>
+              <td>Bina dış cephe animasyonları, dekoratif ekranlar</td>
+            </tr>
+            <tr>
+              <td><strong>DALI</strong><br><small>(Digital Addressable Lighting Interface)</small></td>
+              <td>Çift yönlü haberleşir; her armatürün arıza ve durum bilgisini geri bildirir.</td>
+              <td>Tek hatta <strong>64 adres</strong>, 16 grup, 16 sahne (2 kablolu, kutupsuz)</td>
+              <td>Ofisler, hastaneler, okullar, AVM ve fabrikalar</td>
+            </tr>
+            <tr>
+              <td><strong>DMX512</strong><br><small>(Digital Multiplex)</small></td>
+              <td>Çok hızlı tek yönlü dijital kontrol sağlar; renk ve efekt geçişleri anlıktır.</td>
+              <td>Bir evrende <strong>512 kanal</strong> (RS-485 tabanlı 3/5 pin XLR)</td>
+              <td>Sahne, konser, tiyatro, TV stüdyoları, cephe şovları</td>
+            </tr>
+            <tr>
+              <td><strong>KNX</strong></td>
+              <td>Sadece aydınlatmayı değil; ısıtma, perde, güvenlik ve klimayı tek merkezden yönetir.</td>
+              <td>Merkeziyetsiz akıllı bina otomasyon bus hattı (TP yeşil kablo)</td>
+              <td>Akıllı evler, oteller, plazalar, büyük binalar</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- YAZILI SINAV SORULARI -->
+    <section class="card" id="yazili-sorular">
+      <div class="exam-header">
+        <h2 style="margin-bottom:0; border:none; padding:0;">Yazılı Sınavda Kullanılabilecek Sorular</h2>
+        <button class="toggle-all-btn" id="toggleAllBtn">Tüm Cevapları Göster</button>
+      </div>
+      <p style="color:var(--muted); margin-bottom:1rem;">Doğru cevabı görmek için ilgili sorunun üzerine tıklayın.</p>
+      <div id="qaList"></div>
+    </section>
+
+    <footer>
+      <p>&copy; 2026 hdeger.com.tr &bull; Elektrik-Elektronik Teknolojisi Alanı</p>
+    </footer>
+  </div>
+
+  <script>
+    // Etkileşimli RGB & PWM Dimmer Simülatörü
+    const rngR = document.getElementById("rngR");
+    const rngG = document.getElementById("rngG");
+    const rngB = document.getElementById("rngB");
+    const rngDim = document.getElementById("rngDim");
+
+    function hex2(n) {
+      return Math.round(n).toString(16).padStart(2, "0").toUpperCase();
+    }
+
+    function guncelleRGB() {
+      const r = parseInt(rngR.value, 10);
+      const g = parseInt(rngG.value, 10);
+      const b = parseInt(rngB.value, 10);
+      const dim = parseInt(rngDim.value, 10) / 100;
+
+      const dr = Math.round(r * dim);
+      const dg = Math.round(g * dim);
+      const db = Math.round(b * dim);
+
+      document.getElementById("lblR").textContent = r;
+      document.getElementById("lblG").textContent = g;
+      document.getElementById("lblB").textContent = b;
+      document.getElementById("lblDim").textContent = `%${Math.round(dim * 100)}`;
+      document.getElementById("lblDuty").textContent = `Parlaklık: %${Math.round(dim * 100)}`;
+
+      const hex = `#${hex2(dr)}${hex2(dg)}${hex2(db)}`;
+      document.getElementById("lblHex").textContent = hex;
+      document.getElementById("rgbPreview").style.backgroundColor = `rgb(${dr}, ${dg}, ${db})`;
+    }
+
+    [rngR, rngG, rngB, rngDim].forEach(el => el.addEventListener("input", guncelleRGB));
+    guncelleRGB();
+
+    // Yazılı sınav soruları
+    const sorular = [
+      {
+        s: "1. Aydınlatmada fotosel (LDR) sensörünün çalışma prensibini ve kullanım alanlarını yazınız.",
+        c: "Üzerine düşen ışık miktarına göre direnci değişen foto direnç yardımıyla hava karardığında lambayı otomatik yakar, gün doğduğunda söndürür. Sokak, bahçe ve bina dış çevre aydınlatmalarında kullanılır."
+      },
+      {
+        s: "2. PIR hareket sensörü hareketi nasıl algılar? Üzerindeki TIME ve LUX ayarları ne işe yarar?",
+        c: "Canlıların yaydığı kızılötesi (IR) ısı değişimini algılar. <strong>TIME:</strong> Hareket algılandıktan sonra lambanın kaç saniye/dakika yanık kalacağını ayarlar. <strong>LUX:</strong> Sensörün yalnızca karanlıkta mı yoksa gündüz de mi çalışacağını (ışık eşiğini) belirler."
+      },
+      {
+        s: "3. Aydınlatmada kullanılan 5 farklı sensör çeşidini yazınız.",
+        c: "1) Fotosel (ışık) sensörü, 2) PIR hareket sensörü, 3) Renk sensörü, 4) Ses sensörü, 5) Dokunmatik sensör."
+      },
+      {
+        s: "4. Dimmer (ışık kısıcı) nedir ve aydınlatmada kullanılmasının iki temel faydası nedir?",
+        c: "Lambanın ışık şiddetini isteğe göre azaltıp artıran kontrol cihazıdır. İki temel faydası: <strong>ortamda görsel konfor/atmosfer sağlamak</strong> ve <strong>kısık kullanımda enerji tasarrufu yapmak</strong>tır."
+      },
+      {
+        s: "5. IR (kızılötesi) kumandalı dimmer ile RF (radyo frekanslı) kumandalı dimmer arasındaki temel fark nedir?",
+        c: "<strong>IR dimmerde</strong> kumanda ile alıcı gözün birbirini doğrudan görmesi gerekir (engelden geçmez). <strong>RF dimmerde</strong> ise radyo dalgaları kullanıldığı için duvar veya dolap arkasından da kontrol sağlanabilir."
+      },
+      {
+        s: "6. LED aydınlatma sistemlerinde sinyal yükseltici (repeater) ne zaman ve neden kullanılır?",
+        c: "Uzun şerit LED veya yüksek güçlü RGB hatlarında kontrol cihazının akım/güç kapasitesi aşıldığında kullanılır. Kontrol sinyalini bozmadan yeni bir güç kaynağından besleyerek hattı senkronize biçimde uzatır."
+      },
+      {
+        s: "7. RGB kontrol cihazları farklı renk tonlarını hangi yöntemle oluşturur?",
+        c: "Kırmızı (R), Yeşil (G) ve Mavi (B) LED kanallarına uygulanan <strong>PWM (Darbe Genişlik Modülasyonu)</strong> sinyallerinin doluluk oranlarını ayrı ayrı değiştirerek farklı renk tonları oluşturur."
+      },
+      {
+        s: "8. Mikrodenetleyici (Arduino/ESP32) ile yüksek güçlü bir LED şeridi sürerken neden doğrudan çıkış pinine bağlanmaz?",
+        c: "Mikrodenetleyici pinleri yalnızca 20–40 mA gibi çok düşük akım verebilir. Yüksek akım çeken LED şerit doğrudan bağlanırsa mikrodenetleyici yanar; bu nedenle araya <strong>MOSFET, transistör veya röle</strong> sürücü katı konulmalıdır."
+      },
+      {
+        s: "9. Adreslenebilir (piksel) LED kontrolünün standart RGB şerit LED kontrolünden farkı nedir?",
+        c: "Standart RGB şeritte tüm LED'ler aynı anda tek bir renkte yanar. <strong>Piksel (adreslenebilir) LED</strong> sisteminde ise her LED çipi ayrı ayrı kontrol edilerek şerit üzerinde akan ışık ve animasyonlar oluşturulabilir."
+      },
+      {
+        s: "10. DALI aydınlatma kontrol sistemi nedir? Tek bir DALI hattına en fazla kaç armatür bağlanabilir?",
+        c: "Dijital Adreslenebilir Aydınlatma Arayüzüdür. Çift yönlü haberleşme yapar (arıza ve durum bilgisi geri döner). Tek bir DALI hattına en fazla <strong>64 adet</strong> adreslenebilir armatür/sürücü bağlanabilir."
+      },
+      {
+        s: "11. DMX512 kontrol sistemi en çok nerelerde kullanılır ve bir evrende kaç kontrol kanalı bulunur?",
+        c: "Çok hızlı ve dinamik kontrol gerektiren <strong>sahne, konser, tiyatro, TV stüdyosu</strong> ve bina dış cephe ışık şovlarında kullanılır. Bir DMX evreninde <strong>512 kanal</strong> bulunur."
+      },
+      {
+        s: "12. DALI ile DMX512 protokolleri arasındaki iki temel farkı yazınız.",
+        c: "1) <strong>DALI</strong> çift yönlü haberleşir ve arıza takibi yapar; <strong>DMX</strong> genelde tek yönlü ve çok hızlı efekt kontrolü içindir.<br>2) DALI ofis/bina aydınlatmalarında (64 adres), DMX ise sahne/gösteri aydınlatmalarında (512 kanal) kullanılır."
+      },
+      {
+        s: "13. KNX bina otomasyon sisteminin yalnızca aydınlatma kontrol cihazlarından farkı nedir?",
+        c: "KNX yalnızca aydınlatmayı değil; aynı hat üzerinden <strong>ısıtma-soğutma (HVAC), perde/panjur, güvenlik, ses ve enerji yönetimi</strong> sistemlerini de entegre biçimde yöneten kapsamlı bir akıllı bina standardıdır."
+      },
+      {
+        s: "14. Wi-Fi dimmerlerin Bluetooth dimmerlere göre en önemli avantajı nedir?",
+        c: "Bluetooth dimmerler yalnızca kısa mesafeden (yaklaşık 10 m) kontrol edilebilirken, <strong>Wi-Fi dimmerler</strong> internet bağlantısı sayesinde dünyanın herhangi bir yerinden uzaktan kontrol edilebilir."
+      },
+      {
+        s: "15. Bir okul koridoru ve bir konser sahnesi için hangi aydınlatma kontrol sistemlerini seçersiniz? Neden?",
+        c: "<strong>Okul koridoru:</strong> Enerji tasarrufu için <em>PIR hareket sensörü</em> veya merkezi yönetim için <em>DALI</em>.<br><strong>Konser sahnesi:</strong> Anlık renk, hareketli kafa ve efekt kontrolü için yüksek hızlı <em>DMX512</em> sistemi seçilir."
+      }
+    ];
+
+    const qaList = document.getElementById("qaList");
+    qaList.innerHTML = sorular.map((item, idx) => `
+      <div class="qa-item" id="qa-${idx}">
+        <button class="qa-question" type="button" aria-expanded="false">
+          <span>${item.s}</span>
+          <span class="qa-icon">&#9662;</span>
+        </button>
+        <div class="qa-answer">${item.c}</div>
+      </div>
+    `).join("");
+
+    qaList.querySelectorAll(".qa-question").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const parent = btn.parentElement;
+        const isOpen = parent.classList.toggle("open");
+        btn.setAttribute("aria-expanded", isOpen);
+      });
+    });
+
+    const toggleAllBtn = document.getElementById("toggleAllBtn");
+    let hepsiAcik = false;
+    toggleAllBtn.addEventListener("click", () => {
+      hepsiAcik = !hepsiAcik;
+      qaList.querySelectorAll(".qa-item").forEach(item => {
+        item.classList.toggle("open", hepsiAcik);
+        item.querySelector(".qa-question").setAttribute("aria-expanded", hepsiAcik);
+      });
+      toggleAllBtn.textContent = hepsiAcik ? "Tüm Cevapları Gizle" : "Tüm Cevapları Göster";
+    });
+  </script>
+</body>
+</html>

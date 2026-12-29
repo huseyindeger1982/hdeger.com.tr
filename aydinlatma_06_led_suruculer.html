@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>6. Ünite: LED Sürücüler | hdeger.com.tr</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-soft: #e0f2fe;
+      --success: #15803d;
+      --success-bg: #f0fdf4;
+      --warn: #b45309;
+      --warn-bg: #fffbeb;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .topbar-inner {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 0.85rem 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .back-link {
+      text-decoration: none;
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 0.95rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .back-link:hover { text-decoration: underline; }
+
+    .unit-badge {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+    }
+
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4rem;
+    }
+
+    header.hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 2rem;
+      margin-bottom: 1.75rem;
+    }
+
+    header.hero h1 {
+      font-size: 1.85rem;
+      margin-bottom: 0.5rem;
+      color: var(--text);
+    }
+
+    header.hero p {
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    .toc {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 1.25rem;
+    }
+
+    .toc a {
+      text-decoration: none;
+      font-size: 0.86rem;
+      font-weight: 500;
+      color: var(--text);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 0.4rem 0.8rem;
+      border-radius: 8px;
+      transition: all 0.15s ease;
+    }
+
+    .toc a:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    section.card h2 {
+      font-size: 1.35rem;
+      color: var(--accent);
+      margin-bottom: 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid var(--surface-soft);
+    }
+
+    section.card h3 {
+      font-size: 1.08rem;
+      margin: 1.25rem 0 0.6rem;
+      color: var(--text);
+    }
+
+    p { margin-bottom: 0.75rem; }
+
+    ul, ol {
+      padding-left: 1.35rem;
+      margin-bottom: 0.85rem;
+    }
+
+    li { margin-bottom: 0.4rem; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+      margin: 1rem 0;
+    }
+
+    .info-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.1rem;
+    }
+
+    .info-box strong {
+      display: block;
+      color: var(--text);
+      margin-bottom: 0.3rem;
+    }
+
+    .formula {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: #0369a1;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      font-size: 0.92rem;
+      margin: 0.25rem 0;
+    }
+
+    .note {
+      background: var(--warn-bg);
+      border-left: 4px solid var(--warn);
+      padding: 0.9rem 1.1rem;
+      border-radius: 8px;
+      margin: 1rem 0;
+      font-size: 0.95rem;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin: 1rem 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      min-width: 560px;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.6rem 0.75rem;
+      text-align: left;
+    }
+
+    th {
+      background: var(--surface-soft);
+      font-weight: 600;
+    }
+
+    /* Etkileşimli Sürücü Hesaplayıcı */
+    .sim-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      margin: 1.25rem 0;
+    }
+
+    .sim-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 0.9rem;
+      margin-bottom: 1rem;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 0.3rem;
+      color: var(--text);
+    }
+
+    .input-group input, .input-group select {
+      width: 100%;
+      padding: 0.5rem 0.7rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.92rem;
+    }
+
+    .sim-result {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.2rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 1rem;
+      text-align: center;
+    }
+
+    .res-item .lbl {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .res-item .val {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--accent);
+      margin-top: 0.2rem;
+    }
+
+    /* Yazılı Sınav Soruları Akordeon */
+    .exam-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .toggle-all-btn {
+      padding: 0.5rem 0.95rem;
+      border-radius: 8px;
+      border: 1px solid var(--accent);
+      background: var(--surface);
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .toggle-all-btn:hover {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .qa-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 0.75rem;
+      overflow: hidden;
+      background: var(--surface);
+    }
+
+    .qa-question {
+      width: 100%;
+      text-align: left;
+      background: var(--surface);
+      border: none;
+      padding: 1rem 1.15rem;
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      transition: background 0.15s ease;
+    }
+
+    .qa-question:hover {
+      background: var(--surface-soft);
+    }
+
+    .qa-icon {
+      color: var(--accent);
+      font-size: 1.1rem;
+      flex-shrink: 0;
+      transition: transform 0.2s ease;
+    }
+
+    .qa-item.open .qa-icon {
+      transform: rotate(180deg);
+    }
+
+    .qa-answer {
+      display: none;
+      padding: 0.95rem 1.15rem;
+      background: var(--success-bg);
+      border-top: 1px solid #bbf7d0;
+      color: #14532d;
+      font-size: 0.95rem;
+    }
+
+    .qa-item.open .qa-answer {
+      display: block;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: 2rem;
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="topbar">
+    <div class="topbar-inner">
+      <a class="back-link" href="index.html">&larr; Ana Sayfaya Dön (hdeger.com.tr)</a>
+      <span class="unit-badge">6. Öğrenme Birimi &bull; Aydınlatma ve Kontrolü (11-12)</span>
+    </div>
+  </nav>
+
+  <div class="container">
+    <header class="hero">
+      <h1>6. Ünite: LED Sürücüler</h1>
+      <p>LED sistemine göre doğru sürücü seçimi, verimlilik ve ortam sıcaklığı, güç faktörü (PF), IP koruma seviyeleri, dim edilebilirlik, sabit gerilim ve sabit akım sürücüleri.</p>
+      <div class="toc">
+        <a href="#bolum-1">6.1 Sürücü Seçimi</a>
+        <a href="#bolum-hesap">Sürücü Güç Hesaplayıcı</a>
+        <a href="#bolum-2">6.2 Sabit Gerilim Sürücüleri</a>
+        <a href="#bolum-3">6.3 Sabit Akım Sürücüleri</a>
+        <a href="#bolum-karsilastirma">Karşılaştırma Tablosu</a>
+        <a href="#yazili-sorular">Yazılı Sınav Soruları</a>
+      </div>
+    </header>
+
+    <!-- 6.1 LED SİSTEMİNE GÖRE SÜRÜCÜ SEÇİMİ -->
+    <section class="card" id="bolum-1">
+      <h2>6.1. LED Sistemine Göre Sürücü Seçimi</h2>
+      <p><strong>LED Sürücü (Driver):</strong> Şebekeden gelen alternatif akımı (220 V AC), LED'lerin güvenli ve kararlı çalışabilmesi için uygun doğru akım (DC) gerilim veya akım değerine dönüştüren ve dalgalanmaları engelleyen elektronik güç kaynağıdır.</p>
+
+      <div class="grid-2">
+        <div class="info-box">
+          <strong>6.1.1. Maliyet ve Kullanım Ömrü</strong>
+          Bir LED armatürde en sık arızalanan parça genellikle sürücüdür. Sürücü ömrü, LED çipinin ömrüyle (ör. 50.000 saat) uyumlu seçilmelidir. Ucuz ve kalitesiz sürücüler kısa sürede bozulur ve armatürün tamamını devre dışı bırakır.
+        </div>
+        <div class="info-box">
+          <strong>6.1.2. Verimlilik ve Ortam Sıcaklığı</strong>
+          Sürücü verimi (<strong>&eta; = P<sub>çıkış</sub> / P<sub>giriş</sub></strong>) genellikle %80–92 aralığındadır. Verim düştükçe kayıp enerji ısıya dönüşür. Ortam sıcaklığı (T<sub>a</sub>) ve kasa sıcaklığı (T<sub>c</sub>) yükseldikçe sürücü içindeki elektrolitik kondansatörlerin ömrü hızla kısalır.
+        </div>
+        <div class="info-box">
+          <strong>6.1.3. Akım, Gerilim ve Güç İlişkisi</strong>
+          Temel güç bağıntısı <span class="formula">P = U &middot; I</span> şeklindedir. Sürücünün sürekli tam yükte (%100) çalışıp aşırı ısınmasını önlemek için toplam LED gücünün en az <strong>%20 fazlası</strong> (emniyet payı) kapasitede sürücü seçilmelidir.
+        </div>
+        <div class="info-box">
+          <strong>6.1.4. IP Koruma Seviyeleri</strong>
+          Kuru iç mekânlarda <strong>IP20</strong> delikli/plastik kasalı sürücüler yeterlidir. Nemli ortamlar, banyo veya dış mekân (tabela, bahçe, sokak) uygulamalarında <strong>IP65 / IP67</strong> su ve toz geçirmez sürücüler seçilmelidir.
+        </div>
+        <div class="info-box">
+          <strong>6.1.5. Güç Faktörü (Power Factor - PF)</strong>
+          Aktif gücün görünür güce oranıdır (<span class="formula">PF = cos&phi;</span>). 0 ile 1 arasında değer alır. Kaliteli sürücülerde <strong>PF &ge; 0,90</strong> olmalıdır; düşük PF şebekede gereksiz reaktif akım ve kayıp oluşturur.
+        </div>
+        <div class="info-box">
+          <strong>6.1.6 – 6.1.7. Dim Edilebilirlik ve Uzaktan Kontrol</strong>
+          Işık şiddetini ayarlamak için sürücünün dimlenebilir olması gerekir (<strong>0–10V, PWM, Triyak/Faz kesmeli, DALI</strong>). Akıllı sistemlerde RF, IR, Bluetooth veya Wi-Fi destekli uzaktan kontrollü sürücüler kullanılır.
+        </div>
+      </div>
+    </section>
+
+    <!-- ETKİLEŞİMLİ SÜRÜCÜ HESAPLAYICI -->
+    <section class="card" id="bolum-hesap">
+      <h2>Etkileşimli Sabit Gerilim LED Sürücü Hesaplayıcısı</h2>
+      <p>Şerit LED veya paralel LED modülleri için gereken toplam gücü ve <strong>%20 emniyet paylı</strong> sürücü akımını hesaplayın:</p>
+
+      <div class="sim-box">
+        <div class="sim-grid">
+          <div class="input-group">
+            <label for="selVolt">Sistem Gerilimi (U):</label>
+            <select id="selVolt">
+              <option value="5">5 V DC</option>
+              <option value="12" selected>12 V DC</option>
+              <option value="24">24 V DC</option>
+              <option value="48">48 V DC</option>
+            </select>
+          </div>
+          <div class="input-group">
+            <label for="inpMetre">Şerit Uzunluğu (Metre) / Adet:</label>
+            <input type="number" id="inpMetre" value="5" min="1" max="100" step="0.5" />
+          </div>
+          <div class="input-group">
+            <label for="inpWatt">Metre / Adet Başına Güç (W):</label>
+            <input type="number" id="inpWatt" value="14.4" min="1" max="100" step="0.1" />
+          </div>
+        </div>
+        <div class="sim-result">
+          <div class="res-item">
+            <div class="lbl">Toplam LED Gücü</div>
+            <div class="val" id="resP">72.0 W</div>
+          </div>
+          <div class="res-item">
+            <div class="lbl">Önerilen Sürücü Gücü (+%20)</div>
+            <div class="val" id="resP20">86.4 W</div>
+          </div>
+          <div class="res-item">
+            <div class="lbl">Minimum Sürücü Akımı</div>
+            <div class="val" id="resI">7.20 A</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6.2 SABİT GERİLİM SÜRÜCÜLERİ -->
+    <section class="card" id="bolum-2">
+      <h2>6.2. Sabit Gerilim (Constant Voltage - CV) Sürücüleri</h2>
+      <p>Çıkışında yük değişse bile <strong>sabit bir DC gerilim</strong> (genellikle 5 V, 12 V, 24 V veya 48 V) üreten sürücülerdir. Çekilen akım, bağlanan LED yüküne göre değişir ancak sürücünün maksimum akım sınırını geçmemelidir.</p>
+      <ul>
+        <li><strong>Kullanım Alanları:</strong> Şerit LED'ler, üzerinde akım sınırlayıcı ön direnç bulunan 12 V / 24 V LED modüller ve tabela aydınlatmaları.</li>
+        <li><strong>Bağlantı Şekli:</strong> LED modülleri veya şerit parçaları sürücü çıkışına <strong>paralel</strong> bağlanır.</li>
+        <li><strong>Dikkat Edilecek Husus:</strong> Bağlanan LED'lerin çalışma gerilimi sürücü çıkış gerilimiyle birebir aynı olmalıdır (örneğin 12 V şerit sadece 12 V sürücüye bağlanır).</li>
+      </ul>
+    </section>
+
+    <!-- 6.3 SABİT AKIM SÜRÜCÜLERİ -->
+    <section class="card" id="bolum-3">
+      <h2>6.3. Sabit Akım (Constant Current - CC) Sürücüleri</h2>
+      <p>Çıkışında belirtilen gerilim aralığı içinde kalarak <strong>sabit bir DC akım</strong> (genellikle 300 mA, 350 mA, 500 mA, 700 mA, 1050 mA) veren sürücülerdir. Sürücü, akımı sabit tutabilmek için çıkış gerilimini bağlı LED sayısına göre otomatik ayarlar.</p>
+      <ul>
+        <li><strong>Kullanım Alanları:</strong> Power LED'ler, COB LED'ler, LED panel ve LED spot armatürleri (ön direnç kullanılmayan yüksek güçlü LED dizileri).</li>
+        <li><strong>Bağlantı Şekli:</strong> LED'ler sürücü çıkışına <strong>seri</strong> bağlanır.</li>
+        <li><strong>Dikkat Edilecek Husus:</strong> Sürücünün çıkış gerilim aralığına (ör. 18–36 V) uygun sayıda LED bağlanmalıdır. Ayrıca sürücü enerjiliyken çıkışına LED bağlamak (sıcak bağlantı) yüksek boşta çalışma gerilimi nedeniyle LED'leri anında yakabilir.</li>
+      </ul>
+      <div class="note">
+        <strong>Önemli Güvenlik Kuralı:</strong> Sabit akım sürücülerinde tüm LED bağlantıları mutlaka <strong>enerji kesikken</strong> yapılmalı, bağlantılar kontrol edildikten sonra 220 V şebeke enerjisi verilmelidir.
+      </div>
+    </section>
+
+    <!-- KARŞILAŞTIRMA TABLOSU -->
+    <section class="card" id="bolum-karsilastirma">
+      <h2>Sabit Gerilim ve Sabit Akım Sürücülerinin Karşılaştırılması</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Özellik</th>
+              <th>Sabit Gerilim (CV) Sürücü</th>
+              <th>Sabit Akım (CC) Sürücü</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Sabit Tutulan Değer</strong></td>
+              <td>Çıkış gerilimi (12 V, 24 V vb.)</td>
+              <td>Çıkış akımı (350 mA, 700 mA vb.)</td>
+            </tr>
+            <tr>
+              <td><strong>Değişken Değer</strong></td>
+              <td>Akım (yüke göre 0 ile I<sub>max</sub> arası)</td>
+              <td>Gerilim (etiketteki min–max aralığında)</td>
+            </tr>
+            <tr>
+              <td><strong>LED Bağlantı Şekli</strong></td>
+              <td>Paralel bağlantı (ön dirençli modüller)</td>
+              <td>Seri bağlantı (ön dirençsiz Power/COB LED)</td>
+            </tr>
+            <tr>
+              <td><strong>Tipik Kullanım</strong></td>
+              <td>Şerit LED, reklam/tabela modülleri</td>
+              <td>Power LED, COB spot, LED panel, projektör</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- YAZILI SINAV SORULARI -->
+    <section class="card" id="yazili-sorular">
+      <div class="exam-header">
+        <h2 style="margin-bottom:0; border:none; padding:0;">Yazılı Sınavda Kullanılabilecek Sorular</h2>
+        <button class="toggle-all-btn" id="toggleAllBtn">Tüm Cevapları Göster</button>
+      </div>
+      <p style="color:var(--muted); margin-bottom:1rem;">Doğru cevabı görmek için ilgili sorunun üzerine tıklayın.</p>
+      <div id="qaList"></div>
+    </section>
+
+    <footer>
+      <p>&copy; 2026 hdeger.com.tr &bull; Elektrik-Elektronik Teknolojisi Alanı</p>
+    </footer>
+  </div>
+
+  <script>
+    // Etkileşimli Sürücü Hesaplayıcı
+    const selVolt = document.getElementById("selVolt");
+    const inpMetre = document.getElementById("inpMetre");
+    const inpWatt = document.getElementById("inpWatt");
+
+    function hesaplaSurucu() {
+      const U = parseFloat(selVolt.value) || 12;
+      const m = parseFloat(inpMetre.value) || 0;
+      const w = parseFloat(inpWatt.value) || 0;
+      const P = m * w;
+      const P20 = P * 1.2;
+      const I = P20 / U;
+
+      document.getElementById("resP").textContent = `${P.toFixed(1)} W`;
+      document.getElementById("resP20").textContent = `${P20.toFixed(1)} W`;
+      document.getElementById("resI").textContent = `${I.toFixed(2)} A`;
+    }
+
+    [selVolt, inpMetre, inpWatt].forEach(el => el.addEventListener("input", hesaplaSurucu));
+    hesaplaSurucu();
+
+    // Yazılı sınav soruları
+    const sorular = [
+      {
+        s: "1. LED sürücü (driver) nedir? Temel görevi nedir?",
+        c: "Şebeke gerilimini (220 V AC) LED'lerin çalışabileceği uygun doğru akım (DC) gerilim veya akım değerine dönüştüren, şebeke dalgalanmalarını filtreleyerek LED'lerin güvenli ve uzun ömürlü çalışmasını sağlayan güç kaynağıdır."
+      },
+      {
+        s: "2. LED sürücü seçerken dikkat edilmesi gereken 5 temel kriteri yazınız.",
+        c: "1) Akım, gerilim ve güç uyumu<br>2) Verimlilik ve ortam sıcaklığı<br>3) IP koruma seviyesi<br>4) Güç faktörü (PF)<br>5) Dim edilebilirlik ve kullanım ömrü."
+      },
+      {
+        s: "3. Sürücü verimliliği nasıl hesaplanır? Düşük verimli bir sürücü ne gibi sorunlara yol açar?",
+        c: "Verimlilik <strong>&eta; = (P<sub>çıkış</sub> / P<sub>giriş</sub>) &times; 100</strong> formülüyle hesaplanır. Verim düşükse harcanan enerjinin büyük kısmı ısıya dönüşür; bu da sürücünün aşırı ısınmasına, enerji israfına ve kullanım ömrünün kısalmasına yol açar."
+      },
+      {
+        s: "4. Yüksek ortam sıcaklığı LED sürücünün ömrünü nasıl etkiler?",
+        c: "Sürücü içerisindeki elektronik bileşenler (özellikle elektrolitik kondansatörler) yüksek sıcaklıkta hızla yıpranır ve kurur; bu durum sürücünün beklenenden çok daha kısa sürede arızalanmasına neden olur."
+      },
+      {
+        s: "5. LED sürücü gücü seçilirken neden toplam LED gücünün en az %20 fazlası tercih edilir?",
+        c: "Sürücünün sürekli %100 tam yük altında çalışarak aşırı ısınmasını önlemek, verimliliği yüksek tutmak ve sürücünün kullanım ömrünü uzatmak için %20 emniyet payı bırakılır."
+      },
+      {
+        s: "6. Metresi 14,4 W güç çeken 12 V'luk bir şerit LED'den 5 metre kullanılacaktır. %20 emniyet payı ile en az kaç Watt ve kaç Amperlik sürücü seçilmelidir?",
+        c: "Toplam LED gücü: 5 &times; 14,4 = 72 W.<br>%20 emniyet paylı güç: 72 &times; 1,20 = <strong>86,4 W</strong> (piyasada 100 W seçilir).<br>Gerekli akım: 86,4 / 12 = <strong>7,2 A</strong> (en az 8 A veya 10 A sürücü seçilmelidir)."
+      },
+      {
+        s: "7. İç mekân ve dış mekân LED sürücüleri için hangi IP koruma sınıfları tercih edilir?",
+        c: "Kuru iç mekânlarda <strong>IP20</strong> yeterlidir. Nemli ortamlar, banyo veya dış mekânlarda (tabela, bahçe, sokak) ise toz ve suya dayanıklı <strong>IP65 veya IP67</strong> sürücüler tercih edilir."
+      },
+      {
+        s: "8. Güç faktörü (Power Factor - PF) nedir ve kaliteli bir LED sürücüde en az kaç olmalıdır?",
+        c: "Aktif gücün görünür güce oranıdır (cos&phi;). 0 ile 1 arasında değer alır. Kaliteli bir LED sürücüde şebeke kayıplarını önlemek için <strong>PF &ge; 0,90</strong> olmalıdır."
+      },
+      {
+        s: "9. Dim edilebilir LED sürücülerde kullanılan başlıca dimleme yöntemleri nelerdir?",
+        c: "<strong>0–10 V</strong> analog dimleme, <strong>PWM</strong> (darbe genişlik modülasyonu), <strong>Triyak</strong> (faz kesmeli) dimleme ve dijital <strong>DALI</strong> protokolü."
+      },
+      {
+        s: "10. Sabit gerilim (CV) LED sürücüsü nedir? Hangi gerilim değerlerinde üretilir?",
+        c: "Yük değişse bile çıkışında sabit DC gerilim üreten sürücüdür. Genellikle <strong>5 V, 12 V, 24 V ve 48 V</strong> değerlerinde üretilir."
+      },
+      {
+        s: "11. Sabit gerilim sürücülerine LED modülleri nasıl bağlanır ve hangi uygulamalarda kullanılır?",
+        c: "Modüller sürücü çıkışına <strong>paralel</strong> bağlanır. Ön dirençli şerit LED'lerde ve 12 V / 24 V tabela modüllerinde kullanılır."
+      },
+      {
+        s: "12. Sabit akım (CC) LED sürücüsü nasıl çalışır? Yaygın çıkış akımı değerleri nelerdir?",
+        c: "Çıkış akımını sabit tutmak için çıkış gerilimini bağlı LED sayısına göre etiket aralığında otomatik olarak ayarlar. Yaygın akım değerleri <strong>350 mA, 500 mA, 700 mA ve 1050 mA</strong>'dir."
+      },
+      {
+        s: "13. Sabit akım sürücülerine Power LED'ler seri mi yoksa paralel mi bağlanır? Neden?",
+        c: "<strong>Seri</strong> bağlanır; çünkü seri devrede tüm LED'lerin üzerinden aynı sabit akım geçer ve her LED eşit parlaklıkta, güvenli biçimde çalışır."
+      },
+      {
+        s: "14. Sabit akım sürücüsü enerjiliyken çıkışına LED bağlamak (sıcak bağlantı) neden tehlikelidir?",
+        c: "Sürücü boştayken çıkış gerilimi maksimum seviyededir. Enerjiliyken LED bağlandığında çıkış kondansatöründeki yüksek gerilim ve ani akım darbesi LED çiplerini anında yakar."
+      },
+      {
+        s: "15. Sabit gerilim sürücüsü ile sabit akım sürücüsü arasındaki temel farkı tek cümleyle özetleyiniz.",
+        c: "Sabit gerilim sürücüsü çıkış voltajını sabit tutup akımı yüke göre değiştirirken, sabit akım sürücüsü çıkış akımını sabit tutup voltajı bağlı LED sayısına göre otomatik ayarlar."
+      }
+    ];
+
+    const qaList = document.getElementById("qaList");
+    qaList.innerHTML = sorular.map((item, idx) => `
+      <div class="qa-item" id="qa-${idx}">
+        <button class="qa-question" type="button" aria-expanded="false">
+          <span>${item.s}</span>
+          <span class="qa-icon">&#9662;</span>
+        </button>
+        <div class="qa-answer">${item.c}</div>
+      </div>
+    `).join("");
+
+    qaList.querySelectorAll(".qa-question").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const parent = btn.parentElement;
+        const isOpen = parent.classList.toggle("open");
+        btn.setAttribute("aria-expanded", isOpen);
+      });
+    });
+
+    const toggleAllBtn = document.getElementById("toggleAllBtn");
+    let hepsiAcik = false;
+    toggleAllBtn.addEventListener("click", () => {
+      hepsiAcik = !hepsiAcik;
+      qaList.querySelectorAll(".qa-item").forEach(item => {
+        item.classList.toggle("open", hepsiAcik);
+        item.querySelector(".qa-question").setAttribute("aria-expanded", hepsiAcik);
+      });
+      toggleAllBtn.textContent = hepsiAcik ? "Tüm Cevapları Gizle" : "Tüm Cevapları Göster";
+    });
+  </script>
+</body>
+</html>

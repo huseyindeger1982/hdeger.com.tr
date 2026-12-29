@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>7. Ünite: LED'lerde Verimlilik | hdeger.com.tr</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-soft: #e0f2fe;
+      --success: #15803d;
+      --success-bg: #f0fdf4;
+      --warn: #b45309;
+      --warn-bg: #fffbeb;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .topbar-inner {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 0.85rem 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .back-link {
+      text-decoration: none;
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 0.95rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .back-link:hover { text-decoration: underline; }
+
+    .unit-badge {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+    }
+
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4rem;
+    }
+
+    header.hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 2rem;
+      margin-bottom: 1.75rem;
+    }
+
+    header.hero h1 {
+      font-size: 1.85rem;
+      margin-bottom: 0.5rem;
+      color: var(--text);
+    }
+
+    header.hero p {
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    .toc {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 1.25rem;
+    }
+
+    .toc a {
+      text-decoration: none;
+      font-size: 0.86rem;
+      font-weight: 500;
+      color: var(--text);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 0.4rem 0.8rem;
+      border-radius: 8px;
+      transition: all 0.15s ease;
+    }
+
+    .toc a:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    section.card h2 {
+      font-size: 1.35rem;
+      color: var(--accent);
+      margin-bottom: 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid var(--surface-soft);
+    }
+
+    section.card h3 {
+      font-size: 1.08rem;
+      margin: 1.25rem 0 0.6rem;
+      color: var(--text);
+    }
+
+    p { margin-bottom: 0.75rem; }
+
+    ul, ol {
+      padding-left: 1.35rem;
+      margin-bottom: 0.85rem;
+    }
+
+    li { margin-bottom: 0.4rem; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.15rem;
+      margin: 1rem 0;
+    }
+
+    .info-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.1rem;
+    }
+
+    .info-box strong {
+      display: block;
+      color: var(--text);
+      margin-bottom: 0.3rem;
+    }
+
+    .media-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .media-card img {
+      width: 100%;
+      height: 230px;
+      object-fit: contain;
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      padding: 0.5rem;
+    }
+
+    .media-card .media-body {
+      padding: 1rem 1.1rem;
+    }
+
+    .media-card h4 {
+      color: var(--accent);
+      margin-bottom: 0.4rem;
+      font-size: 1.05rem;
+    }
+
+    .banner-img {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin: 1rem 0;
+      display: block;
+    }
+
+    .formula {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: #0369a1;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      font-size: 0.92rem;
+      margin: 0.25rem 0;
+    }
+
+    .note {
+      background: var(--warn-bg);
+      border-left: 4px solid var(--warn);
+      padding: 0.9rem 1.1rem;
+      border-radius: 8px;
+      margin: 1rem 0;
+      font-size: 0.95rem;
+    }
+
+    /* Etkileşimli Verimlilik Hesaplayıcı */
+    .sim-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      margin: 1.25rem 0;
+    }
+
+    .sim-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 0.9rem;
+      margin-bottom: 1rem;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 0.3rem;
+      color: var(--text);
+    }
+
+    .input-group input {
+      width: 100%;
+      padding: 0.5rem 0.7rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.92rem;
+    }
+
+    .sim-result {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.2rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 1rem;
+      text-align: center;
+    }
+
+    .res-item .lbl {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .res-item .val {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--accent);
+      margin-top: 0.2rem;
+    }
+
+    /* Yazılı Sınav Soruları Akordeon */
+    .exam-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .toggle-all-btn {
+      padding: 0.5rem 0.95rem;
+      border-radius: 8px;
+      border: 1px solid var(--accent);
+      background: var(--surface);
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .toggle-all-btn:hover {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .qa-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 0.75rem;
+      overflow: hidden;
+      background: var(--surface);
+    }
+
+    .qa-question {
+      width: 100%;
+      text-align: left;
+      background: var(--surface);
+      border: none;
+      padding: 1rem 1.15rem;
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      transition: background 0.15s ease;
+    }
+
+    .qa-question:hover {
+      background: var(--surface-soft);
+    }
+
+    .qa-icon {
+      color: var(--accent);
+      font-size: 1.1rem;
+      flex-shrink: 0;
+      transition: transform 0.2s ease;
+    }
+
+    .qa-item.open .qa-icon {
+      transform: rotate(180deg);
+    }
+
+    .qa-answer {
+      display: none;
+      padding: 0.95rem 1.15rem;
+      background: var(--success-bg);
+      border-top: 1px solid #bbf7d0;
+      color: #14532d;
+      font-size: 0.95rem;
+    }
+
+    .qa-item.open .qa-answer {
+      display: block;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: 2rem;
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="topbar">
+    <div class="topbar-inner">
+      <a class="back-link" href="index.html">&larr; Ana Sayfaya Dön (hdeger.com.tr)</a>
+      <span class="unit-badge">7. Öğrenme Birimi &bull; Aydınlatma ve Kontrolü (11-12)</span>
+    </div>
+  </nav>
+
+  <div class="container">
+    <header class="hero">
+      <h1>7. Ünite: LED'lerde Verimlilik</h1>
+      <p>LED çiplerinde (SMD ve Power LED) verimlilik, LED modülünde verimliliği etkileyen faktörler, LED sürücülerinde verimlilik ve armatür düzeyinde toplam sistem verimi.</p>
+      <div class="toc">
+        <a href="#bolum-1">7.1 LED Çipinde Verimlilik</a>
+        <a href="#bolum-2">7.2 LED Modülünde Verimlilik</a>
+        <a href="#bolum-hesap">Verimlilik Hesaplayıcı</a>
+        <a href="#bolum-3">7.3 LED Sürücülerde Verimlilik</a>
+        <a href="#bolum-4">7.4 Lamba ve Armatür Verimi</a>
+        <a href="#yazili-sorular">Yazılı Sınav Soruları</a>
+      </div>
+    </header>
+
+    <!-- 7.1 LED ÇİPİNDE VERİMLİLİK -->
+    <section class="card" id="bolum-1">
+      <h2>7.1. LED Çipinde Verimlilik</h2>
+      <p>Bir LED çipinin verimliliği, harcadığı her 1 Watt elektrik enerjisine karşılık ürettiği ışık akısı miktarı (<strong>lm/W – Etkinlik Faktörü</strong>) ile ölçülür. Çip kalitesi, yarı iletken malzeme yapısı ve çalışma akımı verimliliği doğrudan belirler.</p>
+
+      <div class="grid-2">
+        <div class="media-card">
+          <img src="img/led/led_smd.jpg" alt="SMD LED Çip Çeşitleri" onerror="this.style.display='none'" />
+          <div class="media-body">
+            <h4>7.1.1. SMD LED'ler</h4>
+            <p>Orta güçlü ve geniş alana yayılmış yapıları sayesinde ısıyı PCB üzerine daha kolay dağıtırlar. Şerit LED, panel ve ampullerde yüksek <strong>lm/W</strong> değerlerine ulaşırlar (3528, 5050, 2835, 3014 vb.).</p>
+          </div>
+        </div>
+
+        <div class="media-card">
+          <img src="img/led/led_power.webp" alt="Power LED Çipleri" onerror="this.style.display='none'" />
+          <div class="media-body">
+            <h4>7.1.2. Power LED'ler</h4>
+            <p>1 W, 3 W ve üzeri yüksek güçlerde çalışırlar. Yüksek akımda (350–700 mA) yoğun ısı ürettikleri için <strong>alüminyum PCB ve soğutucu</strong> olmadan verimleri hızla düşer.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7.2 LED MODÜLÜNDE VERİMLİLİK -->
+    <section class="card" id="bolum-2">
+      <h2>7.2. LED Modülünde Verimlilik</h2>
+
+      <h3>7.2.1. LED Modüllerinde Verimliliği Etkileyen Faktörler</h3>
+      <ul>
+        <li><strong>Sıcaklık (Termal Yönetim):</strong> Birleşim sıcaklığı (T<sub>j</sub>) arttıkça LED'in ürettiği ışık akısı azalır, verim düşer.</li>
+        <li><strong>Çalışma Akımı (I<sub>f</sub>):</strong> LED'i katalog değerinin üzerinde yüksek akımla sürmek, ışık artışından çok ısı kaybını artırır ve verimi düşürür.</li>
+        <li><strong>PCB ve Lehim Kalitesi:</strong> Isıl iletkenliği yüksek alüminyum PCB kullanmak, modül verimini korur.</li>
+        <li><strong>Gerilim Düşümü:</strong> Modül içi bakır yolların ince olması veya uzun kablolama, güç kaybına yol açar.</li>
+      </ul>
+
+      <h3>7.2.2. LED Modüllerinde Verimlilik Hesabı</h3>
+      <p>Bir LED modülünün etkinlik faktörü (ışıksal verimi), modülün ürettiği toplam ışık akısının modülün çektiği elektriksel güce bölünmesiyle bulunur:</p>
+      <p><span class="formula">&eta;<sub>modül</sub> = &Phi;<sub>toplam</sub> / P<sub>modül</sub> &nbsp;(lm/W)</span> &nbsp; ve &nbsp; <span class="formula">P<sub>modül</sub> = U &middot; I</span></p>
+    </section>
+
+    <!-- ETKİLEŞİMLİ VERİMLİLİK HESAPLAYICI -->
+    <section class="card" id="bolum-hesap">
+      <h2>Etkileşimli LED Sistem Verimliliği Hesaplayıcısı</h2>
+      <p>Bir LED armatürün toplam sistem verimini (lm/W) ve sürücü + optik kayıplar sonrası net ışık çıkışını hesaplayın:</p>
+
+      <div class="sim-box">
+        <div class="sim-grid">
+          <div class="input-group">
+            <label for="inpP">Şebekeden Çekilen Güç P<sub>giriş</sub> (W):</label>
+            <input type="number" id="inpP" value="40" min="1" max="1000" step="1" />
+          </div>
+          <div class="input-group">
+            <label for="inpDriverEff">Sürücü Verimi (%):</label>
+            <input type="number" id="inpDriverEff" value="88" min="50" max="98" step="1" />
+          </div>
+          <div class="input-group">
+            <label for="inpChipLmW">LED Çip Verimi (lm/W):</label>
+            <input type="number" id="inpChipLmW" value="140" min="40" max="220" step="5" />
+          </div>
+          <div class="input-group">
+            <label for="inpOpticEff">Optik / Difüzör Verimi (%):</label>
+            <input type="number" id="inpOpticEff" value="85" min="50" max="98" step="1" />
+          </div>
+        </div>
+        <div class="sim-result">
+          <div class="res-item">
+            <div class="lbl">LED Modüle Ulaşan Güç</div>
+            <div class="val" id="resPled">35.2 W</div>
+          </div>
+          <div class="res-item">
+            <div class="lbl">Armatür Net Işık Akısı</div>
+            <div class="val" id="resLm">4189 lm</div>
+          </div>
+          <div class="res-item">
+            <div class="lbl">Toplam Sistem Verimi</div>
+            <div class="val" id="resSys">104.7 lm/W</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7.3 LED SÜRÜCÜLERİNDE VERİMLİLİK -->
+    <section class="card" id="bolum-3">
+      <h2>7.3. LED Sürücülerinde Verimlilik</h2>
+      <p>LED sürücü verimliliği, sürücünün çıkışından LED'lere aktardığı DC gücün, şebekeden çektiği AC güce oranıdır:</p>
+      <p><span class="formula">&eta;<sub>sürücü</sub> = (P<sub>çıkış</sub> / P<sub>giriş</sub>) &times; 100</span></p>
+      <div class="grid-2">
+        <div class="info-box">
+          <strong>Yüklenme Oranı</strong>
+          Sürücüler genellikle nominal güçlerinin <strong>%70 – %85</strong> aralığında en yüksek verimle çalışır. Çok düşük yükte (%10–20) çalıştırılan sürücünün verimi ve güç faktörü düşer.
+        </div>
+        <div class="info-box">
+          <strong>Isı Kaybı</strong>
+          Örneğin %85 verimli 100 W'lık bir sürücüde 15 W enerji ısı olarak kaybolur. Kaliteli anahtarlamalı (SMPS) sürücüler %88–94 verime ulaşabilir.
+        </div>
+      </div>
+    </section>
+
+    <!-- 7.4 LED LAMBA VE ARMATÜRLERDE VERİMLİLİK -->
+    <section class="card" id="bolum-4">
+      <h2>7.4. LED Lamba ve Armatürlerde Verimlilik</h2>
+      <p>Bir LED armatürün gerçek (sistem) verimi, yalnızca LED çipinin katalog değerine eşit değildir. <strong>Sürücü kayıpları + Termal kayıplar + Optik (difüzör/lens/reflektör) kayıplar</strong> düşüldükten sonra armatürden dışarı çıkan net lümenin, şebekeden çekilen toplam Watt'a oranıdır.</p>
+
+      <img class="banner-img" src="img/led/led_cesitleri2.webp" alt="LED Aydınlatma Çeşitleri" onerror="this.style.display='none'" />
+
+      <div class="note">
+        <strong>Pratik Kural:</strong> Çip üzerinde 150 lm/W yazan bir LED, %88 verimli sürücü ve %85 geçirgenlikli difüzör kapakla bir armatüre dönüştürüldüğünde, armatürün gerçek sistem verimi yaklaşık <strong>150 &times; 0,88 &times; 0,85 &approx; 112 lm/W</strong> olur.
+      </div>
+    </section>
+
+    <!-- YAZILI SINAV SORULARI -->
+    <section class="card" id="yazili-sorular">
+      <div class="exam-header">
+        <h2 style="margin-bottom:0; border:none; padding:0;">Yazılı Sınavda Kullanılabilecek Sorular</h2>
+        <button class="toggle-all-btn" id="toggleAllBtn">Tüm Cevapları Göster</button>
+      </div>
+      <p style="color:var(--muted); margin-bottom:1rem;">Doğru cevabı görmek için ilgili sorunun üzerine tıklayın.</p>
+      <div id="qaList"></div>
+    </section>
+
+    <footer>
+      <p>&copy; 2026 hdeger.com.tr &bull; Elektrik-Elektronik Teknolojisi Alanı</p>
+    </footer>
+  </div>
+
+  <script>
+    // Etkileşimli Verimlilik Hesaplayıcı
+    const inpP = document.getElementById("inpP");
+    const inpDriverEff = document.getElementById("inpDriverEff");
+    const inpChipLmW = document.getElementById("inpChipLmW");
+    const inpOpticEff = document.getElementById("inpOpticEff");
+
+    function hesaplaVerim() {
+      const P = parseFloat(inpP.value) || 0;
+      const dEff = (parseFloat(inpDriverEff.value) || 0) / 100;
+      const chip = parseFloat(inpChipLmW.value) || 0;
+      const oEff = (parseFloat(inpOpticEff.value) || 0) / 100;
+
+      const Pled = P * dEff;
+      const netLm = Pled * chip * oEff;
+      const sysLmW = P > 0 ? netLm / P : 0;
+
+      document.getElementById("resPled").textContent = `${Pled.toFixed(1)} W`;
+      document.getElementById("resLm").textContent = `${Math.round(netLm)} lm`;
+      document.getElementById("resSys").textContent = `${sysLmW.toFixed(1)} lm/W`;
+    }
+
+    [inpP, inpDriverEff, inpChipLmW, inpOpticEff].forEach(el => el.addEventListener("input", hesaplaVerim));
+    hesaplaVerim();
+
+    // Yazılı sınav soruları
+    const sorular = [
+      {
+        s: "1. LED'lerde ışıksal verimlilik (etkinlik faktörü) nedir ve hangi birimle ifade edilir?",
+        c: "Harcanan her 1 Watt elektrik gücüne karşılık üretilen toplam ışık akısı miktarıdır. Birimi <strong>lümen/Watt (lm/W)</strong>'tır."
+      },
+      {
+        s: "2. SMD LED'ler ile Power LED'leri verimlilik ve soğutma ihtiyacı açısından karşılaştırınız.",
+        c: "<strong>SMD LED'ler</strong> orta güçlü ve PCB'ye yayılı oldukları için ısıyı daha kolay dağıtırlar. <strong>Power LED'ler</strong> ise küçük alanda yüksek akım çektikleri için mutlaka alüminyum PCB ve soğutucu ile kullanılmalıdır; aksi hâlde verimleri hızla düşer."
+      },
+      {
+        s: "3. LED modüllerinde verimliliği etkileyen 4 temel faktörü yazınız.",
+        c: "1) Ortam ve birleşim sıcaklığı (termal yönetim)<br>2) Çalışma akımının değeri<br>3) Kullanılan PCB ve soğutucu kalitesi<br>4) Devre ve kablolamadaki gerilim düşümü."
+      },
+      {
+        s: "4. Bir LED'i katalog değerinin üzerinde akımla çalıştırmak verimliliği nasıl etkiler?",
+        c: "Aşırı akım LED'in birleşim sıcaklığını (T<sub>j</sub>) aşırı yükseltir; ışık artışından çok ısı kaybı oluştuğu için <strong>lm/W verimliliği düşer</strong> ve LED'in ömrü kısalır."
+      },
+      {
+        s: "5. 12 V gerilim ve 2 A akım ile çalışan bir LED modülü toplam 2.880 lümen ışık üretmektedir. Modülün gücünü ve verimliliğini (lm/W) hesaplayınız.",
+        c: "Güç: P = U &times; I = 12 &times; 2 = <strong>24 W</strong><br>Verimlilik: &eta; = 2880 / 24 = <strong>120 lm/W</strong>"
+      },
+      {
+        s: "6. LED sürücü verimliliği nasıl hesaplanır? Formülünü yazınız.",
+        c: "Sürücünün çıkış gücünün giriş gücüne yüzdesel oranıdır: <strong>&eta;<sub>sürücü</sub> = (P<sub>çıkış</sub> / P<sub>giriş</sub>) &times; 100</strong>"
+      },
+      {
+        s: "7. Şebekeden 50 W güç çeken bir LED sürücünün çıkışında 44 W DC güç ölçülmüştür. Sürücünün verimini ve ısıya dönüşen kayıp gücü bulunuz.",
+        c: "Verim: (44 / 50) &times; 100 = <strong>%88</strong><br>Isıya dönüşen kayıp güç: 50 &minus; 44 = <strong>6 W</strong>"
+      },
+      {
+        s: "8. LED sürücüler en yüksek verimle hangi yüklenme aralığında çalışır?",
+        c: "Genellikle nominal güçlerinin <strong>%70 – %85</strong> aralığında en yüksek verim ve güç faktörüyle çalışırlar."
+      },
+      {
+        s: "9. Bir LED armatürün sistem verimi neden LED çipinin katalog veriminden daha düşüktür?",
+        c: "Çünkü çip veriminden farklı olarak armatürde <strong>sürücü kayıpları, termal (ısınma) kayıplar ve difüzör/lens/reflektör optik kayıpları</strong> toplam verimi düşürür."
+      },
+      {
+        s: "10. Difüzör (ışık dağıtıcı kapak) kullanmanın armatür verimine etkisi nedir?",
+        c: "Difüzör ışığı yumuşatıp kamaşmayı önler ancak malzeme geçirgenliğine bağlı olarak ışığın yaklaşık <strong>%10–20'sini</strong> soğurarak optik kayıp oluşturur."
+      },
+      {
+        s: "11. 150 lm/W çip verimine sahip bir LED, %90 verimli sürücü ve %80 geçirgenlikli difüzör ile armatüre dönüştürülürse armatürün yaklaşık sistem verimi kaç lm/W olur?",
+        c: "Sistem verimi = 150 &times; 0,90 &times; 0,80 = <strong>108 lm/W</strong>"
+      },
+      {
+        s: "12. LED armatürlerde bakım ve temizlik yapılmaması (tozlanma) verimliliği nasıl etkiler?",
+        c: "Difüzör ve soğutucu kanatçıklar üzerinde biriken toz hem ışık çıkışını engelleyerek optik kaybı artırır hem de soğutmayı zorlaştırarak LED'in ısınmasına ve verim kaybına yol açar."
+      },
+      {
+        s: "13. Aynı aydınlık düzeyini sağlamak için 100 lm/W verimli LED armatür yerine 140 lm/W verimli LED armatür seçmenin avantajı nedir?",
+        c: "Aynı ışık miktarı daha az elektriksel güç (Watt) harcanarak elde edilir; böylece elektrik faturası düşer, enerji tasarrufu sağlanır ve karbon salımı azalır."
+      },
+      {
+        s: "14. Şerit LED uygulamalarında uzun mesafede ince kablo kullanılması verimliliği nasıl etkiler?",
+        c: "İnce kabloda direnç yüksek olacağından <strong>gerilim düşümü</strong> ve kablo üzerinde ısı kaybı oluşur; şeridin sonundaki LED'ler sönük yanar ve sistem verimi düşer."
+      },
+      {
+        s: "15. Bir LED aydınlatma sisteminde toplam verimi artırmak için alınabilecek 3 temel önlemi yazınız.",
+        c: "1) Yüksek lm/W değerine sahip kaliteli LED çipi seçmek.<br>2) Yüksek verimli (%88+) ve yüksek güç faktörlü sürücü kullanmak.<br>3) İyi bir alüminyum soğutucu ve yüksek ışık geçirgenlikli optik kapak tercih etmek."
+      }
+    ];
+
+    const qaList = document.getElementById("qaList");
+    qaList.innerHTML = sorular.map((item, idx) => `
+      <div class="qa-item" id="qa-${idx}">
+        <button class="qa-question" type="button" aria-expanded="false">
+          <span>${item.s}</span>
+          <span class="qa-icon">&#9662;</span>
+        </button>
+        <div class="qa-answer">${item.c}</div>
+      </div>
+    `).join("");
+
+    qaList.querySelectorAll(".qa-question").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const parent = btn.parentElement;
+        const isOpen = parent.classList.toggle("open");
+        btn.setAttribute("aria-expanded", isOpen);
+      });
+    });
+
+    const toggleAllBtn = document.getElementById("toggleAllBtn");
+    let hepsiAcik = false;
+    toggleAllBtn.addEventListener("click", () => {
+      hepsiAcik = !hepsiAcik;
+      qaList.querySelectorAll(".qa-item").forEach(item => {
+        item.classList.toggle("open", hepsiAcik);
+        item.querySelector(".qa-question").setAttribute("aria-expanded", hepsiAcik);
+      });
+      toggleAllBtn.textContent = hepsiAcik ? "Tüm Cevapları Gizle" : "Tüm Cevapları Göster";
+    });
+  </script>
+</body>
+</html>
