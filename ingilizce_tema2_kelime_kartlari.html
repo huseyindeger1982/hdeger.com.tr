@@ -1,0 +1,1719 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>İngilizce Sesli Kelime Kartları (Tema 2 & Çalışma Kağıtları) | hdeger.com.tr</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-soft: #e0f2fe;
+      --success: #15803d;
+      --success-bg: #f0fdf4;
+      --success-border: #bbf7d0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .topbar-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0.8rem 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .back-link {
+      text-decoration: none;
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .back-link:hover { text-decoration: underline; }
+
+    .stats-pill {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 0.3rem 0.8rem;
+      border-radius: 999px;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 4rem;
+    }
+
+    header.hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.5rem 1.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    header.hero h1 {
+      font-size: 1.65rem;
+      margin-bottom: 0.35rem;
+    }
+
+    header.hero p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .controls {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.15rem 1.25rem;
+      margin-bottom: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .control-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      align-items: center;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 220px;
+      padding: 0.6rem 0.9rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    .btn {
+      padding: 0.55rem 0.9rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .select-small {
+      padding: 0.52rem 0.7rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .tab-btn {
+      padding: 0.45rem 0.85rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 0.9rem;
+    }
+
+    .word-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem 1.05rem;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.65rem;
+      user-select: none;
+    }
+
+    .word-card:hover {
+      border-color: var(--accent);
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.08);
+    }
+
+    .word-card.learned {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+    }
+
+    .card-main {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .en-word {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--accent);
+      font-size: 1.05rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .icon-btn.speaking {
+      background: var(--accent);
+      color: #ffffff;
+      transform: scale(1.06);
+    }
+
+    .check-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--muted);
+      font-size: 1rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+    }
+
+    .word-card.learned .check-btn {
+      background: var(--success);
+      color: #ffffff;
+      border-color: var(--success);
+    }
+
+    .tr-box {
+      display: none;
+      padding: 0.6rem 0.75rem;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      color: #0369a1;
+      font-weight: 600;
+      font-size: 0.95rem;
+      border: 1px solid #bae6fd;
+    }
+
+    .word-card.revealed .tr-box {
+      display: block;
+    }
+
+    .hint-text {
+      font-size: 0.78rem;
+      color: #94a3b8;
+    }
+
+    .word-card.revealed .hint-text {
+      display: none;
+    }
+
+    .empty-msg {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 2.5rem;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: 2.5rem;
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="topbar">
+    <div class="topbar-inner">
+      <a class="back-link" href="index.html">&larr; Ana Sayfaya Dön (hdeger.com.tr)</a>
+      <span class="stats-pill" id="statsPill">0 / 0 Öğrenildi</span>
+    </div>
+  </nav>
+
+  <div class="container">
+    <header class="hero">
+      <h1>İngilizce Sesli Kelime Kartları</h1>
+      <p>Türkçesini görmek için <strong>kelime kartına</strong>, İngilizce telaffuzunu dinlemek için yanındaki <strong>&#128266; hoparlör butonuna</strong> tıklayın. Öğrendiğiniz kelimeleri &#10003; ile işaretleyebilirsiniz.</p>
+    </header>
+
+    <div class="controls">
+      <div class="control-row">
+        <input type="text" id="searchInput" class="search-input" placeholder="İngilizce veya Türkçe kelime ara..." />
+        <select id="speedSelect" class="select-small" title="Okuma hızı">
+          <option value="0.95">Normal Hız</option>
+          <option value="0.72">Yavaş (Anlaşılır)</option>
+        </select>
+        <select id="accentSelect" class="select-small" title="Aksan">
+          <option value="en-US">Amerikan (US)</option>
+          <option value="en-GB">İngiliz (UK)</option>
+        </select>
+        <button class="btn" id="shuffleBtn" type="button">Karıştır</button>
+        <button class="btn" id="revealAllBtn" type="button">Tüm Türkçeleri Göster</button>
+        <button class="btn" id="hideLearnedBtn" type="button">Öğrenilenleri Gizle</button>
+      </div>
+
+      <div class="tabs" id="catTabs">
+        <button class="tab-btn active" data-cat="all">Tümü (<span id="cnt-all">0</span>)</button>
+        <button class="tab-btn" data-cat="tema2">Tema 2: Sınıf Yaşamı (<span id="cnt-tema2">0</span>)</button>
+        <button class="tab-btn" data-cat="fiiller">Fiiller &amp; İfadeler (<span id="cnt-fiiller">0</span>)</button>
+        <button class="tab-btn" data-cat="meslekler">Meslekler &amp; Hizmetler (<span id="cnt-meslekler">0</span>)</button>
+        <button class="tab-btn" data-cat="okul">Okul, Ödev &amp; Öneriler (<span id="cnt-okul">0</span>)</button>
+      </div>
+    </div>
+
+    <main class="cards-grid" id="cardsGrid"></main>
+
+    <footer>
+      <p>&copy; 2026 hdeger.com.tr &bull; Seslendirme için tarayıcınızın Web Speech API desteği kullanılır.</p>
+    </footer>
+  </div>
+
+  <script>
+    const INITIAL_WORDS = [
+  {
+    "en": "personal development",
+    "tr": "kişisel gelişim",
+    "cat": "tema2"
+  },
+  {
+    "en": "self-esteem",
+    "tr": "öz saygı",
+    "cat": "tema2"
+  },
+  {
+    "en": "confidence",
+    "tr": "öz güven",
+    "cat": "tema2"
+  },
+  {
+    "en": "accuracy",
+    "tr": "doğruluk",
+    "cat": "tema2"
+  },
+  {
+    "en": "patience",
+    "tr": "sabır",
+    "cat": "tema2"
+  },
+  {
+    "en": "support",
+    "tr": "destek",
+    "cat": "tema2"
+  },
+  {
+    "en": "encouragement",
+    "tr": "teşvik / cesaretlendirme",
+    "cat": "tema2"
+  },
+  {
+    "en": "cooperation",
+    "tr": "iş birliği",
+    "cat": "tema2"
+  },
+  {
+    "en": "interaction",
+    "tr": "etkileşim",
+    "cat": "tema2"
+  },
+  {
+    "en": "teamwork",
+    "tr": "takım çalışması",
+    "cat": "tema2"
+  },
+  {
+    "en": "engagement",
+    "tr": "katılım / ilgi",
+    "cat": "tema2"
+  },
+  {
+    "en": "participation",
+    "tr": "katılım",
+    "cat": "tema2"
+  },
+  {
+    "en": "challenge",
+    "tr": "zorluk / meydan okuma",
+    "cat": "tema2"
+  },
+  {
+    "en": "dyslexia",
+    "tr": "disleksi (okuma güçlüğü)",
+    "cat": "tema2"
+  },
+  {
+    "en": "learning disability",
+    "tr": "öğrenme güçlüğü",
+    "cat": "tema2"
+  },
+  {
+    "en": "progress",
+    "tr": "ilerleme",
+    "cat": "tema2"
+  },
+  {
+    "en": "improvement",
+    "tr": "gelişme / iyileşme",
+    "cat": "tema2"
+  },
+  {
+    "en": "success",
+    "tr": "başarı",
+    "cat": "tema2"
+  },
+  {
+    "en": "goal",
+    "tr": "hedef",
+    "cat": "tema2"
+  },
+  {
+    "en": "effort",
+    "tr": "çaba",
+    "cat": "tema2"
+  },
+  {
+    "en": "strength",
+    "tr": "güç / güçlü yön",
+    "cat": "tema2"
+  },
+  {
+    "en": "skill",
+    "tr": "beceri",
+    "cat": "tema2"
+  },
+  {
+    "en": "knowledge",
+    "tr": "bilgi",
+    "cat": "tema2"
+  },
+  {
+    "en": "motivation",
+    "tr": "motivasyon",
+    "cat": "tema2"
+  },
+  {
+    "en": "calm",
+    "tr": "sakin",
+    "cat": "tema2"
+  },
+  {
+    "en": "confident",
+    "tr": "kendine güvenen",
+    "cat": "tema2"
+  },
+  {
+    "en": "focused",
+    "tr": "odaklanmış",
+    "cat": "tema2"
+  },
+  {
+    "en": "skilled",
+    "tr": "becerikli",
+    "cat": "tema2"
+  },
+  {
+    "en": "empathetic",
+    "tr": "empati kurabilen",
+    "cat": "tema2"
+  },
+  {
+    "en": "empathy",
+    "tr": "empati",
+    "cat": "tema2"
+  },
+  {
+    "en": "patient",
+    "tr": "sabırlı",
+    "cat": "tema2"
+  },
+  {
+    "en": "kind",
+    "tr": "nazik / kibar",
+    "cat": "tema2"
+  },
+  {
+    "en": "communication",
+    "tr": "iletişim",
+    "cat": "tema2"
+  },
+  {
+    "en": "respectful communication",
+    "tr": "saygılı iletişim",
+    "cat": "tema2"
+  },
+  {
+    "en": "globalised world",
+    "tr": "küreselleşmiş dünya",
+    "cat": "tema2"
+  },
+  {
+    "en": "diverse accents",
+    "tr": "çeşitli aksanlar",
+    "cat": "tema2"
+  },
+  {
+    "en": "accent",
+    "tr": "aksan",
+    "cat": "tema2"
+  },
+  {
+    "en": "different perspectives",
+    "tr": "farklı bakış açıları",
+    "cat": "tema2"
+  },
+  {
+    "en": "mutual respect",
+    "tr": "karşılıklı saygı",
+    "cat": "tema2"
+  },
+  {
+    "en": "real-life example",
+    "tr": "gerçek yaşam örneği",
+    "cat": "tema2"
+  },
+  {
+    "en": "humorous language",
+    "tr": "mizahi dil",
+    "cat": "tema2"
+  },
+  {
+    "en": "tension",
+    "tr": "gerginlik",
+    "cat": "tema2"
+  },
+  {
+    "en": "conflict",
+    "tr": "çatışma",
+    "cat": "tema2"
+  },
+  {
+    "en": "conversation",
+    "tr": "konuşma / sohbet",
+    "cat": "tema2"
+  },
+  {
+    "en": "speaker",
+    "tr": "konuşmacı",
+    "cat": "tema2"
+  },
+  {
+    "en": "newcomer",
+    "tr": "yeni gelen kişi",
+    "cat": "tema2"
+  },
+  {
+    "en": "classmate",
+    "tr": "sınıf arkadaşı",
+    "cat": "tema2"
+  },
+  {
+    "en": "peer",
+    "tr": "akran",
+    "cat": "tema2"
+  },
+  {
+    "en": "counsellor",
+    "tr": "rehber öğretmen",
+    "cat": "tema2"
+  },
+  {
+    "en": "teenager",
+    "tr": "ergen / genç",
+    "cat": "tema2"
+  },
+  {
+    "en": "anxiety",
+    "tr": "kaygı / endişe",
+    "cat": "tema2"
+  },
+  {
+    "en": "distracted",
+    "tr": "dikkati dağılmış",
+    "cat": "tema2"
+  },
+  {
+    "en": "overwhelmed",
+    "tr": "bunalmış / bunaltılmış",
+    "cat": "tema2"
+  },
+  {
+    "en": "isolated",
+    "tr": "yalnız / soyutlanmış",
+    "cat": "tema2"
+  },
+  {
+    "en": "helpless",
+    "tr": "çaresiz",
+    "cat": "tema2"
+  },
+  {
+    "en": "anxious",
+    "tr": "kaygılı / endişeli",
+    "cat": "tema2"
+  },
+  {
+    "en": "classroom charter",
+    "tr": "sınıf sözleşmesi / kuralları",
+    "cat": "tema2"
+  },
+  {
+    "en": "quiet corner",
+    "tr": "sessiz köşe",
+    "cat": "tema2"
+  },
+  {
+    "en": "calming corner",
+    "tr": "sakinleşme köşesi",
+    "cat": "tema2"
+  },
+  {
+    "en": "a brain break",
+    "tr": "zihin molası",
+    "cat": "tema2"
+  },
+  {
+    "en": "a brilliant idea",
+    "tr": "harika bir fikir",
+    "cat": "tema2"
+  },
+  {
+    "en": "step by step",
+    "tr": "adım adım",
+    "cat": "tema2"
+  },
+  {
+    "en": "visual organiser",
+    "tr": "görsel düzenleyici",
+    "cat": "tema2"
+  },
+  {
+    "en": "peer practice",
+    "tr": "akran çalışması",
+    "cat": "tema2"
+  },
+  {
+    "en": "evaluation",
+    "tr": "değerlendirme",
+    "cat": "tema2"
+  },
+  {
+    "en": "struggle with",
+    "tr": "ile mücadele etmek / zorlanmak",
+    "cat": "fiiller"
+  },
+  {
+    "en": "have difficulty in",
+    "tr": "bir konuda zorluk çekmek",
+    "cat": "fiiller"
+  },
+  {
+    "en": "feel isolated",
+    "tr": "kendini yalnız hissetmek",
+    "cat": "fiiller"
+  },
+  {
+    "en": "feel overwhelmed",
+    "tr": "bunalmış hissetmek",
+    "cat": "fiiller"
+  },
+  {
+    "en": "feel distracted",
+    "tr": "dikkati dağılmış hissetmek",
+    "cat": "fiiller"
+  },
+  {
+    "en": "feel helpless",
+    "tr": "çaresiz hissetmek",
+    "cat": "fiiller"
+  },
+  {
+    "en": "feel anxious",
+    "tr": "kaygılı hissetmek",
+    "cat": "fiiller"
+  },
+  {
+    "en": "lose focus",
+    "tr": "odağını kaybetmek",
+    "cat": "fiiller"
+  },
+  {
+    "en": "overcome",
+    "tr": "üstesinden gelmek",
+    "cat": "fiiller"
+  },
+  {
+    "en": "overcome a difficulty",
+    "tr": "bir zorluğun üstesinden gelmek",
+    "cat": "fiiller"
+  },
+  {
+    "en": "overcome a challenge",
+    "tr": "bir zorluğun üstesinden gelmek",
+    "cat": "fiiller"
+  },
+  {
+    "en": "experience a problem",
+    "tr": "bir problemle karşılaşmak",
+    "cat": "fiiller"
+  },
+  {
+    "en": "deal with a problem",
+    "tr": "bir problemle başa çıkmak",
+    "cat": "fiiller"
+  },
+  {
+    "en": "solve a problem",
+    "tr": "bir problemi çözmek",
+    "cat": "fiiller"
+  },
+  {
+    "en": "find a solution",
+    "tr": "çözüm bulmak",
+    "cat": "fiiller"
+  },
+  {
+    "en": "resolve a conflict",
+    "tr": "bir çatışmayı çözmek",
+    "cat": "fiiller"
+  },
+  {
+    "en": "cope with dyslexia",
+    "tr": "disleksiyle başa çıkmak",
+    "cat": "fiiller"
+  },
+  {
+    "en": "face a challenge",
+    "tr": "bir zorlukla karşılaşmak",
+    "cat": "fiiller"
+  },
+  {
+    "en": "accomplish a goal",
+    "tr": "bir hedefi gerçekleştirmek",
+    "cat": "fiiller"
+  },
+  {
+    "en": "achieve a goal",
+    "tr": "bir hedefe ulaşmak",
+    "cat": "fiiller"
+  },
+  {
+    "en": "maintain",
+    "tr": "sürdürmek / korumak",
+    "cat": "fiiller"
+  },
+  {
+    "en": "maintain success",
+    "tr": "başarıyı sürdürmek",
+    "cat": "fiiller"
+  },
+  {
+    "en": "maintain focus",
+    "tr": "odağı korumak",
+    "cat": "fiiller"
+  },
+  {
+    "en": "establish a routine",
+    "tr": "düzen / rutin kurmak",
+    "cat": "fiiller"
+  },
+  {
+    "en": "adapt",
+    "tr": "uyum sağlamak / uyarlamak",
+    "cat": "fiiller"
+  },
+  {
+    "en": "adapt a method",
+    "tr": "bir yöntemi uyarlamak",
+    "cat": "fiiller"
+  },
+  {
+    "en": "enhance learning",
+    "tr": "öğrenmeyi geliştirmek",
+    "cat": "fiiller"
+  },
+  {
+    "en": "keep trying",
+    "tr": "denemeye devam etmek",
+    "cat": "fiiller"
+  },
+  {
+    "en": "communicate better",
+    "tr": "daha iyi iletişim kurmak",
+    "cat": "fiiller"
+  },
+  {
+    "en": "build trust",
+    "tr": "güven oluşturmak",
+    "cat": "fiiller"
+  },
+  {
+    "en": "show interest",
+    "tr": "ilgi göstermek",
+    "cat": "fiiller"
+  },
+  {
+    "en": "raise awareness",
+    "tr": "farkındalık yaratmak",
+    "cat": "fiiller"
+  },
+  {
+    "en": "appreciate a classmate",
+    "tr": "sınıf arkadaşını takdir etmek",
+    "cat": "fiiller"
+  },
+  {
+    "en": "welcome a newcomer",
+    "tr": "yeni geleni karşılamak",
+    "cat": "fiiller"
+  },
+  {
+    "en": "listen sympathetically",
+    "tr": "anlayışla dinlemek",
+    "cat": "fiiller"
+  },
+  {
+    "en": "engage in activities",
+    "tr": "etkinliklere katılmak",
+    "cat": "fiiller"
+  },
+  {
+    "en": "participate in activities",
+    "tr": "etkinliklere katılmak",
+    "cat": "fiiller"
+  },
+  {
+    "en": "share ideas",
+    "tr": "fikir paylaşmak",
+    "cat": "fiiller"
+  },
+  {
+    "en": "consult the counsellor",
+    "tr": "rehber öğretmene danışmak",
+    "cat": "fiiller"
+  },
+  {
+    "en": "work together",
+    "tr": "birlikte çalışmak",
+    "cat": "fiiller"
+  },
+  {
+    "en": "work individually",
+    "tr": "bireysel çalışmak",
+    "cat": "fiiller"
+  },
+  {
+    "en": "follow instructions",
+    "tr": "talimatları takip etmek",
+    "cat": "fiiller"
+  },
+  {
+    "en": "explain in detail",
+    "tr": "ayrıntılı açıklamak",
+    "cat": "fiiller"
+  },
+  {
+    "en": "give examples",
+    "tr": "örnek vermek",
+    "cat": "fiiller"
+  },
+  {
+    "en": "read aloud",
+    "tr": "sesli okumak",
+    "cat": "fiiller"
+  },
+  {
+    "en": "memorize long passages",
+    "tr": "uzun metinleri ezberlemek",
+    "cat": "fiiller"
+  },
+  {
+    "en": "take a brain break",
+    "tr": "zihin molası vermek",
+    "cat": "fiiller"
+  },
+  {
+    "en": "review a topic",
+    "tr": "bir konuyu tekrar etmek",
+    "cat": "fiiller"
+  },
+  {
+    "en": "check answers",
+    "tr": "cevapları kontrol etmek",
+    "cat": "fiiller"
+  },
+  {
+    "en": "ask for help",
+    "tr": "yardım istemek",
+    "cat": "fiiller"
+  },
+  {
+    "en": "get help from a peer",
+    "tr": "bir akrandan yardım almak",
+    "cat": "fiiller"
+  },
+  {
+    "en": "refresh your mind",
+    "tr": "zihnini tazelemek",
+    "cat": "fiiller"
+  },
+  {
+    "en": "submit an assignment",
+    "tr": "bir ödevi teslim etmek",
+    "cat": "fiiller"
+  },
+  {
+    "en": "fail an exam",
+    "tr": "sınavdan kalmak",
+    "cat": "fiiller"
+  },
+  {
+    "en": "pass a test",
+    "tr": "sınavı geçmek",
+    "cat": "fiiller"
+  },
+  {
+    "en": "study hard",
+    "tr": "çok çalışmak",
+    "cat": "fiiller"
+  },
+  {
+    "en": "meet the deadline",
+    "tr": "son teslim tarihine yetişmek",
+    "cat": "fiiller"
+  },
+  {
+    "en": "finish a task",
+    "tr": "bir görevi bitirmek",
+    "cat": "fiiller"
+  },
+  {
+    "en": "take notes",
+    "tr": "not almak",
+    "cat": "fiiller"
+  },
+  {
+    "en": "prepare a project",
+    "tr": "proje hazırlamak",
+    "cat": "fiiller"
+  },
+  {
+    "en": "tidy the classroom",
+    "tr": "sınıfı toplamak",
+    "cat": "fiiller"
+  },
+  {
+    "en": "decorate the classroom",
+    "tr": "sınıfı süslemek",
+    "cat": "fiiller"
+  },
+  {
+    "en": "make progress",
+    "tr": "ilerleme kaydetmek",
+    "cat": "fiiller"
+  },
+  {
+    "en": "collect responses",
+    "tr": "yanıtları toplamak",
+    "cat": "fiiller"
+  },
+  {
+    "en": "share the results",
+    "tr": "sonuçları paylaşmak",
+    "cat": "fiiller"
+  },
+  {
+    "en": "back someone up",
+    "tr": "birine destek olmak",
+    "cat": "fiiller"
+  },
+  {
+    "en": "arrange",
+    "tr": "düzenlemek / ayarlamak",
+    "cat": "fiiller"
+  },
+  {
+    "en": "simplify",
+    "tr": "basitleştirmek",
+    "cat": "fiiller"
+  },
+  {
+    "en": "check",
+    "tr": "kontrol etmek",
+    "cat": "fiiller"
+  },
+  {
+    "en": "shorten",
+    "tr": "kısaltmak",
+    "cat": "fiiller"
+  },
+  {
+    "en": "fix",
+    "tr": "tamir etmek",
+    "cat": "fiiller"
+  },
+  {
+    "en": "repair",
+    "tr": "tamir etmek / onarmak",
+    "cat": "fiiller"
+  },
+  {
+    "en": "record",
+    "tr": "kaydetmek",
+    "cat": "fiiller"
+  },
+  {
+    "en": "regulate",
+    "tr": "düzenlemek",
+    "cat": "fiiller"
+  },
+  {
+    "en": "clean",
+    "tr": "temizlemek",
+    "cat": "fiiller"
+  },
+  {
+    "en": "examine",
+    "tr": "muayene etmek / incelemek",
+    "cat": "fiiller"
+  },
+  {
+    "en": "print",
+    "tr": "bastırmak / yazdırmak",
+    "cat": "fiiller"
+  },
+  {
+    "en": "paint",
+    "tr": "boyamak",
+    "cat": "fiiller"
+  },
+  {
+    "en": "wash",
+    "tr": "yıkamak",
+    "cat": "fiiller"
+  },
+  {
+    "en": "cut",
+    "tr": "kesmek / kestirmek",
+    "cat": "fiiller"
+  },
+  {
+    "en": "squeeze",
+    "tr": "sıkmak",
+    "cat": "fiiller"
+  },
+  {
+    "en": "deliver",
+    "tr": "teslim etmek",
+    "cat": "fiiller"
+  },
+  {
+    "en": "photocopy",
+    "tr": "fotokopi çekmek",
+    "cat": "fiiller"
+  },
+  {
+    "en": "decorate",
+    "tr": "süslemek",
+    "cat": "fiiller"
+  },
+  {
+    "en": "design",
+    "tr": "tasarlamak",
+    "cat": "fiiller"
+  },
+  {
+    "en": "mount",
+    "tr": "monte etmek / asmak",
+    "cat": "fiiller"
+  },
+  {
+    "en": "hang",
+    "tr": "asmak (V3: hung)",
+    "cat": "fiiller"
+  },
+  {
+    "en": "build",
+    "tr": "inşa etmek (V3: built)",
+    "cat": "fiiller"
+  },
+  {
+    "en": "serve",
+    "tr": "servis etmek / sunmak",
+    "cat": "fiiller"
+  },
+  {
+    "en": "recycle",
+    "tr": "geri dönüştürmek",
+    "cat": "fiiller"
+  },
+  {
+    "en": "upload",
+    "tr": "yüklemek (internete)",
+    "cat": "fiiller"
+  },
+  {
+    "en": "conduct",
+    "tr": "yürütmek / gerçekleştirmek",
+    "cat": "fiiller"
+  },
+  {
+    "en": "dye",
+    "tr": "boyamak (saç, kumaş vb.)",
+    "cat": "fiiller"
+  },
+  {
+    "en": "type",
+    "tr": "klavyeyle yazmak",
+    "cat": "fiiller"
+  },
+  {
+    "en": "sweep",
+    "tr": "süpürmek",
+    "cat": "fiiller"
+  },
+  {
+    "en": "knit",
+    "tr": "örmek",
+    "cat": "fiiller"
+  },
+  {
+    "en": "brush",
+    "tr": "fırçalamak",
+    "cat": "fiiller"
+  },
+  {
+    "en": "tidy",
+    "tr": "toplamak / düzenlemek",
+    "cat": "fiiller"
+  },
+  {
+    "en": "produce",
+    "tr": "üretmek",
+    "cat": "fiiller"
+  },
+  {
+    "en": "harvest",
+    "tr": "hasat etmek",
+    "cat": "fiiller"
+  },
+  {
+    "en": "invent",
+    "tr": "icat etmek",
+    "cat": "fiiller"
+  },
+  {
+    "en": "infect",
+    "tr": "bulaştırmak / enfekte etmek",
+    "cat": "fiiller"
+  },
+  {
+    "en": "infuse",
+    "tr": "demlemek",
+    "cat": "fiiller"
+  },
+  {
+    "en": "boil",
+    "tr": "kaynatmak",
+    "cat": "fiiller"
+  },
+  {
+    "en": "pour",
+    "tr": "dökmek",
+    "cat": "fiiller"
+  },
+  {
+    "en": "technician",
+    "tr": "teknisyen",
+    "cat": "meslekler"
+  },
+  {
+    "en": "photographer",
+    "tr": "fotoğrafçı",
+    "cat": "meslekler"
+  },
+  {
+    "en": "artist",
+    "tr": "sanatçı",
+    "cat": "meslekler"
+  },
+  {
+    "en": "caretaker",
+    "tr": "bina görevlisi / hademe",
+    "cat": "meslekler"
+  },
+  {
+    "en": "assistant",
+    "tr": "asistan / yardımcı",
+    "cat": "meslekler"
+  },
+  {
+    "en": "barber",
+    "tr": "berber",
+    "cat": "meslekler"
+  },
+  {
+    "en": "mechanic",
+    "tr": "tamirci",
+    "cat": "meslekler"
+  },
+  {
+    "en": "dentist",
+    "tr": "diş hekimi",
+    "cat": "meslekler"
+  },
+  {
+    "en": "optician",
+    "tr": "gözlükçü",
+    "cat": "meslekler"
+  },
+  {
+    "en": "dry cleaner",
+    "tr": "kuru temizlemeci",
+    "cat": "meslekler"
+  },
+  {
+    "en": "gardener",
+    "tr": "bahçıvan",
+    "cat": "meslekler"
+  },
+  {
+    "en": "painter",
+    "tr": "boyacı",
+    "cat": "meslekler"
+  },
+  {
+    "en": "vet",
+    "tr": "veteriner",
+    "cat": "meslekler"
+  },
+  {
+    "en": "jeweller",
+    "tr": "kuyumcu",
+    "cat": "meslekler"
+  },
+  {
+    "en": "maid",
+    "tr": "hizmetçi / temizlik görevlisi",
+    "cat": "meslekler"
+  },
+  {
+    "en": "delivery man",
+    "tr": "kurye / teslimatçı",
+    "cat": "meslekler"
+  },
+  {
+    "en": "hair stylist",
+    "tr": "kuaför",
+    "cat": "meslekler"
+  },
+  {
+    "en": "plumber",
+    "tr": "tesisatçı",
+    "cat": "meslekler"
+  },
+  {
+    "en": "secretary",
+    "tr": "sekreter",
+    "cat": "meslekler"
+  },
+  {
+    "en": "builder",
+    "tr": "inşaatçı / yapı ustası",
+    "cat": "meslekler"
+  },
+  {
+    "en": "chef",
+    "tr": "aşçı / şef",
+    "cat": "meslekler"
+  },
+  {
+    "en": "psychologist",
+    "tr": "psikolog",
+    "cat": "meslekler"
+  },
+  {
+    "en": "service a car",
+    "tr": "arabayı bakıma sokmak",
+    "cat": "meslekler"
+  },
+  {
+    "en": "water the garden",
+    "tr": "bahçeyi sulamak",
+    "cat": "meslekler"
+  },
+  {
+    "en": "alarm system",
+    "tr": "alarm sistemi",
+    "cat": "meslekler"
+  },
+  {
+    "en": "pipe",
+    "tr": "boru",
+    "cat": "meslekler"
+  },
+  {
+    "en": "roof",
+    "tr": "çatı",
+    "cat": "meslekler"
+  },
+  {
+    "en": "suit",
+    "tr": "takım elbise",
+    "cat": "meslekler"
+  },
+  {
+    "en": "ring",
+    "tr": "yüzük",
+    "cat": "meslekler"
+  },
+  {
+    "en": "grass",
+    "tr": "çim",
+    "cat": "meslekler"
+  },
+  {
+    "en": "jumper",
+    "tr": "kazak",
+    "cat": "meslekler"
+  },
+  {
+    "en": "groceries",
+    "tr": "market alışverişi / yiyecekler",
+    "cat": "meslekler"
+  },
+  {
+    "en": "assignment",
+    "tr": "ödev",
+    "cat": "okul"
+  },
+  {
+    "en": "deadline",
+    "tr": "son teslim tarihi",
+    "cat": "okul"
+  },
+  {
+    "en": "assignment deadline",
+    "tr": "ödev teslim tarihi",
+    "cat": "okul"
+  },
+  {
+    "en": "English exam",
+    "tr": "İngilizce sınavı",
+    "cat": "okul"
+  },
+  {
+    "en": "maths problem",
+    "tr": "matematik problemi",
+    "cat": "okul"
+  },
+  {
+    "en": "science project",
+    "tr": "fen projesi",
+    "cat": "okul"
+  },
+  {
+    "en": "group project",
+    "tr": "grup projesi",
+    "cat": "okul"
+  },
+  {
+    "en": "group work",
+    "tr": "grup çalışması",
+    "cat": "okul"
+  },
+  {
+    "en": "task",
+    "tr": "görev",
+    "cat": "okul"
+  },
+  {
+    "en": "topic",
+    "tr": "konu",
+    "cat": "okul"
+  },
+  {
+    "en": "worksheet",
+    "tr": "çalışma kağıdı",
+    "cat": "okul"
+  },
+  {
+    "en": "instruction",
+    "tr": "talimat / yönerge",
+    "cat": "okul"
+  },
+  {
+    "en": "extra session",
+    "tr": "ek oturum / ek ders",
+    "cat": "okul"
+  },
+  {
+    "en": "relaxation exercise",
+    "tr": "rahatlama egzersizi",
+    "cat": "okul"
+  },
+  {
+    "en": "role-playing technique",
+    "tr": "rol yapma tekniği",
+    "cat": "okul"
+  },
+  {
+    "en": "study plan",
+    "tr": "çalışma planı",
+    "cat": "okul"
+  },
+  {
+    "en": "committee",
+    "tr": "komite / kurul",
+    "cat": "okul"
+  },
+  {
+    "en": "exhibition",
+    "tr": "sergi",
+    "cat": "okul"
+  },
+  {
+    "en": "laptop",
+    "tr": "dizüstü bilgisayar",
+    "cat": "okul"
+  },
+  {
+    "en": "projector",
+    "tr": "projeksiyon cihazı",
+    "cat": "okul"
+  },
+  {
+    "en": "printer",
+    "tr": "yazıcı",
+    "cat": "okul"
+  },
+  {
+    "en": "shelf",
+    "tr": "raf",
+    "cat": "okul"
+  },
+  {
+    "en": "chart",
+    "tr": "çizelge / grafik",
+    "cat": "okul"
+  },
+  {
+    "en": "label",
+    "tr": "etiket",
+    "cat": "okul"
+  },
+  {
+    "en": "name card",
+    "tr": "isim kartı",
+    "cat": "okul"
+  },
+  {
+    "en": "spelling",
+    "tr": "yazım / imla",
+    "cat": "okul"
+  },
+  {
+    "en": "suggestion",
+    "tr": "öneri",
+    "cat": "okul"
+  },
+  {
+    "en": "temperature",
+    "tr": "ateş / sıcaklık",
+    "cat": "okul"
+  },
+  {
+    "en": "syrup",
+    "tr": "şurup",
+    "cat": "okul"
+  },
+  {
+    "en": "mirror",
+    "tr": "ayna",
+    "cat": "okul"
+  },
+  {
+    "en": "virus",
+    "tr": "virüs",
+    "cat": "okul"
+  },
+  {
+    "en": "ingredient",
+    "tr": "malzeme / içerik",
+    "cat": "okul"
+  },
+  {
+    "en": "investment",
+    "tr": "yatırım",
+    "cat": "okul"
+  },
+  {
+    "en": "island",
+    "tr": "ada",
+    "cat": "okul"
+  },
+  {
+    "en": "rocket",
+    "tr": "roket",
+    "cat": "okul"
+  }
+];
+
+    let words = [...INITIAL_WORDS];
+    let activeCat = "all";
+    let revealAll = false;
+    let hideLearned = false;
+    const STORAGE_KEY = "hdeger_ing_tema2_learned_v1";
+
+    let learnedSet = new Set();
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      learnedSet = new Set(saved);
+    } catch (e) {}
+
+    function saveLearned() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify([...learnedSet]));
+      } catch (e) {}
+    }
+
+    const cardsGrid = document.getElementById("cardsGrid");
+    const searchInput = document.getElementById("searchInput");
+    const speedSelect = document.getElementById("speedSelect");
+    const accentSelect = document.getElementById("accentSelect");
+    const statsPill = document.getElementById("statsPill");
+
+    function updateCounts() {
+      document.getElementById("cnt-all").textContent = INITIAL_WORDS.length;
+      ["tema2", "fiiller", "meslekler", "okul"].forEach(c => {
+        document.getElementById("cnt-" + c).textContent = INITIAL_WORDS.filter(w => w.cat === c).length;
+      });
+      statsPill.textContent = `${learnedSet.size} / ${INITIAL_WORDS.length} Öğrenildi`;
+    }
+
+    function speakWord(text, btnEl) {
+      if (!("speechSynthesis" in window)) {
+        alert("Tarayıcınız sesli okuma özelliğini desteklemiyor.");
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = accentSelect.value;
+      utter.rate = parseFloat(speedSelect.value);
+
+      const voices = window.speechSynthesis.getVoices();
+      const matched = voices.find(v => v.lang.toLowerCase().startsWith(accentSelect.value.toLowerCase()));
+      if (matched) utter.voice = matched;
+
+      if (btnEl) {
+        btnEl.classList.add("speaking");
+        utter.onend = () => btnEl.classList.remove("speaking");
+        utter.onerror = () => btnEl.classList.remove("speaking");
+      }
+      window.speechSynthesis.speak(utter);
+    }
+
+    function render() {
+      const q = searchInput.value.toLocaleLowerCase("tr-TR").trim();
+      const filtered = words.filter(w => {
+        if (activeCat !== "all" && w.cat !== activeCat) return false;
+        if (hideLearned && learnedSet.has(w.en)) return false;
+        if (!q) return true;
+        return w.en.toLowerCase().includes(q) || w.tr.toLocaleLowerCase("tr-TR").includes(q);
+      });
+
+      if (filtered.length === 0) {
+        cardsGrid.innerHTML = `<div class="empty-msg">Aramanıza veya seçili filtreye uygun kelime bulunamadı.</div>`;
+        return;
+      }
+
+      cardsGrid.innerHTML = filtered.map(w => {
+        const isLearned = learnedSet.has(w.en);
+        const cls = ["word-card", revealAll ? "revealed" : "", isLearned ? "learned" : ""].filter(Boolean).join(" ");
+        return `
+          <div class="${cls}" data-en="${w.en.replace(/"/g, '&quot;')}">
+            <div class="card-main">
+              <div class="en-word">${w.en}</div>
+              <div class="card-actions">
+                <button class="icon-btn speak-btn" type="button" title="İngilizce okunuşunu dinle" aria-label="Dinle: ${w.en.replace(/"/g, '&quot;')}">&#128266;</button>
+                <button class="check-btn" type="button" title="Öğrendim olarak işaretle" aria-label="Öğrendim">&#10003;</button>
+              </div>
+            </div>
+            <div class="hint-text">Türkçesi için karta tıklayın</div>
+            <div class="tr-box">${w.tr}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    cardsGrid.addEventListener("click", (e) => {
+      const card = e.target.closest(".word-card");
+      if (!card) return;
+      const en = card.dataset.en;
+
+      const speakBtn = e.target.closest(".speak-btn");
+      if (speakBtn) {
+        e.stopPropagation();
+        speakWord(en, speakBtn);
+        return;
+      }
+
+      const checkBtn = e.target.closest(".check-btn");
+      if (checkBtn) {
+        e.stopPropagation();
+        if (learnedSet.has(en)) {
+          learnedSet.delete(en);
+          card.classList.remove("learned");
+        } else {
+          learnedSet.add(en);
+          card.classList.add("learned");
+        }
+        saveLearned();
+        updateCounts();
+        if (hideLearned) render();
+        return;
+      }
+
+      card.classList.toggle("revealed");
+    });
+
+    document.querySelectorAll("#catTabs .tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#catTabs .tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeCat = btn.dataset.cat;
+        render();
+      });
+    });
+
+    searchInput.addEventListener("input", render);
+
+    document.getElementById("shuffleBtn").addEventListener("click", () => {
+      for (let i = words.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [words[i], words[j]] = [words[j], words[i]];
+      }
+      render();
+    });
+
+    const revealAllBtn = document.getElementById("revealAllBtn");
+    revealAllBtn.addEventListener("click", () => {
+      revealAll = !revealAll;
+      revealAllBtn.classList.toggle("active", revealAll);
+      revealAllBtn.textContent = revealAll ? "Tüm Türkçeleri Gizle" : "Tüm Türkçeleri Göster";
+      render();
+    });
+
+    const hideLearnedBtn = document.getElementById("hideLearnedBtn");
+    hideLearnedBtn.addEventListener("click", () => {
+      hideLearned = !hideLearned;
+      hideLearnedBtn.classList.toggle("active", hideLearned);
+      hideLearnedBtn.textContent = hideLearned ? "Öğrenilenleri Göster" : "Öğrenilenleri Gizle";
+      render();
+    });
+
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.getVoices();
+    }
+
+    updateCounts();
+    render();
+  </script>
+</body>
+</html>
