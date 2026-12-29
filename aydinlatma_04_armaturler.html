@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>4. Ünite: Aydınlatma Armatürleri | hdeger.com.tr</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-soft: #e0f2fe;
+      --success: #15803d;
+      --success-bg: #f0fdf4;
+      --warn: #b45309;
+      --warn-bg: #fffbeb;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .topbar-inner {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 0.85rem 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .back-link {
+      text-decoration: none;
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 0.95rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .back-link:hover { text-decoration: underline; }
+
+    .unit-badge {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+    }
+
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4rem;
+    }
+
+    header.hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 2rem;
+      margin-bottom: 1.75rem;
+    }
+
+    header.hero h1 {
+      font-size: 1.85rem;
+      margin-bottom: 0.5rem;
+      color: var(--text);
+    }
+
+    header.hero p {
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    .toc {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 1.25rem;
+    }
+
+    .toc a {
+      text-decoration: none;
+      font-size: 0.86rem;
+      font-weight: 500;
+      color: var(--text);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 0.4rem 0.8rem;
+      border-radius: 8px;
+      transition: all 0.15s ease;
+    }
+
+    .toc a:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    section.card h2 {
+      font-size: 1.35rem;
+      color: var(--accent);
+      margin-bottom: 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid var(--surface-soft);
+    }
+
+    section.card h3 {
+      font-size: 1.08rem;
+      margin: 1.25rem 0 0.6rem;
+      color: var(--text);
+    }
+
+    p { margin-bottom: 0.75rem; }
+
+    ul, ol {
+      padding-left: 1.35rem;
+      margin-bottom: 0.85rem;
+    }
+
+    li { margin-bottom: 0.4rem; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+      margin: 1rem 0;
+    }
+
+    .info-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.1rem;
+    }
+
+    .info-box strong {
+      display: block;
+      color: var(--text);
+      margin-bottom: 0.3rem;
+    }
+
+    .note {
+      background: var(--warn-bg);
+      border-left: 4px solid var(--warn);
+      padding: 0.9rem 1.1rem;
+      border-radius: 8px;
+      margin: 1rem 0;
+      font-size: 0.95rem;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin: 1rem 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      min-width: 560px;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.6rem 0.75rem;
+      text-align: left;
+    }
+
+    th {
+      background: var(--surface-soft);
+      font-weight: 600;
+    }
+
+    /* Etkileşimli IP / IK Çözücü */
+    .sim-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      margin: 1.25rem 0;
+    }
+
+    .sim-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      align-items: end;
+      margin-bottom: 1rem;
+    }
+
+    .select-group label {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+      color: var(--text);
+    }
+
+    .select-group select {
+      width: 100%;
+      padding: 0.55rem 0.7rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.92rem;
+      font-weight: 500;
+    }
+
+    .code-badge-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.15rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .code-pill {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: #ffffff;
+      background: var(--accent);
+      padding: 0.45rem 0.95rem;
+      border-radius: 8px;
+      letter-spacing: 1px;
+    }
+
+    .code-desc {
+      flex: 1;
+      min-width: 220px;
+      font-size: 0.93rem;
+    }
+
+    /* Yazılı Sınav Soruları Akordeon */
+    .exam-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .toggle-all-btn {
+      padding: 0.5rem 0.95rem;
+      border-radius: 8px;
+      border: 1px solid var(--accent);
+      background: var(--surface);
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .toggle-all-btn:hover {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .qa-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 0.75rem;
+      overflow: hidden;
+      background: var(--surface);
+    }
+
+    .qa-question {
+      width: 100%;
+      text-align: left;
+      background: var(--surface);
+      border: none;
+      padding: 1rem 1.15rem;
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      transition: background 0.15s ease;
+    }
+
+    .qa-question:hover {
+      background: var(--surface-soft);
+    }
+
+    .qa-icon {
+      color: var(--accent);
+      font-size: 1.1rem;
+      flex-shrink: 0;
+      transition: transform 0.2s ease;
+    }
+
+    .qa-item.open .qa-icon {
+      transform: rotate(180deg);
+    }
+
+    .qa-answer {
+      display: none;
+      padding: 0.95rem 1.15rem;
+      background: var(--success-bg);
+      border-top: 1px solid #bbf7d0;
+      color: #14532d;
+      font-size: 0.95rem;
+    }
+
+    .qa-item.open .qa-answer {
+      display: block;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: 2rem;
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="topbar">
+    <div class="topbar-inner">
+      <a class="back-link" href="index.html">&larr; Ana Sayfaya Dön (hdeger.com.tr)</a>
+      <span class="unit-badge">4. Öğrenme Birimi &bull; Aydınlatma ve Kontrolü (11-12)</span>
+    </div>
+  </nav>
+
+  <div class="container">
+    <header class="hero">
+      <h1>4. Ünite: Aydınlatma Armatürleri</h1>
+      <p>Armatür bileşenleri, elektriksel koruma sınıfları (Class 0–3), montaj tipine göre armatürler, IP sızdırmazlık ve IK darbe dayanımı dereceleri, ışık dağılımı ve üretim onay testleri.</p>
+      <div class="toc">
+        <a href="#bolum-1">4.1 Bileşenler</a>
+        <a href="#bolum-2">4.2 Elektriksel Sınıflar</a>
+        <a href="#bolum-3">4.3 Montaj ve Çeşitler</a>
+        <a href="#bolum-4">4.4 IP ve IK Sınıfları</a>
+        <a href="#bolum-5">4.5 Direkt / Endirekt</a>
+        <a href="#bolum-6">4.6 Üretim Onay Testleri</a>
+        <a href="#yazili-sorular">Yazılı Sınav Soruları</a>
+      </div>
+    </header>
+
+    <!-- 4.1 ARMATÜR BİLEŞENLERİ -->
+    <section class="card" id="bolum-1">
+      <h2>4.1. Armatür Tanımı ve Bileşenleri</h2>
+      <p>İçerisinde bir veya birden fazla duy barındıran, lambayı dış etkilerden koruyan, ışığın yönünü, rengini ve yoğunluğunu belirleyen estetik görünümlü aygıta <strong>armatür (ışık fikstürü)</strong> denir.</p>
+      <p>Temel bir aydınlatma armatürü şu bileşenlerden oluşur:</p>
+      <ul>
+        <li><strong>Işık kaynağı (Lamba)</strong> ve <strong>Duy</strong></li>
+        <li><strong>Armatür gövdesi</strong> ve <strong>Dış saydam koruyucu kapak / difüzör</strong></li>
+        <li><strong>Bağlantı klemensi</strong> (ve gerekiyorsa güç kaynağı / sürücü, reflektör, optik lens)</li>
+      </ul>
+    </section>
+
+    <!-- 4.2 ELEKTRİKSEL SINIFLANDIRMA -->
+    <section class="card" id="bolum-2">
+      <h2>4.2. Armatürlerin Elektriksel Sınıflandırılması (IEC 61140)</h2>
+      <p>Armatürler, elektrik çarpmasına karşı sağladıkları yalıtım ve koruma düzeyine göre <strong>dört sınıfa</strong> ayrılır. Sınıf numarası arttıkça koruma seviyesi de artar:</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Sınıf</th>
+              <th>Koruma Özelliği</th>
+              <th>Topraklama</th>
+              <th>Kullanım Örnekleri</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Class 0 (Sınıf 0)</strong></td>
+              <td>Yalnızca iletkenlerin PVC yalıtımı vardır; en düşük ve riskli koruma düzeyidir. Sembolü yoktur.</td>
+              <td>Yok</td>
+              <td>Eski tip kuru ortam avizeleri (birçok ülkede yasaklanmıştır)</td>
+            </tr>
+            <tr>
+              <td><strong>Class 1 (Sınıf 1)</strong></td>
+              <td>Temel yalıtıma ek olarak tüm metal aksamlar topraklanmıştır (Faz + Nötr + Toprak).</td>
+              <td>Var (Sarı-yeşil)</td>
+              <td>Dış aydınlatmalar, sokak lambaları, metal gövdeli armatürler</td>
+            </tr>
+            <tr>
+              <td><strong>Class 2 (Sınıf 2)</strong></td>
+              <td><strong>Çift yalıtımlı</strong> (güçlendirilmiş yalıtım) armatürlerdir; iç içe iki kare sembolü ile gösterilir.</td>
+              <td>Gerekmez</td>
+              <td>İç mekân armatürleri, masa lambaları, taşınabilir armatürler</td>
+            </tr>
+            <tr>
+              <td><strong>Class 3 (Sınıf 3)</strong></td>
+              <td><strong>Yalıtım transformatörü</strong> ile çok düşük gerilimde (12V / 24V / &le;50V) beslenir; en güvenli sınıftır.</td>
+              <td>Gerekmez</td>
+              <td>LED şeritli armatürler, ağır dış ortamlar, şantiye ve tıbbi alanlar</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4.3 MONTAJ TİPİNE GÖRE ARMATÜRLER -->
+    <section class="card" id="bolum-3">
+      <h2>4.3. Montaj Tipine Göre ve Kullanım Alanına Göre Armatürler</h2>
+      <div class="grid-2">
+        <div class="info-box">
+          <strong>Sıva Altı (Gömme) Armatürler</strong>
+          Tavanda açılan deliğe gömülerek tavanla aynı hizada monte edilir. Tavan yüksekliğinin az olduğu yerlerde tercih edilir.
+        </div>
+        <div class="info-box">
+          <strong>Sıva Üstü Armatürler</strong>
+          Gövdesi doğrudan tavan/duvar yüzeyine vidalanır veya zincir/tel/tij yardımıyla tavandan sarkıtılır. Yüksek ve geniş tavanlarda yaygındır.
+        </div>
+      </div>
+
+      <h3>Başlıca İç ve Dış Mekân Armatür Çeşitleri</h3>
+      <div class="grid-2">
+        <div class="info-box">
+          <strong>İç Mekân Armatürleri</strong>
+          Avizeler, duvar aplikleri, abajurlar, lambaderler, masa ve tezgâh altı armatürleri, LED bant ve lineer armatürler, sıva altı/raylı LED spotlar, gloplar (karpuz) ve elektrik kesintisinde devreye giren <strong>acil aydınlatma armatürleri</strong>.
+        </div>
+        <div class="info-box">
+          <strong>Dış Mekân ve Özel Armatürler</strong>
+          LED projektörler, suya/toza dayanıklı <strong>etanj (IP65)</strong> armatürler, benzin istasyonu <strong>kanopi</strong> armatürleri, bina cepheleri için <strong>wallwasher</strong>, havuz armatürleri, sokak ve bahçe direkleri, <strong>solar (güneş enerjili)</strong> armatürler, aydınlatma kuleleri ve bitki yetiştirme armatürleri.
+        </div>
+      </div>
+    </section>
+
+    <!-- 4.4 IP VE IK SINIFLANDIRMASI -->
+    <section class="card" id="bolum-4">
+      <h2>4.4. Sızdırmazlık (IP) ve Darbe Dayanımı (IK) Sınıflandırması</h2>
+      <p><strong>IP (Ingress Protection):</strong> Armatürün katı cisimlere/toza (1. rakam: 0–6) ve sıvılara/suya (2. rakam: 0–8) karşı koruma derecesini gösterir. Test edilmemişse rakam yerine <strong>X</strong> yazılır (ör. IPX4).</p>
+      <p><strong>IK (Impact Kinetic):</strong> Armatürün mekanik darbelere karşı dayanımını (joule cinsinden) gösterir; <strong>IK00</strong> ile <strong>IK10</strong> arasında derecelendirilir. Yaylı, serbest düşen ve sarkaçlı çekiçlerle test edilir.</p>
+
+      <div class="sim-box">
+        <strong style="display:block; margin-bottom:0.75rem; color:var(--accent);">Etkileşimli IP ve IK Koruma Kodu Çözücü</strong>
+        <div class="sim-grid">
+          <div class="select-group">
+            <label for="selIP1">IP 1. Rakam (Katı / Toz):</label>
+            <select id="selIP1">
+              <option value="0">0 – Korumasız</option>
+              <option value="1">1 – &gt;50 mm cisimler</option>
+              <option value="2" selected>2 – &gt;12,5 mm (Parmak)</option>
+              <option value="3">3 – &gt;2,5 mm (Alet/tel)</option>
+              <option value="4">4 – &gt;1 mm (İnce tel/vida)</option>
+              <option value="5">5 – Toz korumalı</option>
+              <option value="6">6 – Tam toz geçirmez</option>
+            </select>
+          </div>
+          <div class="select-group">
+            <label for="selIP2">IP 2. Rakam (Sıvı / Su):</label>
+            <select id="selIP2">
+              <option value="0" selected>0 – Sıvı koruması yok</option>
+              <option value="1">1 – Dikey su damlaları</option>
+              <option value="2">2 – 15° eğimde su damlası</option>
+              <option value="3">3 – 60° sprey/püskürtme</option>
+              <option value="4">4 – Her yönden su sıçraması</option>
+              <option value="5">5 – Su fıskiyesi (6,3 mm)</option>
+              <option value="6">6 – Güçlü su fıskiyesi (12,5 mm)</option>
+              <option value="7">7 – 1 m suya daldırma (30 dk)</option>
+              <option value="8">8 – 1 m'den derin sürekli daldırma</option>
+            </select>
+          </div>
+          <div class="select-group">
+            <label for="selIK">IK Darbe Dayanımı:</label>
+            <select id="selIK">
+              <option value="IK00">IK00 – Darbe koruması yok</option>
+              <option value="IK02">IK02 – 0,25 kg / 80 mm</option>
+              <option value="IK05">IK05 – 0,25 kg / 280 mm</option>
+              <option value="IK07">IK07 – 0,50 kg / 400 mm</option>
+              <option value="IK08" selected>IK08 – 1,70 kg / 300 mm</option>
+              <option value="IK09">IK09 – 5,0 kg / 200 mm</option>
+              <option value="IK10">IK10 – 5,0 kg / 400 mm (En yüksek)</option>
+            </select>
+          </div>
+        </div>
+        <div class="code-badge-box">
+          <div class="code-pill" id="resCode">IP20 / IK08</div>
+          <div class="code-desc" id="resText"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4.5 DİREKT VE ENDİREKT ARMATÜRLER -->
+    <section class="card" id="bolum-5">
+      <h2>4.5. Işık Dağılımına Göre Armatürler</h2>
+      <ul>
+        <li><strong>Direkt Armatürler:</strong> Işığın %90–100'ü aşağı (çalışma alanına) yönelir. Verimi yüksektir (downlight vb.).</li>
+        <li><strong>Yarı Direkt:</strong> %60–90 aşağı, %10–40 yukarı yayılır.</li>
+        <li><strong>Endirekt Armatürler:</strong> Işığın %90–100'ü yukarı (tavana) gönderilir; yansıyarak kamaşmasız, gözü yormayan ortam oluşturur.</li>
+        <li><strong>Yarı Endirekt:</strong> %10–40 aşağı, %60–90 yukarı yayılır.</li>
+        <li><strong>Karma ve Yaygın Armatürler:</strong> Her ikisinde de %40–60 aşağı ve %40–60 yukarı ışık dağılımı vardır. Farkı: Karma armatürde yana doğru ışıma yoktur; <strong>yaygın armatürde</strong> (cam/plastik glop) ışık her yöne homojen dağılır.</li>
+      </ul>
+    </section>
+
+    <!-- 4.6 ÜRETİM ONAY TESTLERİ -->
+    <section class="card" id="bolum-6">
+      <h2>4.6. Armatürlerin Üretim Onay Testleri</h2>
+      <p>Kullanıcı güvenliğini ve standartlara uygunluğu doğrulamak amacıyla armatürlere dört temel onay testi uygulanır:</p>
+      <div class="grid-2">
+        <div class="info-box">
+          <strong>1. Topraklama Direnci ve Meger</strong>
+          Toprağın elektrik akımına gösterdiği dirençtir; sıfıra çok yakın olması istenir. <strong>Toprak megeri</strong> (yeşil: toprak, sarı: 10 m kazık, kırmızı: 20 m kazık) ile ölçülür. Ölçüm öncesi "Earth Voltage" 10 V altında olmalıdır.
+        </div>
+        <div class="info-box">
+          <strong>2. Topraklama Sürekliliği</strong>
+          Armatürün temas edilebilen metal aksamlarının topraklama kablosuna sağlıklı bağlanıp bağlanmadığı Ohm yasasına göre test edilir. Yönetmelik sınır değeri en fazla <strong>1 &Omega;</strong>'dur.
+        </div>
+        <div class="info-box">
+          <strong>3. Fonksiyon Testi</strong>
+          Armatürün güç tüketimi, açılıp kapanması ve yardımcı elemanlarının kullanım kılavuzuna uygun çalışıp çalışmadığının kalite kontrolüdür.
+        </div>
+        <div class="info-box">
+          <strong>4. Yalıtım (Yüksek Direnç) Testi</strong>
+          Yalıtım ile direnç doğru orantılıdır (iyi yalıtım = yüksek M&Omega; direnci). <strong>İzolasyon megeri</strong> ile yüksek DC gerilim (100 V – 5 kV) uygulanarak ölçülür.
+        </div>
+      </div>
+      <div class="note">
+        <strong>İSG Hatırlatması:</strong> Armatür montajı, bakım veya test işlemlerinden önce elektrik kontrol panosundan ilgili otomatik sigorta mutlaka kapatılmalı ve enerji kontrolü yapılmalıdır.
+      </div>
+    </section>
+
+    <!-- YAZILI SINAV SORULARI -->
+    <section class="card" id="yazili-sorular">
+      <div class="exam-header">
+        <h2 style="margin-bottom:0; border:none; padding:0;">Yazılı Sınavda Kullanılabilecek Sorular</h2>
+        <button class="toggle-all-btn" id="toggleAllBtn">Tüm Cevapları Göster</button>
+      </div>
+      <p style="color:var(--muted); margin-bottom:1rem;">Doğru cevabı görmek için ilgili sorunun üzerine tıklayın.</p>
+      <div id="qaList"></div>
+    </section>
+
+    <footer>
+      <p>&copy; 2026 hdeger.com.tr &bull; Elektrik-Elektronik Teknolojisi Alanı</p>
+    </footer>
+  </div>
+
+  <script>
+    // Etkileşimli IP / IK Çözücü
+    const ip1Desc = {
+      "0": "Katı cisimlere karşı koruma yoktur.",
+      "1": "50 mm'den büyük cisimlere (el sırtı vb.) karşı korumalıdır.",
+      "2": "12,5 mm'den büyük cisimlere (parmak vb.) karşı korumalıdır.",
+      "3": "2,5 mm'den büyük alet ve kalın tellere karşı korumalıdır.",
+      "4": "1 mm'den büyük ince tel ve vidalara karşı korumalıdır.",
+      "5": "Toza karşı korumalıdır (çalışmayı etkileyecek toz girmez).",
+      "6": "Tamamen toz geçirmezdir (en yüksek katı koruma)."
+    };
+
+    const ip2Desc = {
+      "0": "Sıvılara karşı koruma yoktur.",
+      "1": "Dikey düşen su damlalarına karşı korumalıdır.",
+      "2": "15° eğimde düşen su damlalarına karşı korumalıdır.",
+      "3": "60° açıyla püskürtülen sprey suya karşı korumalıdır.",
+      "4": "Her yönden sıçrayan suya karşı korumalıdır.",
+      "5": "Her yönden gelen düşük basınçlı su fıskiyesine karşı korumalıdır.",
+      "6": "Güçlü su fıskiyesine ve dalgalara karşı korumalıdır.",
+      "7": "1 metre derinliğe kadar geçici (30 dk) suya daldırmaya dayanıklıdır.",
+      "8": "1 metreden daha derin suda sürekli çalışmaya uygundur."
+    };
+
+    const ikDesc = {
+      "IK00": "Mekanik darbe koruması yoktur.",
+      "IK02": "80 mm'den düşen 0,25 kg cismin darbesine dayanıklıdır.",
+      "IK05": "280 mm'den düşen 0,25 kg cismin darbesine dayanıklıdır.",
+      "IK07": "400 mm'den düşen 0,50 kg cismin darbesine dayanıklıdır.",
+      "IK08": "300 mm'den düşen 1,70 kg cismin darbesine dayanıklıdır.",
+      "IK09": "200 mm'den düşen 5,0 kg cismin darbesine dayanıklıdır.",
+      "IK10": "400 mm'den düşen 5,0 kg cismin darbesine dayanıklıdır (stadyum/sokak için en yüksek seviye)."
+    };
+
+    const selIP1 = document.getElementById("selIP1");
+    const selIP2 = document.getElementById("selIP2");
+    const selIK = document.getElementById("selIK");
+
+    function guncelleKod() {
+      const x = selIP1.value;
+      const y = selIP2.value;
+      const ik = selIK.value;
+      document.getElementById("resCode").textContent = `IP${x}${y} / ${ik}`;
+      document.getElementById("resText").innerHTML = `
+        <strong>Katı (${x}):</strong> ${ip1Desc[x]}<br>
+        <strong>Sıvı (${y}):</strong> ${ip2Desc[y]}<br>
+        <strong>Darbe (${ik}):</strong> ${ikDesc[ik]}
+      `;
+    }
+
+    [selIP1, selIP2, selIK].forEach(el => el.addEventListener("change", guncelleKod));
+    guncelleKod();
+
+    // Yazılı sınav soruları
+    const sorular = [
+      {
+        s: "1. Aydınlatma armatürü nedir? Temel bileşenlerini yazınız.",
+        c: "İçerisinde bir veya birden fazla duy barındıran, lambayı dış etkilerden koruyan ve ışığın yönünü, rengini, yoğunluğunu belirleyen aygıttır. Temel bileşenleri: <strong>Lamba, duy, gövde, dış saydam koruyucu kapak ve bağlantı klemensidir.</strong>"
+      },
+      {
+        s: "2. Armatürlerin elektriksel sınıflandırmasında Class 0 ile Class 1 arasındaki temel fark nedir?",
+        c: "<strong>Class 0</strong> armatürlerde yalnızca iletken yalıtımı vardır, topraklama bağlantısı yoktur (yüksek risklidir). <strong>Class 1</strong> armatürlerde ise temel yalıtıma ek olarak tüm metal aksamlar sarı-yeşil topraklama hattına bağlıdır."
+      },
+      {
+        s: "3. Class 2 (Sınıf 2) armatürlerde neden topraklama bağlantısına ihtiyaç duyulmaz?",
+        c: "İletken yalıtımına ek olarak plastik/yalıtkan gövde ile <strong>çift yalıtım (güçlendirilmiş yalıtım)</strong> sağlandığı için dış gövdeye elektrik kaçağı riski yoktur; bu yüzden topraklama gerekmez."
+      },
+      {
+        s: "4. Class 3 (Sınıf 3) armatürler nasıl beslenir ve neden en güvenli sınıf kabul edilir?",
+        c: "Haricî bir <strong>yalıtım transformatörü</strong> (veya LED sürücü) üzerinden çok düşük gerilimle (12 V, 24 V veya 50 V altı) beslendikleri için hayati elektrik çarpma riski oluşturmazlar."
+      },
+      {
+        s: "5. Sıva altı (gömme) armatür ile sıva üstü armatür arasındaki fark nedir?",
+        c: "<strong>
