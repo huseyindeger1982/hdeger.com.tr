@@ -189,6 +189,12 @@
       height: 100%;
       object-fit: cover;
       display: block;
+      cursor: zoom-in;
+      transition: transform 0.2s ease;
+    }
+
+    .lamp-img-wrap img:hover {
+      transform: scale(1.03);
     }
 
     .lamp-body {
@@ -259,6 +265,31 @@
     th {
       background: var(--surface-soft);
       font-weight: 600;
+    }
+
+    /* Tam Ekran Görsel Yakınlaştırma (Lightbox) */
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.88);
+      z-index: 200;
+      padding: 1.5rem;
+      align-items: center;
+      justify-content: center;
+      cursor: zoom-out;
+    }
+
+    .lightbox.open {
+      display: flex;
+    }
+
+    .lightbox img {
+      max-width: 96vw;
+      max-height: 92vh;
+      border-radius: 10px;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45);
+      background: #ffffff;
     }
 
     /* Etkileşimli Duy Kodu Çözücü */
@@ -415,12 +446,12 @@
     <!-- 3.1 LAMBA ÇEŞİTLERİ -->
     <section class="card" id="bolum-1">
       <h2>3.1. Lamba Çeşitleri</h2>
-      <p>Elektrik enerjisini ışığa dönüştürmek için kullanılan aydınlatma aracına <strong>lamba</strong> denir. Başlıca lamba türleri ve özellikleri aşağıda verilmiştir:</p>
+      <p>Elektrik enerjisini ışığa dönüştürmek için kullanılan aydınlatma aracına <strong>lamba</strong> denir. Başlıca lamba türleri ve özellikleri aşağıda verilmiştir (fotoğrafları büyütmek için üzerine tıklayabilirsiniz):</p>
 
       <div class="lamp-grid">
         <div class="lamp-card">
           <div class="lamp-img-wrap">
-            <img src="img/lamba_akkor_flamanli.jpeg" alt="Akkor Flamanlı Lamba" onerror="this.style.display='none'" />
+            <img src="img/lamba/lamba_akkor_flamanli.jpeg" alt="Akkor Flamanlı Lamba" class="zoomable" onerror="this.style.display='none'" />
           </div>
           <div class="lamp-body">
             <h4>Akkor Flamanlı (Enkandesan) Lamba</h4>
@@ -431,7 +462,7 @@
 
         <div class="lamp-card">
           <div class="lamp-img-wrap">
-            <img src="img/lamba_floresan.jpeg" alt="Floresan Lamba" onerror="this.style.display='none'" />
+            <img src="img/lamba/lamba_floresan.jpeg" alt="Floresan Lamba" class="zoomable" onerror="this.style.display='none'" />
           </div>
           <div class="lamp-body">
             <h4>Floresan (Alçak Basınçlı Cıva Buharlı)</h4>
@@ -442,7 +473,7 @@
 
         <div class="lamp-card">
           <div class="lamp-img-wrap">
-            <img src="img/lamba_halojen.jpeg" alt="Halojen Lamba" onerror="this.style.display='none'" />
+            <img src="img/lamba/lamba_halojen.jpeg" alt="Halojen Lamba" class="zoomable" onerror="this.style.display='none'" />
           </div>
           <div class="lamp-body">
             <h4>Halojen Lamba</h4>
@@ -453,7 +484,7 @@
 
         <div class="lamp-card">
           <div class="lamp-img-wrap">
-            <img src="img/lamba_neon.jpeg" alt="Neon Lamba" onerror="this.style.display='none'" />
+            <img src="img/lamba/lamba_neon.jpeg" alt="Neon Lamba" class="zoomable" onerror="this.style.display='none'" />
           </div>
           <div class="lamp-body">
             <h4>Neon (Soğuk Floresan) Lamba</h4>
@@ -464,7 +495,7 @@
 
         <div class="lamp-card">
           <div class="lamp-img-wrap">
-            <img src="img/lamba_sodyum_buharli.jpeg" alt="Sodyum Buharlı Lamba" onerror="this.style.display='none'" />
+            <img src="img/lamba/lamba_sodyum_buharli.jpeg" alt="Sodyum Buharlı Lamba" class="zoomable" onerror="this.style.display='none'" />
           </div>
           <div class="lamp-body">
             <h4>Sodyum Buharlı Lamba</h4>
@@ -475,7 +506,7 @@
 
         <div class="lamp-card">
           <div class="lamp-img-wrap">
-            <img src="img/lamba_fiber_optik.jpeg" alt="Fiber Optik Aydınlatma" onerror="this.style.display='none'" />
+            <img src="img/lamba/lamba_fiber_optik.jpeg" alt="Fiber Optik Aydınlatma" class="zoomable" onerror="this.style.display='none'" />
           </div>
           <div class="lamp-body">
             <h4>Fiber Optik Aydınlatma</h4>
@@ -661,7 +692,32 @@
     </footer>
   </div>
 
+  <!-- Tam Ekran Görsel Yakınlaştırma (Lightbox) -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Büyütülmüş görsel">
+    <img id="lightboxImg" src="" alt="" />
+  </div>
+
   <script>
+    // Görsel yakınlaştırma (Lightbox)
+    const lightbox = document.getElementById("lightbox");
+    const lightboxImg = document.getElementById("lightboxImg");
+
+    document.querySelectorAll("img.zoomable").forEach(img => {
+      img.addEventListener("click", () => {
+        lightboxImg.src = img.src;
+        lightboxImg.alt = img.alt;
+        lightbox.classList.add("open");
+      });
+    });
+
+    lightbox.addEventListener("click", () => {
+      lightbox.classList.remove("open");
+    });
+
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") lightbox.classList.remove("open");
+    });
+
     // Etkileşimli Duy Kodu Çözücü
     const duyVerisi = {
       E: {
