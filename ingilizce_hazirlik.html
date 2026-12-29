@@ -13,8 +13,6 @@
       --text: #0f172a;
       --muted: #475569;
       --primary: #0369a1;
-      --success: #15803d;
-      --danger: #b91c1c;
       --aux: #dc2626;      /* Yardımcı fiil / çatı / kalıp (KIRMIZI) */
       --ed: #0284c7;       /* -ed / -ing / ek (MAVİ) */
       --v1-bg: #fef08a;    /* V1 kök etiketi (SARI) */
@@ -62,7 +60,6 @@
     th, td { border: 1px solid var(--border); padding: 9px 11px; text-align: left; vertical-align: top; }
     th { background: #e0f2fe; color: #0c4a6e; }
 
-    /* Cümle Kartları (Dokununca Türkçe görünür) */
     .sentence-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 10px; }
     .s-card {
       background: var(--soft); border: 1px solid var(--border); border-radius: 12px;
@@ -80,7 +77,6 @@
     .s-card.open .tr-reveal { display: block; }
     .s-card.open .hint { color: var(--primary); }
 
-    /* Kelime Kartları */
     .vocab-toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; align-items: center; }
     .vocab-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
     .v-card {
@@ -119,23 +115,22 @@
         <div class="timer" id="tDisp">30:00</div>
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:6px;">
-        <button class="btn" onclick="setT(30)">30 dk</button>
-        <button class="btn" onclick="setT(45)">45 dk</button>
-        <button class="btn" onclick="setT(60)">60 dk</button>
-        <button class="btn btn-primary" onclick="togT()" id="tBtn">Başlat</button>
-        <button class="btn" onclick="setT(30)">Sıfırla</button>
+        <button class="btn" type="button" onclick="setT(30)">30 dk</button>
+        <button class="btn" type="button" onclick="setT(45)">45 dk</button>
+        <button class="btn" type="button" onclick="setT(60)">60 dk</button>
+        <button class="btn btn-primary" type="button" onclick="togT()" id="tBtn">Başlat</button>
+        <button class="btn" type="button" onclick="setT(30)">Sıfırla</button>
       </div>
       <div>Açılan Kart: <b id="openedCount">0</b></div>
     </div>
 
-    <div class="tabs">
-      <button class="tab active" onclick="openTab('u1',this)">📌 1. Ünite</button>
-      <button class="tab" onclick="openTab('u2',this)">⭐ 2. Ünite (20 Cümle)</button>
-      <button class="tab" onclick="openTab('u3',this)">⭐ 3. Ünite (20 Cümle)</button>
-      <button class="tab" onclick="openTab('vocab',this)">📚 Kelime Kartları</button>
+    <div class="tabs" role="tablist">
+      <button class="tab active" type="button" data-tab="u1" onclick="openTab('u1', this)">📌 1. Ünite</button>
+      <button class="tab" type="button" data-tab="u2" onclick="openTab('u2', this)">⭐ 2. Ünite (20 Cümle)</button>
+      <button class="tab" type="button" data-tab="u3" onclick="openTab('u3', this)">⭐ 3. Ünite (20 Cümle)</button>
+      <button class="tab" type="button" data-tab="vocab" onclick="openTab('vocab', this)">📚 Kelime Kartları</button>
     </div>
 
-    <!-- 1. ÜNİTE -->
     <div id="u1" class="panel active">
       <div class="card">
         <h2>1. Ünite: Present Tenses, Time Markers, Habits &amp; Question Tags</h2>
@@ -170,8 +165,8 @@
             </tr>
             <tr>
               <td>Question Tags</td>
-              <td>Olumlu → Olumsuz • Olumsuz → Olumlu • Let's → <span class="aux">shall we</span>?</td>
-              <td>Let's check the answers, <span class="aux">shall we</span>?
+              <td>Olumlu → Olumsuz • Olumsuz → Olumlu • Let&apos;s → <span class="aux">shall we</span>?</td>
+              <td>Let&apos;s check the answers, <span class="aux">shall we</span>?
                 <br><i>Cevapları kontrol edelim, değil mi?</i></td>
             </tr>
           </tbody>
@@ -183,7 +178,6 @@
       </div>
     </div>
 
-    <!-- 2. ÜNİTE -->
     <div id="u2" class="panel">
       <div class="card">
         <h2>2. Ünite: Active–Passive, Causatives &amp; Making Suggestions</h2>
@@ -206,7 +200,7 @@
             </tr>
             <tr>
               <td>Suggestions</td>
-              <td><span class="aux">Shall we</span> / <span class="aux">Shall I</span> / <span class="aux">Let's</span> / <span class="aux">Why don't we</span></td>
+              <td><span class="aux">Shall we</span> / <span class="aux">Shall I</span> / <span class="aux">Let&apos;s</span> / <span class="aux">Why don&apos;t we</span></td>
               <td><span class="aux">Shall we</span> creat<span class="ed">e</span> <span class="v1">(V1: create)</span> a charter?
                 <br><i>Bir kurallar listesi oluşturalım mı?</i></td>
             </tr>
@@ -220,7 +214,6 @@
       </div>
     </div>
 
-    <!-- 3. ÜNİTE -->
     <div id="u3" class="panel">
       <div class="card">
         <h2>3. Ünite: Past Tenses, Time Conjunctions &amp; Past Habits</h2>
@@ -231,7 +224,7 @@
           <tbody>
             <tr>
               <td>Past Tenses</td>
-              <td>V<span class="ed">2</span> / <span class="aux">didn't</span> V1 • <span class="aux">was/were</span> V-<span class="ed">ing</span> • <span class="aux">had</span> V3 • <span class="aux">had been</span> V-<span class="ed">ing</span></td>
+              <td>V<span class="ed">2</span> / <span class="aux">didn&apos;t</span> V1 • <span class="aux">was/were</span> V-<span class="ed">ing</span> • <span class="aux">had</span> V3 • <span class="aux">had been</span> V-<span class="ed">ing</span></td>
               <td>Ryan <span class="aux">was</span> sitt<span class="ed">ing</span> <span class="v1">(V1: sit)</span> on a bench.
                 <br><i>Ryan bir bankta oturuyordu.</i></td>
             </tr>
@@ -257,17 +250,16 @@
       </div>
     </div>
 
-    <!-- KELİME KARTLARI -->
     <div id="vocab" class="panel">
       <div class="card">
         <h2>📚 Genişletilmiş Kelime Kartları (1., 2. ve 3. Ünite)</h2>
         <div class="vocab-toolbar">
-          <button class="btn btn-primary" onclick="filterVocab('ALL', this)">Tümü</button>
-          <button class="btn" onclick="filterVocab('1. Ünite', this)">1. Ünite</button>
-          <button class="btn" onclick="filterVocab('2. Ünite', this)">2. Ünite</button>
-          <button class="btn" onclick="filterVocab('3. Ünite', this)">3. Ünite</button>
-          <button class="btn" onclick="toggleAllVocab(true)">Tüm Türkçeleri Aç</button>
-          <button class="btn" onclick="toggleAllVocab(false)">Kapat</button>
+          <button class="btn btn-primary" type="button" data-filter="ALL" onclick="filterVocab('ALL', this)">Tümü</button>
+          <button class="btn" type="button" data-filter="1. Ünite" onclick="filterVocab('1. Ünite', this)">1. Ünite</button>
+          <button class="btn" type="button" data-filter="2. Ünite" onclick="filterVocab('2. Ünite', this)">2. Ünite</button>
+          <button class="btn" type="button" data-filter="3. Ünite" onclick="filterVocab('3. Ünite', this)">3. Ünite</button>
+          <button class="btn" type="button" onclick="toggleAllVocab(true)">Tüm Türkçeleri Aç</button>
+          <button class="btn" type="button" onclick="toggleAllVocab(false)">Kapat</button>
         </div>
         <div class="vocab-grid" id="vocabCards"></div>
       </div>
@@ -275,25 +267,51 @@
   </div>
 
   <script>
-    const d = Math.ceil((new Date('2027-01-11T09:00:00') - new Date()) / 86400000);
-    document.getElementById('cd').textContent = d > 0 ? `Sınava ${d} gün kaldı` : 'Sınav günü!';
+    (function () {
+      const target = new Date('2027-01-11T09:00:00');
+      const d = Math.ceil((target - new Date()) / 86400000);
+      document.getElementById('cd').textContent = d > 0 ? `Sınava ${d} gün kaldı` : 'Sınav günü!';
+    })();
 
     function openTab(id, btn) {
       document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
       document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-      document.getElementById(id).classList.add('active');
-      btn.classList.add('active');
+      const panel = document.getElementById(id);
+      if (panel) panel.classList.add('active');
+      if (btn) btn.classList.add('active');
     }
 
-    let sec = 1800, iv = null;
-    const rT = () => {
+    let sec = 1800;
+    let iv = null;
+    function rT() {
       document.getElementById('tDisp').textContent =
-        `${String(Math.floor(sec/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`;
-    };
-    function setT(m) { clearInterval(iv); iv = null; sec = m * 60; rT(); document.getElementById('tBtn').textContent = 'Başlat'; }
+        `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+    }
+    function setT(m) {
+      clearInterval(iv);
+      iv = null;
+      sec = m * 60;
+      rT();
+      document.getElementById('tBtn').textContent = 'Başlat';
+    }
     function togT() {
-      if (iv) { clearInterval(iv); iv = null; document.getElementById('tBtn').textContent = 'Başlat'; }
-      else { document.getElementById('tBtn').textContent = 'Duraklat'; iv = setInterval(() => { if (sec > 0) { sec--; rT(); } }, 1000); }
+      if (iv) {
+        clearInterval(iv);
+        iv = null;
+        document.getElementById('tBtn').textContent = 'Başlat';
+      } else {
+        document.getElementById('tBtn').textContent = 'Duraklat';
+        iv = setInterval(() => {
+          if (sec > 0) {
+            sec--;
+            rT();
+          } else {
+            clearInterval(iv);
+            iv = null;
+            document.getElementById('tBtn').textContent = 'Başlat';
+          }
+        }, 1000);
+      }
     }
 
     let opened = 0;
@@ -304,6 +322,8 @@
 
     function renderSentences(containerId, list) {
       const box = document.getElementById(containerId);
+      if (!box) return;
+      box.innerHTML = '';
       list.forEach((item, idx) => {
         const card = document.createElement('div');
         card.className = 's-card';
@@ -312,12 +332,12 @@
           <div class="en">${item.en}</div>
           <div class="tr-reveal">${item.tr}</div>
         `;
-        card.onclick = () => {
+        card.addEventListener('click', () => {
           const wasOpen = card.classList.contains('open');
           card.classList.toggle('open');
           if (!wasOpen) bumpOpened();
           card.querySelector('.hint').textContent = card.classList.contains('open') ? 'Gizle' : 'Dokun';
-        };
+        });
         box.appendChild(card);
       });
     }
@@ -328,7 +348,7 @@
       { topic: 'Present Perfect Cont.', en: 'Eren <span class="aux">has been</span> practic<span class="ed">ing</span> <span class="v1">(V1: practice)</span> for an hour.', tr: 'Eren bir saattir pratik yapıyor.' },
       { topic: 'for / since', en: 'We <span class="aux">have</span> known each other <span class="aux">since</span> 2022. <span class="v1">(V1: know)</span>', tr: '2022’den beri birbirimizi tanıyoruz.' },
       { topic: 'be used to', en: 'They <span class="aux">are used to</span> work<span class="ed">ing</span> <span class="v1">(V1: work)</span> in groups.', tr: 'Gruplar halinde çalışmaya alışkınlar.' },
-      { topic: 'Question Tag', en: 'The trip <span class="aux">was</span> memorable, <span class="aux">wasn't</span> it? <span class="v1">(V1: be)</span>', tr: 'Gezi unutulmazdı, değil mi?' }
+      { topic: 'Question Tag', en: 'The trip <span class="aux">was</span> memorable, <span class="aux">wasn&apos;t</span> it? <span class="v1">(V1: be)</span>', tr: 'Gezi unutulmazdı, değil mi?' }
     ];
 
     const sU2Data = [
@@ -348,15 +368,15 @@
       { topic: 'Causative (make)', en: 'The teacher <span class="aux">made</span> us rewrite <span class="v1">(V1: rewrite)</span> the task.', tr: 'Öğretmen görevi yeniden yazdırmamızı sağladı.' },
       { topic: 'Suggestion', en: '<span class="aux">Shall we</span> creat<span class="ed">e</span> <span class="v1">(V1: create)</span> a classroom charter?', tr: 'Birlikte sınıf kuralları oluşturalım mı?' },
       { topic: 'Suggestion', en: '<span class="aux">Shall I</span> help <span class="v1">(V1: help)</span> you with the project?', tr: 'Projede sana yardım edeyim mi?' },
-      { topic: 'Suggestion', en: '<span class="aux">Let's</span> submit <span class="v1">(V1: submit)</span> the assignment early.', tr: 'Ödevi erken gönderelim.' },
-      { topic: 'Suggestion', en: '<span class="aux">Why don't we</span> organize <span class="v1">(V1: organize)</span> a study group?', tr: 'Neden bir çalışma grubu kurmuyoruz?' },
+      { topic: 'Suggestion', en: '<span class="aux">Let&apos;s</span> submit <span class="v1">(V1: submit)</span> the assignment early.', tr: 'Ödevi erken gönderelim.' },
+      { topic: 'Suggestion', en: '<span class="aux">Why don&apos;t we</span> organize <span class="v1">(V1: organize)</span> a study group?', tr: 'Neden bir çalışma grubu kurmuyoruz?' },
       { topic: 'Suggestion', en: '<span class="aux">How about</span> revis<span class="ed">ing</span> <span class="v1">(V1: revise)</span> the verbs together?', tr: 'Fiilleri birlikte tekrar etmeye ne dersin?' },
       { topic: 'Passive + Agent', en: 'The rules <span class="aux">were</span> explain<span class="ed">ed</span> <span class="v1">(V1: explain)</span> by our teacher.', tr: 'Kurallar öğretmenimiz tarafından açıklandı.' }
     ];
 
     const sU3Data = [
       { topic: 'Simple Past', en: 'Ryan look<span class="ed">ed</span> <span class="v1">(V1: look)</span> distracted during the talk.', tr: 'Ryan konuşma sırasında dalgın görünüyordu.' },
-      { topic: 'Simple Past (-)', en: 'They <span class="aux">didn't</span> attend <span class="v1">(V1: attend)</span> the meeting.', tr: 'Toplantıya katılmadılar.' },
+      { topic: 'Simple Past (-)', en: 'They <span class="aux">didn&apos;t</span> attend <span class="v1">(V1: attend)</span> the meeting.', tr: 'Toplantıya katılmadılar.' },
       { topic: 'Past Continuous', en: 'Ryan <span class="aux">was</span> sitt<span class="ed">ing</span> <span class="v1">(V1: sit)</span> on a bench.', tr: 'Ryan bir bankta oturuyordu.' },
       { topic: 'Past Continuous', en: 'The students <span class="aux">were</span> tak<span class="ed">ing</span> <span class="v1">(V1: take)</span> notes quietly.', tr: 'Öğrenciler sessizce not alıyordu.' },
       { topic: 'When + V2', en: '<span class="aux">When</span> the bell rang, we left <span class="v1">(V1: leave)</span> the room.', tr: 'Zil çaldığında odadan çıktık.' },
@@ -372,104 +392,4 @@
       { topic: 'Until', en: 'We wait<span class="ed">ed</span> <span class="aux">until</span> the teacher arrived. <span class="v1">(V1: arrive)</span>', tr: 'Öğretmen gelene kadar bekledik.' },
       { topic: 'used to', en: 'I <span class="aux">used to</span> play <span class="v1">(V1: play)</span> chess every evening.', tr: 'Her akşam satranç oynardım.' },
       { topic: 'would', en: 'He <span class="aux">would</span> walk <span class="v1">(V1: walk)</span> to school in spring.', tr: 'İlkbaharda okula yürüyerek giderdi.' },
-      { topic: 'was/were used to', en: 'I <span class="aux">was used to</span> be<span class="ed">ing</span> <span class="v1">(V1: be)</span> online.', tr: 'Çevrim içi olmaya alışkındım.' },
-      { topic: 'got used to', en: 'I <span class="aux">got used to</span> limit<span class="ed">ing</span> <span class="v1">(V1: limit)</span> screen time.', tr: 'Ekran süresini kısıtlamaya alıştım.' },
-      { topic: 'Narration Mix', en: 'While they <span class="aux">were</span> discuss<span class="ed">ing</span>, the power went out. <span class="v1">(V1: go)</span>', tr: 'Onlar tartışırken elektrik kesildi.' }
-    ];
-
-    renderSentences('sU1', sU1Data);
-    renderSentences('sU2', sU2Data);
-    renderSentences('sU3', sU3Data);
-
-    const vocabData = [
-      // 1. Ünite
-      ['1. Ünite', 'Exhausting', 'Çok yorucu'],
-      ['1. Ünite', 'Disappointed', 'Hayal kırıklığına uğramış'],
-      ['1. Ünite', 'Applicants', 'Başvuranlar'],
-      ['1. Ünite', 'Memorable', 'Unutulmaz'],
-      ['1. Ünite', 'Challenging', 'Zorlayıcı'],
-      ['1. Ünite', 'Fascinated', 'Büyülenmiş'],
-      ['1. Ünite', 'Curious', 'Meraklı'],
-      ['1. Ünite', 'Boarding card', 'Biniş kartı'],
-      ['1. Ünite', 'Banner', 'Afiş / pankart'],
-      ['1. Ünite', 'Sponsor', 'Sponsor / destekçi'],
-      ['1. Ünite', 'Hillwalking', 'Tepe yürüyüşü'],
-      ['1. Ünite', 'Mountain biking', 'Dağ bisikleti'],
-      // 2. Ünite
-      ['2. Ünite', 'Record', 'Kaydetmek'],
-      ['2. Ünite', 'Regulate', 'Düzenlemek'],
-      ['2. Ünite', 'Clean', 'Temizlemek'],
-      ['2. Ünite', 'Examine', 'Muayene etmek'],
-      ['2. Ünite', 'Print', 'Bastırmak'],
-      ['2. Ünite', 'Paint', 'Boyamak'],
-      ['2. Ünite', 'Wash', 'Yıkamak'],
-      ['2. Ünite', 'Cut', 'Kestirmek'],
-      ['2. Ünite', 'Squeeze', 'Sıkmak'],
-      ['2. Ünite', 'Deliver', 'Teslim etmek'],
-      ['2. Ünite', 'Photocopy', 'Fotokopi çekmek'],
-      ['2. Ünite', 'Decorate', 'Süslemek'],
-      ['2. Ünite', 'Assignment', 'Ödev'],
-      ['2. Ünite', 'Assignment deadline', 'Ödev teslim tarihi'],
-      ['2. Ünite', 'Task', 'Görev'],
-      ['2. Ünite', 'Topic', 'Konu'],
-      ['2. Ünite', 'Schedule → Programme', 'Program / çizelge'],
-      ['2. Ünite', 'Funny → Amusing', 'Komik, eğlenceli'],
-      ['2. Ünite', 'Idea → Opinion', 'Fikir, görüş'],
-      ['2. Ünite', 'Difficult → Hard', 'Zor'],
-      // 3. Ünite
-      ['3. Ünite', 'Confidence', 'Özgüven'],
-      ['3. Ünite', 'Overwhelmed', 'Boğulmuş, bunalmış'],
-      ['3. Ünite', 'Conflict', 'Çatışma'],
-      ['3. Ünite', 'Maintain', 'Sürdürmek'],
-      ['3. Ünite', 'Interaction', 'Etkileşim'],
-      ['3. Ünite', 'Engagement', 'Meşguliyet / katılım'],
-      ['3. Ünite', 'Distracted', 'Dikkati dağılmış'],
-      ['3. Ünite', 'Submit', 'Göndermek'],
-      ['3. Ünite', 'Memorise', 'Ezberlemek'],
-      ['3. Ünite', 'Humorous', 'Mizahi'],
-      ['3. Ünite', 'Noisy', 'Gürültülü'],
-      ['3. Ünite', 'Restriction', 'Kısıtlama, sınır'],
-      ['3. Ünite', 'Concentration', 'Konsantrasyon'],
-      ['3. Ünite', 'Scroll', 'Ekran kaydırmak'],
-      ['3. Ünite', 'Stretching', 'Esneme'],
-      ['3. Ünite', 'Monitoring', 'İzleme, takip'],
-      ['3. Ünite', 'Develop', 'Geliştirmek'],
-      ['3. Ünite', 'Habit', 'Alışkanlık'],
-      ['3. Ünite', 'Cycle', 'Döngü'],
-      ['3. Ünite', 'Stay hydrated', 'Yeterince su içmiş olma'],
-      ['3. Ünite', 'Sweat', 'Terlemek'],
-      ['3. Ünite', 'Spread', 'Yaymak / yayılmak'],
-      ['3. Ünite', 'Feedback', 'Dönüt, geri bildirim'],
-      ['3. Ünite', 'Challenge', 'Zorluk'],
-      ['3. Ünite', 'Strengthen', 'Güçlendirmek']
-    ];
-
-    const vGrid = document.getElementById('vocabCards');
-    function renderVocab(filter) {
-      vGrid.innerHTML = '';
-      vocabData
-        .filter(([u]) => filter === 'ALL' || u === filter)
-        .forEach(([u, en, tr]) => {
-          const el = document.createElement('div');
-          el.className = 'v-card';
-          el.innerHTML = `<div class="unit-tag">${u}</div><strong>${en}</strong><div class="ans">${tr}</div>`;
-          el.onclick = () => {
-            const wasOpen = el.classList.contains('open');
-            el.classList.toggle('open');
-            if (!wasOpen) bumpOpened();
-          };
-          vGrid.appendChild(el);
-        });
-    }
-    function filterVocab(filter, btn) {
-      document.querySelectorAll('.vocab-toolbar .btn').forEach(b => b.classList.remove('btn-primary'));
-      btn.classList.add('btn-primary');
-      renderVocab(filter);
-    }
-    function toggleAllVocab(open) {
-      document.querySelectorAll('#vocabCards .v-card').forEach(c => c.classList.toggle('open', open));
-    }
-    renderVocab('ALL');
-  </script>
-</body>
-</html>
+      { topic: 'was/were used to', en: 'I <span class="aux">
