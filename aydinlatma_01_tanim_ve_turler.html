@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1. Ünite: Aydınlatmanın Tanımı, Amacı ve Türleri | hdeger.com.tr</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-soft: #e0f2fe;
+      --success: #15803d;
+      --success-bg: #f0fdf4;
+      --warn: #b45309;
+      --warn-bg: #fffbeb;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .topbar-inner {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 0.85rem 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .back-link {
+      text-decoration: none;
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 0.95rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .back-link:hover { text-decoration: underline; }
+
+    .unit-badge {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+    }
+
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4rem;
+    }
+
+    header.hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 2rem;
+      margin-bottom: 1.75rem;
+    }
+
+    header.hero h1 {
+      font-size: 1.85rem;
+      margin-bottom: 0.5rem;
+      color: var(--text);
+    }
+
+    header.hero p {
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    .toc {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 1.25rem;
+    }
+
+    .toc a {
+      text-decoration: none;
+      font-size: 0.86rem;
+      font-weight: 500;
+      color: var(--text);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 0.4rem 0.8rem;
+      border-radius: 8px;
+      transition: all 0.15s ease;
+    }
+
+    .toc a:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    section.card h2 {
+      font-size: 1.35rem;
+      color: var(--accent);
+      margin-bottom: 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid var(--surface-soft);
+    }
+
+    section.card h3 {
+      font-size: 1.08rem;
+      margin: 1.25rem 0 0.6rem;
+      color: var(--text);
+    }
+
+    p { margin-bottom: 0.75rem; }
+
+    ul, ol {
+      padding-left: 1.35rem;
+      margin-bottom: 0.85rem;
+    }
+
+    li { margin-bottom: 0.4rem; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+      margin: 1rem 0;
+    }
+
+    .info-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.1rem;
+    }
+
+    .info-box strong {
+      display: block;
+      color: var(--text);
+      margin-bottom: 0.3rem;
+    }
+
+    .note {
+      background: var(--warn-bg);
+      border-left: 4px solid var(--warn);
+      padding: 0.9rem 1.1rem;
+      border-radius: 8px;
+      margin: 1rem 0;
+      font-size: 0.95rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0;
+      font-size: 0.92rem;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.65rem 0.75rem;
+      text-align: left;
+    }
+
+    th {
+      background: var(--surface-soft);
+      font-weight: 600;
+    }
+
+    /* Etkileşimli Direkt - Endirekt Karşılaştırma */
+    .sim-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      margin: 1.25rem 0;
+    }
+
+    .sim-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .sim-btn {
+      padding: 0.45rem 0.85rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .sim-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .sim-content {
+      display: grid;
+      grid-template-columns: 180px 1fr;
+      gap: 1.25rem;
+      align-items: center;
+    }
+
+    @media (max-width: 640px) {
+      .sim-content { grid-template-columns: 1fr; }
+    }
+
+    .bar-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.85rem;
+      text-align: center;
+    }
+
+    .bar-track {
+      height: 12px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 0.35rem 0 0.65rem;
+    }
+
+    .bar-fill-down {
+      height: 100%;
+      background: #f59e0b;
+      transition: width 0.3s ease;
+    }
+
+    .bar-fill-up {
+      height: 100%;
+      background: #0284c7;
+      transition: width 0.3s ease;
+    }
+
+    /* Yazılı Sınav Soruları Akordeon */
+    .exam-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .toggle-all-btn {
+      padding: 0.5rem 0.95rem;
+      border-radius: 8px;
+      border: 1px solid var(--accent);
+      background: var(--surface);
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .toggle-all-btn:hover {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .qa-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 0.75rem;
+      overflow: hidden;
+      background: var(--surface);
+    }
+
+    .qa-question {
+      width: 100%;
+      text-align: left;
+      background: var(--surface);
+      border: none;
+      padding: 1rem 1.15rem;
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      transition: background 0.15s ease;
+    }
+
+    .qa-question:hover {
+      background: var(--surface-soft);
+    }
+
+    .qa-icon {
+      color: var(--accent);
+      font-size: 1.1rem;
+      flex-shrink: 0;
+      transition: transform 0.2s ease;
+    }
+
+    .qa-item.open .qa-icon {
+      transform: rotate(180deg);
+    }
+
+    .qa-answer {
+      display: none;
+      padding: 0.95rem 1.15rem;
+      background: var(--success-bg);
+      border-top: 1px solid #bbf7d0;
+      color: #14532d;
+      font-size: 0.95rem;
+    }
+
+    .qa-item.open .qa-answer {
+      display: block;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: 2rem;
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="topbar">
+    <div class="topbar-inner">
+      <a class="back-link" href="index.html">&larr; Ana Sayfaya Dön (hdeger.com.tr)</a>
+      <span class="unit-badge">1. Öğrenme Birimi &bull; Aydınlatma ve Kontrolü (11-12)</span>
+    </div>
+  </nav>
+
+  <div class="container">
+    <header class="hero">
+      <h1>1. Ünite: Aydınlatmanın Tanımı, Amacı ve Türleri</h1>
+      <p>Işık kaynağı kullanılarak nesnelerin ve çevrelerinin görülebilir kılınması, aydınlatma türleri, ışık kaynakları, ışık kirliliği ve aydınlatmanın insan üzerindeki etkileri.</p>
+      <div class="toc">
+        <a href="#bolum-1">1.1 Temel Kavramlar</a>
+        <a href="#bolum-2">1.2 Amacına ve Dağılımına Göre Türler</a>
+        <a href="#bolum-3">1.3 Işık Kökeni ve Kaynaklar</a>
+        <a href="#bolum-4">1.4 İç ve Dış Aydınlatma</a>
+        <a href="#bolum-5">1.5 Işık Kirliliği</a>
+        <a href="#bolum-6">1.6 İnsan Üzerindeki Etkiler</a>
+        <a href="#yazili-sorular">Yazılı Sınav Soruları</a>
+      </div>
+    </header>
+
+    <!-- 1.1 -->
+    <section class="card" id="bolum-1">
+      <h2>1.1. Aydınlatmanın Temel Kavramları</h2>
+      <p><strong>Aydınlatma:</strong> Işık kaynağı kullanılarak nesnelerin, nesnelerin çevrelerinin, ufak veya geniş bölgelerin görülebilir kılınmasına ve cisme estetik bir görünüm kazandırılmasına denir.</p>
+      <div class="grid-2">
+        <div class="info-box">
+          <strong>Lümen (lm)</strong>
+          Işık kaynağından çıkan ışığın birim zamandaki ışık akısı miktarıdır. İnsan gözünün algılayabildiği toplam ışık miktarını (parlaklığı) ifade eder.
+        </div>
+        <div class="info-box">
+          <strong>Lüks (lx)</strong>
+          1 m² yüzeye düşen 1 lümen değerindeki ışık akısıdır. Aydınlatma şiddetinin birimidir ve <em>lüksmetre</em> ile ölçülür.
+        </div>
+        <div class="info-box">
+          <strong>Kandela (cd)</strong>
+          Işık kaynağının belirli bir yöndeki parlaklığını gösteren ışık şiddeti birimidir.
+        </div>
+        <div class="info-box">
+          <strong>Renksel Geri Verim İndeksi (CRI / Ra)</strong>
+          Renklerin yapay ışık kaynakları altında gün ışığına ne kadar yakın göründüğünü ifade eder. Değer yükseldikçe (maks. 100) renkler daha doğru algılanır.
+        </div>
+        <div class="info-box">
+          <strong>Işık Rengi</strong>
+          Işığın dalga boyuna ve frekansına göre farklı renklerde algılanmasıdır. Işığın ana renkleri <strong>kırmızı, yeşil ve mavi</strong> (RGB); ara renkler ise bunların karışımıdır.
+        </div>
+      </div>
+    </section>
+
+    <!-- 1.2 -->
+    <section class="card" id="bolum-2">
+      <h2>1.2. Amacı ve Dağılımı Bakımından Aydınlatma Türleri</h2>
+
+      <h3>1.2.1. Amacına Göre Aydınlatma Türleri</h3>
+      <div class="grid-2">
+        <div class="info-box">
+          <strong>Fizyolojik Aydınlatma</strong>
+          Cisimlerin şekil, renk ve ayrıntılarının rahat görülmesi için yapılır. (Örn: Depo, atölye, otoyol, tünel, müze)
+        </div>
+        <div class="info-box">
+          <strong>Dekoratif Aydınlatma</strong>
+          Estetik ve sıcak bir atmosfer yaratmak için yapılır. (Örn: Otel, konser alanı, eğlence yerleri)
+        </div>
+        <div class="info-box">
+          <strong>Dekoratif-Fizyolojik Aydınlatma</strong>
+          Hem rahat görme hem de estetik atmosfer sağlar. (Örn: Ev, lokanta, otel, park)
+        </div>
+        <div class="info-box">
+          <strong>Dikkati Çeken Aydınlatma</strong>
+          Renkli, parıltılı veya değişken ışıklarla dikkat çekmek için yapılır. (Örn: Reklam panoları, köprüler, bina dış cepheleri)
+        </div>
+      </div>
+
+      <h3>1.2.2. Armatür Işık Dağılımına Göre Aydınlatma Türleri</h3>
+      <p>Aşağıdaki butonlara tıklayarak 5 farklı aydınlatma türünün aşağı (direkt) ve yukarı (endirekt) ışık dağılım oranlarını karşılaştırabilirsiniz:</p>
+
+      <div class="sim-box">
+        <div class="sim-buttons">
+          <button class="sim-btn active" data-type="direkt">Direkt</button>
+          <button class="sim-btn" data-type="yari_direkt">Yarı Direkt</button>
+          <button class="sim-btn" data-type="karma">Karma</button>
+          <button class="sim-btn" data-type="yari_endirekt">Yarı Endirekt</button>
+          <button class="sim-btn" data-type="endirekt">Endirekt</button>
+        </div>
+        <div class="sim-content">
+          <div class="bar-wrap">
+            <div style="font-size:0.82rem; font-weight:600;">Aşağı (Direkt): <span id="lblDown">%90-100</span></div>
+            <div class="bar-track"><div class="bar-fill-down" id="barDown" style="width:95%;"></div></div>
+            <div style="font-size:0.82rem; font-weight:600;">Yukarı (Endirekt): <span id="lblUp">%0-10</span></div>
+            <div class="bar-track"><div class="bar-fill-up" id="barUp" style="width:5%;"></div></div>
+          </div>
+          <div>
+            <strong id="simTitle" style="font-size:1.05rem; color:var(--accent);">Direkt (Dolaysız) Aydınlatma</strong>
+            <p id="simDesc" style="margin-top:0.35rem; margin-bottom:0;">Işığın %90'dan fazlası çalışma düzlemine doğrudan ulaşır. Verim yüksektir ancak sert gölgelenmeler oluşabilir. Yüksek tavanlı veya koyu renkli yüzeylerde (spot, endüstriyel armatür) tercih edilir.</p>
+          </div>
+        </div>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Aydınlatma Türü</th>
+            <th>Direkt (Aşağı) Oranı</th>
+            <th>Endirekt (Yukarı) Oranı</th>
+            <th>Öne Çıkan Özellik</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Direkt</strong></td>
+            <td>%90 – 100</td>
+            <td>%0 – 10</td>
+            <td>Yüksek verim, belirgin gölge, yüksek tavanlar</td>
+          </tr>
+          <tr>
+            <td><strong>Yarı Direkt</strong></td>
+            <td>%60 – 90</td>
+            <td>%10 – 40</td>
+            <td>Direkte göre daha yumuşak, orta/az yansıtan tavan</td>
+          </tr>
+          <tr>
+            <td><strong>Karma (Homojen)</strong></td>
+            <td>%40 – 60</td>
+            <td>%40 – 60</td>
+            <td>Eşit dağılım, kamaşma çok az, konutlarda yaygın</td>
+          </tr>
+          <tr>
+            <td><strong>Yarı Endirekt</strong></td>
+            <td>%10 – 40</td>
+            <td>%60 – 90</td>
+            <td>Yumuşak gölge, kamaşma yok, temizlik gerektirir</td>
+          </tr>
+          <tr>
+            <td><strong>Endirekt</strong></td>
+            <td>%0 – 10</td>
+            <td>%90 – 100</td>
+            <td>Gölge çok düşük, ışık homojen, yüksek yansıtmalı tavan gerekir</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>1.2.3. Aydınlatma Yöntemleri ve İyi Aydınlatma İlkeleri</h3>
+      <ul>
+        <li><strong>Genel Aydınlatma:</strong> Mekânın tamamını eşit ve dengeli biçimde aydınlatır.</li>
+        <li><strong>Yerel Aydınlatma:</strong> Sadece belirli bir çalışma alanını aydınlatır; tek başına değil en az %20 oranında genel aydınlatma ile desteklenmelidir.</li>
+        <li><strong>Yönlendirilmiş Aydınlatma:</strong> Vitrin, tablo, heykel, duvar dokusu gibi belirli bir objeyi vurgulamak için kullanılır.</li>
+      </ul>
+      <div class="note">
+        <strong>İyi bir aydınlatmada dikkat edilecekler:</strong> Sadece gereken alan aydınlatılmalı, ışık doğrudan göze gelmemeli, aydınlatma aşağı yönde yapılmalı, gün ışığından yararlanılmalı, dar alanlarda geniş açılı armatür seçilmeli ve gölge oluşturmayacak yerleşim yapılmalıdır.
+      </div>
+    </section>
+
+    <!-- 1.3 -->
+    <section class="card" id="bolum-3">
+      <h2>1.3. Işık Kökeni Bakımından Aydınlatma ve Işık Kaynakları</h2>
+      <div class="grid-2">
+        <div class="info-box">
+          <strong>Doğal (Birincil) Işık Kaynakları</strong>
+          Kendiliğinden ışık yayan kaynaklardır. (Güneş, yıldırım, şimşek, ateş böceği, fener balığı). Bu kaynaklarla yapılan aydınlatmaya <strong>Doğal Aydınlatma</strong> denir.
+        </div>
+        <div class="info-box">
+          <strong>Yapay (İkincil) Işık Kaynakları</strong>
+          İnsanlar tarafından üretilen, kontrol edilebilen kaynaklardır. (Elektrik lambası, mum, gaz lambası, havai fişek). Bu kaynaklarla yapılan aydınlatmaya <strong>Yapay Aydınlatma</strong> denir.
+        </div>
+      </div>
+
+      <h3>Geometrik Şekline Göre Işık Kaynakları</h3>
+      <ul>
+        <li><strong>Noktasal Işık Kaynağı:</strong> Aydınlattığı yüzeye uzaklığı kendi çapının 3 katından fazla olan kaynaklardır. (Masa lambası, lazer, LED lamba)</li>
+        <li><strong>Çizgisel Işık Kaynağı:</strong> Eni boyuna göre çok küçük olan kaynaklardır. (Floresan lamba)</li>
+        <li><strong>Yüzeysel Işık Kaynağı:</strong> Bir düzlem olarak ışık yayan kaynaklardır. (Panel ve tavan armatürleri)</li>
+      </ul>
+
+      <h3>Işığın Rengine (Renk Sıcaklığına) Göre Sınıflandırma</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Işık Rengi</th>
+            <th>Kelvin (°K) Aralığı</th>
+            <th>Atmosfer ve Kullanım Alanı</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Sıcak Beyaz (Warm White)</strong></td>
+            <td>1.550 – 3.300 °K</td>
+            <td>Rahat ve sıcak atmosfer; oturma odası, yatak odası, koridor</td>
+          </tr>
+          <tr>
+            <td><strong>Doğal Beyaz (White)</strong></td>
+            <td>3.300 – 5.000 °K</td>
+            <td>Fonksiyonel ve motive edici; AVM, fotoğraf stüdyosu</td>
+          </tr>
+          <tr>
+            <td><strong>Gün İşığı Beyazı (Cool White)</strong></td>
+            <td>5.000 °K ve üzeri</td>
+            <td>Gün ışığına yakın, yüksek ışık şiddeti; ofis, mutfak, çalışma odası, banyo</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 1.4 -->
+    <section class="card" id="bolum-4">
+      <h2>1.4. Aydınlatılan Yere Göre Aydınlatma Türleri</h2>
+      <div class="grid-2">
+        <div class="info-box">
+          <strong>İç Aydınlatma</strong>
+          Dış çevreden yapısal ögelerle ayrılmış kapalı mekânların (oda, atölye, mutfak, müze, sınıf) aydınlatılmasıdır. Tavan ve duvar yansımaları da aydınlatmaya katkı sağlar.
+        </div>
+        <div class="info-box">
+          <strong>Dış Aydınlatma</strong>
+          Açık alanların (yol, cadde, park, bahçe, stadyum, rıhtım, köprü) aydınlatılmasıdır. Güvenlik ve estetik ön plandadır.
+        </div>
+      </div>
+    </section>
+
+    <!-- 1.5 -->
+    <section class="card" id="bolum-5">
+      <h2>1.5. Işık Kirliliği</h2>
+      <p><strong>Tanım:</strong> Yapay ışık kaynaklarının <strong>yanlış yerde, yanlış yönde, yanlış miktarda veya yanlış zamanda</strong> kullanılması durumuna <em>ışık kirliliği</em> denir.</p>
+
+      <h3>Başlıca Nedenleri</h3>
+      <ul>
+        <li><strong>Gökyüzü parlaması</strong> ve <strong>dikine ışık kullanılması</strong> (korumasız armatürlerin ışığı gökyüzüne göndermesi).</li>
+        <li><strong>Işığın yanlış yerleştirilmesi</strong> ve <strong>ışık ihlalleri</strong> (örneğin sokak lambasının yatak odasını aydınlatması).</li>
+        <li><strong>Göz kamaşması (parlama):</strong> Konforsuzluk, yetersizlik ve köreltici kamaşma.</li>
+        <li>Düzensiz ışık yığını, gösterişli/yanıp sönen reklam panoları ve yanlış lamba tercihi.</li>
+      </ul>
+
+      <h3>Olumsuz Etkileri</h3>
+      <ul>
+        <li><strong>İnsanlara Etkisi:</strong> 24 saatlik biyolojik saati (sirkadiyen ritim) bozar. 23.00–05.00 arası salgılanan <strong>melatonin</strong> hormonu aydınlık ortamda azalır veya salgılanmaz; uyku bozukluğu ve strese yol açar.</li>
+        <li><strong>Doğaya ve Hayvanlara Etkisi:</strong> Göçmen kuşların yönünü şaşırmasına, deniz kaplumbağalarının ve gece avlanan hayvanların (yarasa, baykuş, kurbağa) yaşam döngüsünün bozulmasına neden olur.</li>
+        <li><strong>Enerjiye ve Ekonomiye Etkisi:</strong> Yanlış planlanan dış aydınlatmalarda enerjinin yaklaşık <strong>%30'u</strong> boşa harcanır, fosil yakıt tüketimi ve CO₂ salımı artar.</li>
+        <li><strong>Astronomiye Etkisi:</strong> Şehirlerde çıplak gözle görülebilen yıldız sayısı 2.000'lerden 5–10'a kadar düşer.</li>
+      </ul>
+
+      <h3>Ölçülmesi ve Önlenmesi</h3>
+      <p><strong>Ölçüm:</strong> Gökyüzü Kalite Metresi (Sky Quality Meter), uydu görüntüleri ve 9 seviyeli <strong>Bortle Ölçeği</strong> kullanılır.</p>
+      <p><strong>Önleme:</strong> Işığı aşağı yönlendiren korumalı armatürler (ışık kalkanı), hareket ve zaman sensörleri, yüksek verimli LED lambalar kullanılmalı; ihtiyaç duyulmayan yerlerde gereksiz aydınlatma yapılmamalıdır.</p>
+    </section>
+
+    <!-- 1.6 -->
+    <section class="card" id="bolum-6">
+      <h2>1.6. Aydınlatmanın İnsan Üzerindeki Etkileri</h2>
+      <ul>
+        <li>Göz sağlığını korur ve rahat bir görüş sağlar.</li>
+        <li>Gözün görme hızını, keskinliğini, kontrastı ve renk duyarlılığını artırır.</li>
+        <li>Ortamın ayrıntılı görülmesini sağlayarak iş ve trafik kazalarını önler.</li>
+        <li>Çalışma verimini artırır, güvenliğe katkı sunar ve estetik görünüm oluşturur.</li>
+      </ul>
+    </section>
+
+    <!-- YAZILI SINAV SORULARI -->
+    <section class="card" id="yazili-sorular">
+      <div class="exam-header">
+        <h2 style="margin-bottom:0; border:none; padding:0;">Yazılı Sınavda Kullanılabilecek Sorular</h2>
+        <button class="toggle-all-btn" id="toggleAllBtn">Tüm Cevapları Göster</button>
+      </div>
+      <p style="color:var(--muted); margin-bottom:1rem;">Doğru cevabı görmek için ilgili sorunun üzerine tıklayın.</p>
+
+      <div id="qaList"></div>
+    </section>
+
+    <footer>
+      <p>&copy; 2026 hdeger.com.tr &bull; Elektrik-Elektronik Teknolojisi Alanı</p>
+    </footer>
+  </div>
+
+  <script>
+    // Direkt - Endirekt etkileşimli panel verileri
+    const dagilimVerisi = {
+      direkt: {
+        title: "Direkt (Dolaysız) Aydınlatma",
+        downText: "%90-100", upText: "%0-10", downW: 95, upW: 5,
+        desc: "Işığın %90'dan fazlası çalışma düzlemine doğrudan ulaşır. Verim yüksektir ancak belirgin gölgelenmeler oluşur. Yüksek tavanlı yerlerde (spot, endüstriyel armatür) tercih edilir."
+      },
+      yari_direkt: {
+        title: "Yarı Direkt (Yarı Dolaysız) Aydınlatma",
+        downText: "%60-90", upText: "%10-40", downW: 75, upW: 25,
+        desc: "Işığın %10-40'ı yansıyarak, %60-90'ı doğrudan çalışma alanına ulaşır. Direkt aydınlatmaya göre daha yumuşaktır. Tavanı az veya orta yansıtan yerlerde tercih edilir."
+      },
+      karma: {
+        title: "Karma (Homojen / Dağınık) Aydınlatma",
+        downText: "%40-60", upText: "%40-60", downW: 50, upW: 50,
+        desc: "Işık akısı neredeyse eşit oranda doğrudan ve dolaylı olarak yayılır. Gölgeler orta yumuşaklıktadır, kamaşma tehlikesi çok azdır. Konutlarda sık kullanılır."
+      },
+      yari_endirekt: {
+        title: "Yarı Endirekt (Yarı Dolaylı) Aydınlatma",
+        downText: "%10-40", upText: "%60-90", downW: 25, upW: 75,
+        desc: "Işığın %60-90'ı tavan ve duvardan yansıyarak çalışma alanına ulaşır. Gölgeler yumuşaktır, kamaşma tehlikesi yoktur. Tavan yansıtması iyi olan yerlerde kullanılır."
+      },
+      endirekt: {
+        title: "Endirekt (Dolaylı) Aydınlatma",
+        downText: "%0-10", upText: "%90-100", downW: 5, upW: 95,
+        desc: "Işığın %90'dan fazlası tavan ve duvarlardan yansıyarak çalışma düzlemine ulaşır. Gölgelenme çok düşüktür, ışık homojen yayılır. Yüzeylerin açık renkli ve temiz olması gerekir."
+      }
+    };
+
+    document.querySelectorAll(".sim-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".sim-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const d = dagilimVerisi[btn.dataset.type];
+        document.getElementById("simTitle").textContent = d.title;
+        document.getElementById("simDesc").textContent = d.desc;
+        document.getElementById("lblDown").textContent = d.downText;
+        document.getElementById("lblUp").textContent = d.upText;
+        document.getElementById("barDown").style.width = d.downW + "%";
+        document.getElementById("barUp").style.width = d.upW + "%";
+      });
+    });
+
+    // Yazılı sınav soruları
+    const sorular = [
+      {
+        s: "1. Aydınlatma nedir? Kısaca tanımlayınız.",
+        c: "Işık kaynağı kullanılarak nesnelerin, nesnelerin çevrelerinin, ufak veya geniş bölgelerin görülebilir kılınmasına ve cisme estetik bir görünüm kazandırılmasına aydınlatma denir."
+      },
+      {
+        s: "2. Lümen, Lüks ve Kandela kavramlarını kısaca açıklayınız.",
+        c: "<strong>Lümen (lm):</strong> Işık kaynağından birim zamanda çıkan toplam ışık akısı miktarıdır.<br><strong>Lüks (lx):</strong> 1 m² yüzeye düşen 1 lümenlik ışık akısıdır (aydınlatma şiddeti birimi).<br><strong>Kandela (cd):</strong> Işık kaynağının belirli bir yöndeki parlaklığını gösteren ışık şiddeti birimidir."
+      },
+      {
+        s: "3. Renksel Geri Verim İndeksi (CRI) neyi ifade eder?",
+        c: "Renklerin yapay ışık kaynakları altında gün ışığındaki gerçek renklerine ne kadar yakın göründüğünü gösteren parametredir. Değer 100'e yaklaştıkça renkler daha doğru algılanır."
+      },
+      {
+        s: "4. Amacına göre aydınlatma türleri nelerdir? Birer kullanım örneği veriniz.",
+        c: "1) <strong>Fizyolojik aydınlatma:</strong> Atölye, depo, otoyol, tünel.<br>2) <strong>Dekoratif aydınlatma:</strong> Otel, konser alanı, eğlence yerleri.<br>3) <strong>Dekoratif-Fizyolojik aydınlatma:</strong> Ev, lokanta, park.<br>4) <strong>Dikkati çeken aydınlatma:</strong> Reklam panoları, köprüler, bina dış cepheleri."
+      },
+      {
+        s: "5. Direkt aydınlatma ile endirekt aydınlatma arasındaki temel farklar nelerdir?",
+        c: "<strong>Direkt aydınlatmada</strong> ışığın %90-100'ü çalışma düzlemine doğrudan ulaşır; verim yüksektir ancak sert gölgelenmeler oluşur. <strong>Endirekt aydınlatmada</strong> ise ışığın %90-100'ü tavan ve duvarlardan yansıyarak ulaşır; gölgelenme çok düşüktür ve ışık homojen yayılır."
+      },
+      {
+        s: "6. Karma (homojen) aydınlatmanın ışık dağılım oranı nedir ve nerelerde tercih edilir?",
+        c: "Işığın %40-60'ı direkt, %40-60'ı endirekt (yansıma yoluyla) olarak çalışma düzlemine ulaşır. Kamaşma tehlikesi çok azdır; tavan ve duvar yansıtması az veya orta olan konutlarda sıkça tercih edilir."
+      },
+      {
+        s: "7. Yerel aydınlatma tek başına neden kullanılmamalıdır?",
+        c: "Yerel aydınlatma çok küçük bir alanı aydınlattığı için tek başına kullanıldığında ortamda yüksek ışık zıtlığı ve göz yorgunluğu oluşturur. Bu nedenle en az %20 oranında genel aydınlatma ile desteklenmelidir."
+      },
+      {
+        s: "8. İyi bir aydınlatma tasarımı yapılırken dikkat edilmesi gereken 4 temel hususu yazınız.",
+        c: "1) Sadece aydınlatılması gereken alan aydınlatılmalı, enerji boşa harcanmamalıdır.<br>2) Işık doğrudan göze gelmeyecek şekilde armatürler yerleştirilmelidir.<br>3) Aydınlatma aşağı yönde yapılmalı ve gün ışığından yararlanılmalıdır.<br>4) Armatürler gölge oluşturmayacak şekilde yerleştirilmeli, dar alanlarda geniş açılı armatür seçilmelidir."
+      },
+      {
+        s: "9. Doğal ve yapay ışık kaynaklarına üçer örnek veriniz.",
+        c: "<strong>Doğal ışık kaynakları:</strong> Güneş, yıldırım/şimşek, ateş böceği (veya fener balığı).<br><strong>Yapay ışık kaynakları:</strong> Elektrik lambası, mum, gaz lambası (veya havai fişek)."
+      },
+      {
+        s: "10. Geometrik şekline göre ışık kaynakları kaça ayrılır? Birer örnek veriniz.",
+        c: "Üçe ayrılır:<br>1) <strong>Noktasal ışık kaynağı:</strong> Masa lambası, lazer, LED lamba.<br>2) <strong>Çizgisel ışık kaynağı:</strong> Floresan lamba.<br>3) <strong>Yüzeysel ışık kaynağı:</strong> Tavan ve panel armatürleri."
+      },
+      {
+        s: "11. Renk sıcaklığına göre sıcak beyaz, doğal beyaz ve gün ışığı beyazının Kelvin (°K) aralıklarını yazınız.",
+        c: "<strong>Sıcak Beyaz:</strong> 1.550 – 3.300 °K<br><strong>Doğal Beyaz:</strong> 3.300 – 5.000 °K<br><strong>Gün İşığı Beyazı:</strong> 5.000 °K ve üzeri"
+      },
+      {
+        s: "12. Işık kirliliği nedir? Nedenlerinden 3 tanesini yazınız.",
+        c: "Yapay ışık kaynaklarının yanlış yerde, yönde, miktarda veya zamanda kullanılmasına ışık kirliliği denir.<br><strong>Nedenleri:</strong> Dikine ışık kullanılması (korumasız armatürler), ışığın yanlış yerleştirilmesi ve ışık ihlalleri, göz kamaşması, gereğinden fazla ışık yığını ve yanlış lamba tercihi."
+      },
+      {
+        s: "13. Işık kirliliğinin insan sağlığı üzerindeki etkisini melatonin hormonu ile ilişkilendirerek açıklayınız.",
+        c: "Melatonin hormonu 23.00–05.00 saatleri arasında salgılanan, hücreleri koruyan ve biyolojik saati (sirkadiyen ritmi) düzenleyen hormondur. Gece aydınlık ortamlarda bu hormon az salgılanır veya hiç salgılanmaz; bu da uyku bozukluklarına, strese ve uzun vadede sağlık sorunlarına yol açar."
+      },
+      {
+        s: "14. Işık kirliliğini önlemek için alınabilecek 4 önlemi yazınız.",
+        c: "1) Işığın gökyüzüne kaçmasını önleyen korumalı (ışık kalkanlı) armatürler kullanmak.<br>2) İhtiyaç duyulmayan yerlere yapay aydınlatma kurmamak, gereksiz yanan lambaları söndürmek.<br>3) Hareket sensörlü ve zaman kontrollü aydınlatma sistemleri kullanmak.<br>4) Enerji verimliliği yüksek sıcak beyaz LED lambalar tercih etmek."
+      },
+      {
+        s: "15. İyi bir aydınlatmanın insan üzerindeki olumlu etkilerinden 4 tanesini yazınız.",
+        c: "1) Göz sağlığını korur ve rahat bir görüş sağlar.<br>2) Görme hızını, keskinliği, kontrastı ve renk duyarlılığını artırır.<br>3) Kazaları önler ve güvenliğe katkı sağlar.<br>4) Çalışma verimini artırır ve estetik bir görünüm oluşturur."
+      }
+    ];
+
+    const qaList = document.getElementById("qaList");
+    qaList.innerHTML = sorular.map((item, idx) => `
+      <div class="qa-item" id="qa-${idx}">
+        <button class="qa-question" type="button" aria-expanded="false">
+          <span>${item.s}</span>
+          <span class="qa-icon">&#9662;</span>
+        </button>
+        <div class="qa-answer">${item.c}</div>
+      </div>
+    `).join("");
+
+    qaList.querySelectorAll(".qa-question").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const parent = btn.parentElement;
+        const isOpen = parent.classList.toggle("open");
+        btn.setAttribute("aria-expanded", isOpen);
+      });
+    });
+
+    const toggleAllBtn = document.getElementById("toggleAllBtn");
+    let hepsiAcik = false;
+    toggleAllBtn.addEventListener("click", () => {
+      hepsiAcik = !hepsiAcik;
+      qaList.querySelectorAll(".qa-item").forEach(item => {
+        item.classList.toggle("open", hepsiAcik);
+        item.querySelector(".qa-question").setAttribute("aria-expanded", hepsiAcik);
+      });
+      toggleAllBtn.textContent = hepsiAcik ? "Tüm Cevapları Gizle" : "Tüm Cevapları Göster";
+    });
+  </script>
+</body>
+</html>
