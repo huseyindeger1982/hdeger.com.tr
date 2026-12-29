@@ -52,6 +52,10 @@
       padding: 0;
     }
 
+    html {
+      scroll-behavior: smooth;
+    }
+
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
       background-color: var(--bg-page);
@@ -115,6 +119,227 @@
       color: var(--text-secondary);
       font-size: 0.94rem;
       margin-top: 4px;
+    }
+
+    .jump-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--blue-accent);
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 11px 18px;
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-sm);
+      transition: background 0.15s ease, transform 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .jump-btn:hover {
+      background: #1d4ed8;
+      transform: translateY(1px);
+    }
+
+    /* ==========================================================================
+       BÖLÜM 1: ÖNCE ÖĞRENELİM (PEDAGOJİK REHBER)
+       ========================================================================== */
+    .learn-section {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .section-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--blue-accent);
+      margin-bottom: 4px;
+    }
+
+    .learn-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 20px 22px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .learn-card h2 {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .learn-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--blue-bg);
+      color: var(--blue-accent);
+      border: 1px solid var(--blue-border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.86rem;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    .learn-card p {
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    .learn-card p:last-child {
+      margin-bottom: 0;
+    }
+
+    .why-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.65fr;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .diode-mini-box {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      gap: 10px;
+      background: #f8fafc;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 12px;
+    }
+
+    .prep-strip {
+      background: var(--blue-bg);
+      border: 1px solid var(--blue-border);
+      color: #1e3a8a;
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .phase-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .phase-box {
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      border: 1.5px solid var(--border-color);
+    }
+
+    .phase-box.p1 {
+      background: var(--red-bg);
+      border-color: var(--red-border);
+    }
+
+    .phase-box.p2 {
+      background: var(--black-bg);
+      border-color: var(--black-border);
+    }
+
+    .phase-box h3 {
+      font-size: 0.92rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .phase-box.p1 h3 { color: #991b1b; }
+    .phase-box.p2 h3 { color: var(--black-probe); }
+
+    .phase-box ol {
+      padding-left: 18px;
+      font-size: 0.88rem;
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin: 8px 0;
+    }
+
+    .phase-note {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-top: 6px;
+    }
+
+    .rules-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-top: 10px;
+    }
+
+    .rule-card {
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-left: 4px solid var(--blue-accent);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+    }
+
+    .rule-card.r-ok { border-left-color: var(--green-ok); background: #fcfffd; }
+    .rule-card.r-type { border-left-color: var(--red-probe); background: #fffdfd; }
+    .rule-card.r-ec { border-left-color: var(--blue-accent); background: #fcfdff; }
+    .rule-card.r-check { border-left-color: var(--amber-warn); background: #fffef9; }
+
+    .rule-card h3 {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    .rule-card p, .rule-card li {
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+    }
+
+    .rule-card ul {
+      padding-left: 18px;
+      margin-top: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    /* Bölüm 2 Ayırıcı Başlık */
+    .practice-header {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 20px 22px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-sm);
+      scroll-margin-top: 16px;
+    }
+
+    .practice-header h2 {
+      font-size: 1.22rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 14px;
     }
 
     .mode-tabs {
@@ -971,13 +1196,13 @@
        RESPONSIVE (MOBİL VE TABLET)
        ========================================================================== */
     @media (max-width: 960px) {
+      .why-grid,
+      .phase-grid,
+      .rules-grid,
       .workspace-grid {
         grid-template-columns: 1fr;
       }
       .analysis-grid {
-        grid-template-columns: 1fr;
-      }
-      .tips-section {
         grid-template-columns: 1fr;
       }
     }
@@ -998,21 +1223,147 @@
 <body>
   <div class="container">
     <!-- ======================================================================
-         1. ÜST BAŞLIK & MOD SEÇİMİ
+         1. ÜST BAŞLIK (HEADER)
          ====================================================================== -->
     <header>
-      <div class="header-top">
+      <div class="header-top" style="margin-bottom:0;">
         <div class="brand-area">
           <h1>
-            <span>6 Adımda Transistör Analizörü</span>
+            <span>6 Adımda Transistör Analizörü &amp; Matris Rehberi</span>
             <span class="brand-badge">Diyot Kademesi ►|</span>
           </h1>
-          <p>Eller çapraz olmadan 2 aşamada 6 ölçümle sağlamlık, tip (NPN/PNP) ve bacak (B-E-C) bulma atölyesi</p>
+          <p>Önce mantığını ve okuma kurallarını öğren, sonra simülasyonda veya kendi transistöründe 6 adımlık ölçümü uygula.</p>
         </div>
-        <div class="quick-info-pill">
-          <strong>Kural:</strong> Yazılı yüz sana bakar • Soldan sağa <strong>1 - 2 - 3</strong>
-        </div>
+        <a href="#uygulamaMasasi" class="jump-btn">Ölçüme / Simülasyona Geç ↓</a>
       </div>
+    </header>
+
+    <!-- ======================================================================
+         BÖLÜM 1: ÖNCE ÖĞRENELİM (SİMÜLASYONUN HEMEN ÜSTÜNDE)
+         ====================================================================== -->
+    <section class="learn-section" aria-label="Önce Öğrenelim Rehberi">
+      <div class="section-eyebrow">📘 BÖLÜM 1 — ÖNCE ÖĞRENELİM</div>
+
+      <!-- 1. Neden Tam 6 Ölçüm Yapıyoruz? -->
+      <article class="learn-card">
+        <h2><span class="learn-num">1</span> Neden Tam 6 Ölçüm Yapıyoruz?</h2>
+        <div class="why-grid">
+          <div>
+            <p>
+              Bir transistörün <strong>3 bacağı (1, 2, 3)</strong>, multimetrenin ise <strong>2 farklı kutuplu probu</strong> (Kırmızı + ve Siyah -) vardır.
+              3 bacağa 2 farklı prob <strong>3 × 2 = 6</strong> farklı şekilde değdirilebilir.
+            </p>
+            <p>
+              Transistörün iç yapısı, <strong>Beyz (B)</strong> bacağında sırt sırta veya yüz yüze birleşmiş <strong>2 diyot (PN jonksiyonu)</strong> gibi davranır.
+              6 ölçümün tamamını yaparak her birleşimi hem ileri hem ters yönde eksiksiz test etmiş oluruz; tahmin yürütmeden kesin sonuca ulaşırız.
+            </p>
+          </div>
+          <div class="diode-mini-box">
+            <!-- Mini NPN Diyot Eşdeğeri -->
+            <svg viewBox="0 0 120 75" width="120" height="75" aria-label="NPN Diyot Eşdeğeri">
+              <text x="60" y="13" text-anchor="middle" font-size="10" font-weight="800" fill="#dc2626">NPN (Kırmızı B'de)</text>
+              <line x1="15" y1="42" x2="105" y2="42" stroke="#334155" stroke-width="2" />
+              <line x1="60" y1="42" x2="60" y2="62" stroke="#dc2626" stroke-width="2" />
+              <polygon points="48,34 48,50 32,42" fill="#dc2626" />
+              <line x1="32" y1="34" x2="32" y2="50" stroke="#1e293b" stroke-width="2" />
+              <polygon points="72,34 72,50 88,42" fill="#dc2626" />
+              <line x1="88" y1="34" x2="88" y2="50" stroke="#1e293b" stroke-width="2" />
+              <text x="12" y="34" font-size="10" font-weight="800" fill="#2563eb">C</text>
+              <text x="102" y="34" font-size="10" font-weight="800" fill="#16a34a">E</text>
+              <text x="60" y="72" text-anchor="middle" font-size="10" font-weight="800" fill="#dc2626">B (+)</text>
+            </svg>
+            <!-- Mini PNP Diyot Eşdeğeri -->
+            <svg viewBox="0 0 120 75" width="120" height="75" aria-label="PNP Diyot Eşdeğeri">
+              <text x="60" y="13" text-anchor="middle" font-size="10" font-weight="800" fill="#1e293b">PNP (Siyah B'de)</text>
+              <line x1="15" y1="42" x2="105" y2="42" stroke="#334155" stroke-width="2" />
+              <line x1="60" y1="42" x2="60" y2="62" stroke="#1e293b" stroke-width="2" />
+              <polygon points="32,34 32,50 48,42" fill="#1e293b" />
+              <line x1="48" y1="34" x2="48" y2="50" stroke="#1e293b" stroke-width="2" />
+              <polygon points="88,34 88,50 72,42" fill="#1e293b" />
+              <line x1="72" y1="34" x2="72" y2="50" stroke="#1e293b" stroke-width="2" />
+              <text x="12" y="34" font-size="10" font-weight="800" fill="#2563eb">C</text>
+              <text x="102" y="34" font-size="10" font-weight="800" fill="#16a34a">E</text>
+              <text x="60" y="72" text-anchor="middle" font-size="10" font-weight="800" fill="#1e293b">B (-)</text>
+            </svg>
+          </div>
+        </div>
+      </article>
+
+      <!-- 2. Hazırlık ve 2 Aşamalı Pratik Ölçüm Yöntemi -->
+      <article class="learn-card">
+        <h2><span class="learn-num">2</span> Hazırlık ve 2 Aşamalı Pratik Ölçüm Yöntemi (Eller Çapraz Olmadan)</h2>
+        <div class="prep-strip">
+          <strong>Hazırlık:</strong> Multimetreyi <strong>Diyot Kademesine (►|)</strong> al. Transistörün <strong>yazılı/düz yüzü sana bakacak</strong> şekilde tut ve bacakları soldan sağa <strong>1 - 2 - 3</strong> diye numaralandır.
+        </div>
+        <div class="phase-grid">
+          <div class="phase-box p1">
+            <h3>1. Aşama — Sol El: Kırmızı Prob (+) | Sağ El: Siyah Prob (-)</h3>
+            <ol>
+              <li><strong>Ölçüm 1:</strong> Kırmızı <strong>1</strong>'de, Siyah <strong>2</strong>'de</li>
+              <li><strong>Ölçüm 2:</strong> Kırmızı <strong>1</strong>'de, Siyah <strong>3</strong>'de</li>
+              <li><strong>Ölçüm 3:</strong> Kırmızı <strong>2</strong>'de, Siyah <strong>3</strong>'de</li>
+            </ol>
+            <div class="phase-note">↳ 3×3 matrisin sağ üst üçgenini doldurur.</div>
+          </div>
+          <div class="phase-box p2">
+            <h3>2. Aşama — Probları Değiştir → Sol El: Siyah (-) | Sağ El: Kırmızı (+)</h3>
+            <ol start="4">
+              <li><strong>Ölçüm 4:</strong> Siyah <strong>1</strong>'de, Kırmızı <strong>2</strong>'de</li>
+              <li><strong>Ölçüm 5:</strong> Siyah <strong>1</strong>'de, Kırmızı <strong>3</strong>'de</li>
+              <li><strong>Ölçüm 6:</strong> Siyah <strong>2</strong>'de, Kırmızı <strong>3</strong>'de</li>
+            </ol>
+            <div class="phase-note">↳ 3×3 matrisin sol alt üçgenini doldurur.</div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 3. Ne Olunca Ne Anlamalıyız? (4 Altın Karar Kuralı) -->
+      <article class="learn-card">
+        <h2><span class="learn-num">3</span> Ne Olunca Ne Anlamalıyız? (4 Altın Karar Kuralı)</h2>
+        <div class="rules-grid">
+          <div class="rule-card r-ok">
+            <h3>Kural 1 — Sağlamlık (Sihirli Sayı: 2)</h3>
+            <p>
+              6 ölçümün <strong>tam 2 tanesinde</strong> diyot eşik gerilimi (<code>0.500–0.850 V</code> / <code>500–850 mV</code>),
+              diğer <strong>4 tanesinde</strong> açık devre (<code>OL</code> / <code>1.</code>) görülmelidir.
+            </p>
+            <p style="margin-top:4px;">
+              Hepsi <code>OL</code> ise <strong>Açık Devre (Kopuk)</strong>; herhangi birinde <code>0.000 V</code> (buzzer) veya 2'den fazla iletim varsa <strong>Kısa Devre / Sızıntılı (Bozuk)</strong> demektir.
+            </p>
+          </div>
+          <div class="rule-card r-type">
+            <h3>Kural 2 — Tipi (NPN / PNP) ve Beyz (B) Bacağı</h3>
+            <p>Matriste <strong>Satırlar Kırmızı Probu (+)</strong>, <strong>Sütunlar Siyah Probu (-)</strong> gösterir:</p>
+            <ul>
+              <li>2 değer <strong>AYNI SATIRDA</strong> (Kırmızı sabit) → <strong>NPN</strong> (o satır = <strong>Beyz</strong>).</li>
+              <li>2 değer <strong>AYNI SÜTUNDA</strong> (Siyah sabit) → <strong>PNP</strong> (o sütun = <strong>Beyz</strong>).</li>
+            </ul>
+          </div>
+          <div class="rule-card r-ec">
+            <h3>Kural 3 — Emiter (E) ve Kollektör (C) Ayrımı</h3>
+            <p>
+              İletim veren 2 değerden <strong>biraz daha BÜYÜK</strong> olanı <strong>Emiter (E)</strong>,
+              <strong>biraz daha KÜÇÜK</strong> olanı <strong>Kollektör (C)</strong> bacağıdır.
+              (Emiter daha yoğun katkılı olduğu için B-E jonksiyonu birkaç mV daha yüksek gerilim düşümü gösterir.)
+            </p>
+          </div>
+          <div class="rule-card r-check">
+            <h3>Kural 4 — Sağlama (Ters Yön Kontrolü)</h3>
+            <p>
+              Emiter (E) ve Kollektör (C) bacakları arasında (her iki yönde de) kesinlikle <code>OL</code> okunmalıdır.
+              Değer veya kısa devre okunursa C-E arası delinmiştir.
+            </p>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ======================================================================
+         BÖLÜM 2: ŞİMDİ UYGULA — İNTERAKTİF ÖLÇÜM VE MATRİS SİMÜLASYONU
+         ====================================================================== -->
+    <section class="practice-header" id="uygulamaMasasi">
+      <div class="section-eyebrow">🛠️ BÖLÜM 2 — ŞİMDİ UYGULA</div>
+      <h2>Uygulama Masası: 6 Adımda Ölçüm ve Canlı Matris Analizi</h2>
 
       <div class="mode-tabs" role="tablist">
         <button class="mode-tab active" id="tabSim" onclick="setMode('sim')">
@@ -1040,7 +1391,7 @@
           🎲 Yeni Gizli Transistör
         </button>
       </div>
-    </header>
+    </section>
 
     <!-- ======================================================================
          ANA ÇALIŞMA ALANI
@@ -1300,70 +1651,6 @@
           Analiz raporunu görmek için 6 ölçümü tamamlayın (veya "Tüm 6 Ölçümü Otomatik Tamamla" butonuna basın).
         </div>
       </div>
-    </section>
-
-    <!-- ======================================================================
-         5. ALT BİLGİ KARTLARI (ATÖLYE HAP BİLGİLERİ)
-         ====================================================================== -->
-    <section class="tips-section">
-      <article class="tip-card">
-        <h3>🖐️ Neden 6 Ölçüm Yapıyoruz?</h3>
-        <p>
-          3 bacaklı bir elemanda 2 probla yapılabilecek tüm yönlü kombinasyonların sayısı <strong>P(3,2) = 6</strong>'dır.
-        </p>
-        <ul>
-          <li><strong>1. Aşama:</strong> Kırmızı sol elde, siyah sağ elde (1-2, 1-3, 2-3).</li>
-          <li><strong>2. Aşama:</strong> Probları el değiştirip siyah sol elde, kırmızı sağ elde (1-2, 1-3, 2-3).</li>
-          <li>Bu sayede eller hiç çapraz olmadan hiçbir ihtimal atlanmaz.</li>
-        </ul>
-      </article>
-
-      <article class="tip-card">
-        <h3>🎯 Matrisi Okuma Altın Kuralı</h3>
-        <ul>
-          <li><strong>Sağlamlık:</strong> 6 ölçümden tam <strong>2 tanesi</strong> diyot değeri (0.150V – 0.950V), diğer <strong>4 tanesi OL</strong> olmalıdır.</li>
-          <li><strong>Aynı SATIRDA 2 değer (Kırmızı sabit):</strong> Transistör <strong>NPN</strong>, o satır <strong>Beyz (B)</strong>'dir.</li>
-          <li><strong>Aynı SÜTUNDA 2 değer (Siyah sabit):</strong> Transistör <strong>PNP</strong>, o sütun <strong>Beyz (B)</strong>'dir.</li>
-          <li><strong>E ve C Ayrımı:</strong> İki değerden <strong>büyük olan Emiter (E)</strong>, <strong>küçük olan Kollektör (C)</strong>'dir.</li>
-        </ul>
-      </article>
-
-      <article class="tip-card">
-        <h3>⚡ NPN &amp; PNP Diyot Eşdeğeri</h3>
-        <p>Diyot kademesinde transistör, Beyz bacağında birleşmiş iki diyot gibi davranır:</p>
-        <div style="display:flex; justify-content:space-around; align-items:center; margin-top:10px; gap:8px;">
-          <!-- Mini NPN Diyot Eşdeğeri -->
-          <svg viewBox="0 0 120 75" width="120" height="75" aria-label="NPN Diyot Eşdeğeri">
-            <text x="60" y="13" text-anchor="middle" font-size="10" font-weight="800" fill="#dc2626">NPN (Kırmızı B'de)</text>
-            <line x1="15" y1="42" x2="105" y2="42" stroke="#334155" stroke-width="2" />
-            <line x1="60" y1="42" x2="60" y2="62" stroke="#dc2626" stroke-width="2" />
-            <!-- Sol diyot (B -> C) -->
-            <polygon points="48,34 48,50 32,42" fill="#dc2626" />
-            <line x1="32" y1="34" x2="32" y2="50" stroke="#1e293b" stroke-width="2" />
-            <!-- Sağ diyot (B -> E) -->
-            <polygon points="72,34 72,50 88,42" fill="#dc2626" />
-            <line x1="88" y1="34" x2="88" y2="50" stroke="#1e293b" stroke-width="2" />
-            <text x="12" y="34" font-size="10" font-weight="800" fill="#2563eb">C</text>
-            <text x="102" y="34" font-size="10" font-weight="800" fill="#16a34a">E</text>
-            <text x="60" y="72" text-anchor="middle" font-size="10" font-weight="800" fill="#dc2626">B (+)</text>
-          </svg>
-          <!-- Mini PNP Diyot Eşdeğeri -->
-          <svg viewBox="0 0 120 75" width="120" height="75" aria-label="PNP Diyot Eşdeğeri">
-            <text x="60" y="13" text-anchor="middle" font-size="10" font-weight="800" fill="#1e293b">PNP (Siyah B'de)</text>
-            <line x1="15" y1="42" x2="105" y2="42" stroke="#334155" stroke-width="2" />
-            <line x1="60" y1="42" x2="60" y2="62" stroke="#1e293b" stroke-width="2" />
-            <!-- Sol diyot (C -> B) -->
-            <polygon points="32,34 32,50 48,42" fill="#1e293b" />
-            <line x1="48" y1="34" x2="48" y2="50" stroke="#1e293b" stroke-width="2" />
-            <!-- Sağ diyot (E -> B) -->
-            <polygon points="88,34 88,50 72,42" fill="#1e293b" />
-            <line x1="72" y1="34" x2="72" y2="50" stroke="#1e293b" stroke-width="2" />
-            <text x="12" y="34" font-size="10" font-weight="800" fill="#2563eb">C</text>
-            <text x="102" y="34" font-size="10" font-weight="800" fill="#16a34a">E</text>
-            <text x="60" y="72" text-anchor="middle" font-size="10" font-weight="800" fill="#1e293b">B (-)</text>
-          </svg>
-        </div>
-      </article>
     </section>
   </div>
 
