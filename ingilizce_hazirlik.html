@@ -392,4 +392,91 @@
       { topic: 'Until', en: 'We wait<span class="ed">ed</span> <span class="aux">until</span> the teacher arrived. <span class="v1">(V1: arrive)</span>', tr: 'Öğretmen gelene kadar bekledik.' },
       { topic: 'used to', en: 'I <span class="aux">used to</span> play <span class="v1">(V1: play)</span> chess every evening.', tr: 'Her akşam satranç oynardım.' },
       { topic: 'would', en: 'He <span class="aux">would</span> walk <span class="v1">(V1: walk)</span> to school in spring.', tr: 'İlkbaharda okula yürüyerek giderdi.' },
-      { topic: 'was/were used to', en: 'I <span class="aux">
+      { topic: 'was/were used to', en: 'I <span class="aux">{ topic: 'was/were used to', en: 'I <span class="aux">was used to</span> study<span class="ed">ing</span> <span class="v1">(V1: study)</span> late at night.', tr: 'Gece geç saatlerde ders çalışmaya alışkındım.' },
+      { topic: 'get used to (Past)', en: 'She <span class="aux">got used to</span> limit<span class="ed">ing</span> <span class="v1">(V1: limit)</span> her screen time.', tr: 'Ekran süresini kısıtlamaya alıştı.' },
+      { topic: 'Past Perfect (-)', en: 'We <span class="aux">hadn&apos;t</span> seen <span class="v1">(V1: see)</span> such a clear chart before.', tr: 'Daha önce bu kadar net bir tablo görmemiştik.' }
+    ];
+
+    const vocabData = [
+      // 1. Ünite
+      { unit: '1. Ünite', en: 'revise', tr: 'tekrar etmek, gözden geçirmek' },
+      { unit: '1. Ünite', en: 'submit', tr: 'teslim etmek, göndermek' },
+      { unit: '1. Ünite', en: 'memorable', tr: 'unutulmaz' },
+      { unit: '1. Ünite', en: 'schedule', tr: 'program, çizelge' },
+      { unit: '1. Ünite', en: 'routine', tr: 'rutin, günlük düzen' },
+      { unit: '1. Ünite', en: 'already', tr: 'çoktan, zaten' },
+      { unit: '1. Ünite', en: 'so far', tr: 'şimdiye kadar' },
+      { unit: '1. Ünite', en: 'get used to', tr: 'alışmak' },
+
+      // 2. Ünite
+      { unit: '2. Ünite', en: 'charter', tr: 'kurallar listesi, tüzük' },
+      { unit: '2. Ünite', en: 'assignment', tr: 'ödev, görev' },
+      { unit: '2. Ünite', en: 'deliver', tr: 'teslim etmek' },
+      { unit: '2. Ünite', en: 'organize', tr: 'düzenlemek, organize etmek' },
+      { unit: '2. Ünite', en: 'follow rules', tr: 'kurallara uymak' },
+      { unit: '2. Ünite', en: 'set up', tr: 'kurmak, hazırlamak' },
+      { unit: '2. Ünite', en: 'rewrite', tr: 'yeniden yazmak' },
+      { unit: '2. Ünite', en: 'tidy', tr: 'toplamak, düzenlemek' },
+
+      // 3. Ünite
+      { unit: '3. Ünite', en: 'restriction', tr: 'kısıtlama' },
+      { unit: '3. Ünite', en: 'concentration', tr: 'konsantrasyon, odaklanma' },
+      { unit: '3. Ünite', en: 'interaction', tr: 'etkileşim' },
+      { unit: '3. Ünite', en: 'scroll', tr: 'ekranı kaydırmak' },
+      { unit: '3. Ünite', en: 'stretching', tr: 'esneme hareketi' },
+      { unit: '3. Ünite', en: 'monitoring', tr: 'izleme, takip etme' },
+      { unit: '3. Ünite', en: 'develop', tr: 'geliştirmek' },
+      { unit: '3. Ünite', en: 'habit', tr: 'alışkanlık' },
+      { unit: '3. Ünite', en: 'cycle', tr: 'döngü' },
+      { unit: '3. Ünite', en: 'stay hydrated', tr: 'suyu yeterli içmek, susuz kalmamak' },
+      { unit: '3. Ünite', en: 'sweat', tr: 'terlemek' },
+      { unit: '3. Ünite', en: 'spread', tr: 'yayılmak, yaymak' },
+      { unit: '3. Ünite', en: 'feedback', tr: 'geri bildirim' },
+      { unit: '3. Ünite', en: 'challenge', tr: 'zorluk, meydan okuma' },
+      { unit: '3. Ünite', en: 'strengthen', tr: 'güçlendirmek' }
+    ];
+
+    let currentFilter = 'ALL';
+
+    function renderVocab(filter) {
+      currentFilter = filter;
+      const box = document.getElementById('vocabCards');
+      if (!box) return;
+      box.innerHTML = '';
+      const filtered = filter === 'ALL' ? vocabData : vocabData.filter(v => v.unit === filter);
+      filtered.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'v-card';
+        card.innerHTML = `
+          <div class="unit-tag">${item.unit}</div>
+          <strong>${item.en}</strong>
+          <div class="ans">${item.tr}</div>
+        `;
+        card.addEventListener('click', () => {
+          const wasOpen = card.classList.contains('open');
+          card.classList.toggle('open');
+          if (!wasOpen) bumpOpened();
+        });
+        box.appendChild(card);
+      });
+    }
+
+    function filterVocab(unit, btn) {
+      document.querySelectorAll('.vocab-toolbar [data-filter]').forEach(b => b.classList.remove('btn-primary'));
+      if (btn) btn.classList.add('btn-primary');
+      renderVocab(unit);
+    }
+
+    function toggleAllVocab(open) {
+      document.querySelectorAll('#vocabCards .v-card').forEach(card => {
+        card.classList.toggle('open', open);
+      });
+    }
+
+    renderSentences('sU1', sU1Data);
+    renderSentences('sU2', sU2Data);
+    renderSentences('sU3', sU3Data);
+    renderVocab('ALL');
+  </script>
+</body>
+</html>
