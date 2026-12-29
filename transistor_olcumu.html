@@ -1,0 +1,2118 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>6 Adımda Transistör Sağlamlık, Tip ve Bacak Bulma Rehberi & Matris Analizörü</title>
+  <style>
+    /* ==========================================================================
+       TEMEL DEĞİŞKENLER VE FERAH BEYAZ TEMA
+       ========================================================================== */
+    :root {
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --border-color: #e2e8f0;
+      --border-strong: #cbd5e1;
+
+      --text-main: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+
+      --red-probe: #dc2626;
+      --red-bg: #fef2f2;
+      --red-border: #fecaca;
+
+      --black-probe: #1e293b;
+      --black-bg: #f1f5f9;
+      --black-border: #cbd5e1;
+
+      --green-ok: #16a34a;
+      --green-bg: #f0fdf4;
+      --green-border: #bbf7d0;
+
+      --amber-warn: #d97706;
+      --amber-bg: #fffbeb;
+      --amber-border: #fde68a;
+
+      --blue-accent: #2563eb;
+      --blue-bg: #eff6ff;
+      --blue-border: #bfdbfe;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+
+    /* ==========================================================================
+       ÜST BAŞLIK VE MOD SEÇİMİ
+       ========================================================================== */
+    header {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 22px 24px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .brand-area h1 {
+      font-size: clamp(1.25rem, 2.2vw, 1.65rem);
+      font-weight: 800;
+      color: var(--text-main);
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--blue-bg);
+      color: var(--blue-accent);
+      border: 1px solid var(--blue-border);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .brand-area p {
+      color: var(--text-secondary);
+      font-size: 0.94rem;
+      margin-top: 4px;
+    }
+
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      background: var(--bg-subtle);
+      padding: 6px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-color);
+    }
+
+    .mode-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-weight: 700;
+      font-size: 0.92rem;
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .mode-tab:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.6);
+    }
+
+    .mode-tab.active {
+      background: var(--bg-card);
+      color: var(--blue-accent);
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border-color);
+    }
+
+    /* Senaryo Seçici Bar (Simülasyon Modu) */
+    .scenario-bar {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px dashed var(--border-color);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .scenario-bar label {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .scenario-select {
+      flex: 1;
+      min-width: 240px;
+      padding: 10px 14px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text-main);
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+    }
+
+    .scenario-select:focus {
+      outline: 2px solid var(--blue-accent);
+      outline-offset: 1px;
+    }
+
+    .quick-info-pill {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      background: var(--bg-subtle);
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-color);
+    }
+
+    /* ==========================================================================
+       ANA ÇALIŞMA IZGARASI
+       ========================================================================== */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-subtitle {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       SOL PANEL: İNTERAKTİF ÖLÇÜM SAHNESİ
+       ========================================================================== */
+    .stage-banner {
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      border: 1px solid transparent;
+    }
+
+    .stage-banner.phase-1 {
+      background: var(--red-bg);
+      border-color: var(--red-border);
+      color: #991b1b;
+    }
+
+    .stage-banner.phase-2 {
+      background: var(--black-bg);
+      border-color: var(--black-border);
+      color: var(--black-probe);
+    }
+
+    .hand-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.83rem;
+    }
+
+    .hand-tag {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+    }
+
+    .hand-tag.red { color: var(--red-probe); border-color: var(--red-border); }
+    .hand-tag.black { color: var(--black-probe); border-color: var(--black-border); }
+
+    /* 6 Adımlı İlerleme Çubuğu */
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .step-btn {
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      border-radius: var(--radius-sm);
+      padding: 8px 4px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .step-btn .step-num {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .step-btn .step-pair {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-top: 2px;
+    }
+
+    .step-btn.done {
+      background: var(--green-bg);
+      border-color: var(--green-border);
+    }
+
+    .step-btn.active {
+      background: var(--blue-bg);
+      border-color: var(--blue-accent);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.18);
+    }
+
+    /* SVG Sahne + Multimetre */
+    .bench-area {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 14px;
+      align-items: center;
+      background: #fcfdff;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+
+    .svg-wrapper {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .svg-wrapper svg {
+      width: 100%;
+      max-width: 300px;
+      height: auto;
+      overflow: visible;
+    }
+
+    /* Prob yumuşak hareket geçişi */
+    .probe-group {
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Dijital Multimetre Ekranı */
+    .multimeter {
+      background: #f1f5f9;
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 12px;
+      box-shadow: inset 0 1px 0 #ffffff, 0 4px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    .mm-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+      letter-spacing: 0.04em;
+    }
+
+    .mm-diode-badge {
+      background: #ffffff;
+      border: 1px solid var(--border-strong);
+      color: var(--red-probe);
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+    }
+
+    .mm-lcd {
+      background: #dce7d8;
+      border: 2px solid #94a3b8;
+      border-radius: 8px;
+      padding: 12px 10px;
+      text-align: right;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.12);
+      min-height: 76px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .mm-lcd-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .mm-lcd-val {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: #0f172a;
+      letter-spacing: 0.02em;
+    }
+
+    .mm-lcd-val.short { color: #b91c1c; }
+    .mm-lcd-val.diode { color: #0f172a; }
+    .mm-lcd-val.ol { color: #334155; }
+
+    .mm-probes-info {
+      margin-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .mm-probe-pill {
+      flex: 1;
+      text-align: center;
+      padding: 5px 6px;
+      border-radius: 6px;
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+    }
+
+    .mm-probe-pill.red { color: var(--red-probe); border-color: var(--red-border); }
+    .mm-probe-pill.black { color: var(--black-probe); border-color: var(--black-border); }
+
+    /* Manuel Giriş Paneli (Sadece Gerçek Multimetre Modunda) */
+    .manual-panel {
+      background: var(--blue-bg);
+      border: 1px solid var(--blue-border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+
+    .manual-panel-title {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #1e40af;
+      margin-bottom: 10px;
+    }
+
+    .manual-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .manual-input-group {
+      display: flex;
+      flex: 1;
+      min-width: 190px;
+      gap: 6px;
+    }
+
+    .manual-input {
+      flex: 1;
+      padding: 10px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-size: 0.95rem;
+      font-weight: 700;
+      background: #ffffff;
+      color: var(--text-main);
+    }
+
+    .manual-input:focus {
+      outline: 2px solid var(--blue-accent);
+    }
+
+    .manual-hint {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      margin-top: 8px;
+    }
+
+    /* Aksiyon Butonları */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn {
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text-main);
+      font-weight: 700;
+      font-size: 0.88rem;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--bg-subtle);
+      border-color: #94a3b8;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--blue-accent);
+      border-color: var(--blue-accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #1d4ed8;
+      border-color: #1d4ed8;
+    }
+
+    .btn-success {
+      background: var(--green-ok);
+      border-color: var(--green-ok);
+      color: #ffffff;
+    }
+
+    .btn-success:hover:not(:disabled) {
+      background: #15803d;
+    }
+
+    .btn-danger-outline {
+      color: var(--red-probe);
+      border-color: var(--red-border);
+      background: var(--red-bg);
+    }
+
+    .btn-danger-outline:hover:not(:disabled) {
+      background: #fee2e2;
+    }
+
+    .btn-dark-outline {
+      color: var(--black-probe);
+      border-color: var(--border-strong);
+      background: var(--bg-subtle);
+    }
+
+    /* ==========================================================================
+       SAĞ PANEL: 6 ÖLÇÜM LİSTESİ & 3x3 MATRİS TABLOSU
+       ========================================================================== */
+    .right-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* 3x3 Matris */
+    .matrix-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 6px;
+      table-layout: fixed;
+    }
+
+    .matrix-table th {
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 8px 6px;
+      border-radius: var(--radius-sm);
+      text-align: center;
+    }
+
+    .matrix-corner {
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-size: 0.72rem !important;
+      line-height: 1.25;
+      border: 1px solid var(--border-color);
+    }
+
+    .matrix-col-head {
+      background: var(--black-bg);
+      color: var(--black-probe);
+      border: 1px solid var(--black-border);
+    }
+
+    .matrix-row-head {
+      background: var(--red-bg);
+      color: var(--red-probe);
+      border: 1px solid var(--red-border);
+    }
+
+    .matrix-cell {
+      background: #ffffff;
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 10px 6px;
+      text-align: center;
+      vertical-align: middle;
+      min-height: 62px;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+
+    .matrix-cell.diag {
+      background: var(--bg-subtle);
+      color: #94a3b8;
+      border-style: dashed;
+      font-weight: 700;
+    }
+
+    .matrix-cell.active-cell {
+      border-color: var(--blue-accent);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
+    }
+
+    .matrix-cell.val-diode {
+      background: var(--green-bg);
+      border-color: var(--green-border);
+      color: #14532d;
+    }
+
+    .matrix-cell.val-short {
+      background: var(--red-bg);
+      border-color: var(--red-border);
+      color: #991b1b;
+    }
+
+    .matrix-cell.val-ol {
+      background: #f8fafc;
+      color: #64748b;
+    }
+
+    /* Matris Vurgulama (NPN Satır / PNP Sütun) */
+    .matrix-highlight-npn {
+      background: #fef2f2 !important;
+      border: 2px solid var(--red-probe) !important;
+      box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.14);
+    }
+
+    .matrix-highlight-pnp {
+      background: #f1f5f9 !important;
+      border: 2px solid var(--black-probe) !important;
+      box-shadow: 0 0 0 2px rgba(30, 41, 59, 0.15);
+    }
+
+    .cell-main-val {
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: 0.92rem;
+      font-weight: 800;
+      display: block;
+    }
+
+    .cell-badge {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: var(--green-ok);
+      color: #ffffff;
+    }
+
+    .cell-badge.collector {
+      background: var(--blue-accent);
+    }
+
+    .matrix-callout {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 700;
+      display: none;
+    }
+
+    .matrix-callout.show { display: block; }
+    .matrix-callout.npn { background: var(--red-bg); color: #991b1b; border: 1px solid var(--red-border); }
+    .matrix-callout.pnp { background: var(--black-bg); color: var(--black-probe); border: 1px solid var(--black-border); }
+    .matrix-callout.fault { background: var(--amber-bg); color: #92400e; border: 1px solid var(--amber-border); }
+
+    /* 6 Ölçüm Listesi */
+    .log-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    .log-table th, .log-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border-color);
+      text-align: left;
+    }
+
+    .log-table th {
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .log-phase-row td {
+      background: #f8fafc;
+      font-weight: 800;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      padding: 6px 10px;
+    }
+
+    .log-row {
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .log-row:hover { background: #f8fafc; }
+    .log-row.active-row { background: var(--blue-bg); }
+
+    .pin-dot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      font-weight: 800;
+      font-size: 0.78rem;
+    }
+
+    .pin-dot.red { background: var(--red-bg); color: var(--red-probe); border: 1px solid var(--red-border); }
+    .pin-dot.black { background: var(--black-bg); color: var(--black-probe); border: 1px solid var(--black-border); }
+
+    .val-pill {
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+    }
+
+    .val-pill.diode { background: var(--green-bg); color: var(--green-ok); }
+    .val-pill.ol { background: var(--bg-subtle); color: var(--text-muted); }
+    .val-pill.short { background: var(--red-bg); color: var(--red-probe); }
+
+    /* ==========================================================================
+       GİZLİ MOD TAHMİN KUTUSU
+       ========================================================================== */
+    .quiz-box {
+      margin-top: 20px;
+      background: var(--amber-bg);
+      border: 2px solid var(--amber-border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      display: none;
+    }
+
+    .quiz-box.show { display: block; }
+
+    .quiz-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      margin: 14px 0;
+    }
+
+    .quiz-field label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #78350f;
+      margin-bottom: 4px;
+    }
+
+    .quiz-field select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--amber-border);
+      background: #ffffff;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .quiz-feedback {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    .quiz-feedback.show { display: block; }
+    .quiz-feedback.ok { background: var(--green-bg); color: #166534; border: 1px solid var(--green-border); }
+    .quiz-feedback.err { background: var(--red-bg); color: #991b1b; border: 1px solid var(--red-border); }
+
+    /* ==========================================================================
+       KARAR MOTORU (4 BASAMAKLI ANALİZ RAPORU)
+       ========================================================================== */
+    .analysis-section {
+      margin-top: 22px;
+    }
+
+    .analysis-placeholder {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      font-weight: 600;
+    }
+
+    .analysis-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .step-card {
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .step-card-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 0.94rem;
+      color: var(--text-main);
+    }
+
+    .step-letter {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--blue-bg);
+      color: var(--blue-accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.82rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .step-card.ok { border-left: 4px solid var(--green-ok); }
+    .step-card.fault { border-left: 4px solid var(--red-probe); }
+    .step-card.warn { border-left: 4px solid var(--amber-warn); }
+
+    .step-card p {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    .pinout-badges {
+      display: flex;
+      gap: 10px;
+      margin: 6px 0;
+      flex-wrap: wrap;
+    }
+
+    .pinout-badge {
+      flex: 1;
+      min-width: 78px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 8px;
+      text-align: center;
+    }
+
+    .pinout-badge .p-num {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .pinout-badge .p-role {
+      font-size: 1rem;
+      font-weight: 900;
+      color: var(--text-main);
+    }
+
+    .pinout-badge.role-B { background: var(--red-bg); border-color: var(--red-border); }
+    .pinout-badge.role-B .p-role { color: var(--red-probe); }
+    .pinout-badge.role-E { background: var(--green-bg); border-color: var(--green-border); }
+    .pinout-badge.role-E .p-role { color: var(--green-ok); }
+    .pinout-badge.role-C { background: var(--blue-bg); border-color: var(--blue-border); }
+    .pinout-badge.role-C .p-role { color: var(--blue-accent); }
+
+    .schematic-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-around;
+      gap: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      margin-top: 6px;
+    }
+
+    /* ==========================================================================
+       ALT BİLGİ KARTLARI (ATÖLYE HAP BİLGİLERİ)
+       ========================================================================== */
+    .tips-section {
+      margin-top: 26px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .tip-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tip-card h3 {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tip-card p, .tip-card li {
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+    }
+
+    .tip-card ul {
+      padding-left: 18px;
+      margin-top: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    /* ==========================================================================
+       RESPONSIVE (MOBİL VE TABLET)
+       ========================================================================== */
+    @media (max-width: 960px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+      .analysis-grid {
+        grid-template-columns: 1fr;
+      }
+      .tips-section {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .mode-tabs {
+        grid-template-columns: 1fr;
+      }
+      .bench-area {
+        grid-template-columns: 1fr;
+      }
+      .stepper {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- ======================================================================
+         1. ÜST BAŞLIK & MOD SEÇİMİ
+         ====================================================================== -->
+    <header>
+      <div class="header-top">
+        <div class="brand-area">
+          <h1>
+            <span>6 Adımda Transistör Analizörü</span>
+            <span class="brand-badge">Diyot Kademesi ►|</span>
+          </h1>
+          <p>Eller çapraz olmadan 2 aşamada 6 ölçümle sağlamlık, tip (NPN/PNP) ve bacak (B-E-C) bulma atölyesi</p>
+        </div>
+        <div class="quick-info-pill">
+          <strong>Kural:</strong> Yazılı yüz sana bakar • Soldan sağa <strong>1 - 2 - 3</strong>
+        </div>
+      </div>
+
+      <div class="mode-tabs" role="tablist">
+        <button class="mode-tab active" id="tabSim" onclick="setMode('sim')">
+          🎓 Adım Adım Simülasyon &amp; Eğitim Modu
+        </button>
+        <button class="mode-tab" id="tabManual" onclick="setMode('manual')">
+          🛠️ Kendi Transistörümü Ölçüyorum (Gerçek Multimetre)
+        </button>
+      </div>
+
+      <!-- Simülasyon Senaryo Seçici -->
+      <div class="scenario-bar" id="scenarioBar">
+        <label for="scenarioSelect">Örnek Transistör Senaryosu:</label>
+        <select id="scenarioSelect" class="scenario-select" onchange="onScenarioChange()">
+          <option value="bc547">BC547 (NPN - Sağlam | 1:C, 2:B, 3:E)</option>
+          <option value="bc557">BC557 (PNP - Sağlam | 1:C, 2:B, 3:E)</option>
+          <option value="s8050">S8050 / 2N2222 (NPN - Sağlam | 1:E, 2:B, 3:C)</option>
+          <option value="bd139">BD139 (NPN - Sağlam | Beyz Kenarda: 1:E, 2:C, 3:B)</option>
+          <option value="short_ce">Bozuk: C-E Kısa Devre (0.002V Buzzer)</option>
+          <option value="open">Bozuk: Açık Devre / Yanık (Hepsi OL)</option>
+          <option value="leaky">Bozuk: İçten Sızıntılı (3 Ölçümde Değer Veriyor)</option>
+          <option value="mystery">🎲 Rastgele Gizli Transistör (Kendini Test Et!)</option>
+        </select>
+        <button class="btn" id="btnNewMystery" style="display:none;" onclick="generateMysteryScenario()">
+          🎲 Yeni Gizli Transistör
+        </button>
+      </div>
+    </header>
+
+    <!-- ======================================================================
+         ANA ÇALIŞMA ALANI
+         ====================================================================== -->
+    <div class="workspace-grid">
+      <!-- SOL PANEL: İNTERAKTİF ÖLÇÜM SAHNESİ -->
+      <section class="card">
+        <div class="card-title">
+          <span>İnteraktif Ölçüm Sahnesi</span>
+          <span class="card-subtitle" id="stepCounterLabel">Adım 1 / 6</span>
+        </div>
+
+        <!-- Aktif Aşama ve El Pozisyonu Rozeti -->
+        <div class="stage-banner phase-1" id="stageBanner">
+          <span id="stageTitle">1. Aşama (İlk 3 Ölçüm)</span>
+          <div class="hand-tags" id="handTags">
+            <span class="hand-tag red">Sol El: KIRMIZI Prob (+)</span>
+            <span class="hand-tag black">Sağ El: SİYAH Prob (-)</span>
+          </div>
+        </div>
+
+        <!-- 6 Adımlı İlerleme Çubuğu -->
+        <div class="stepper" id="stepper"></div>
+
+        <!-- SVG Transistör + Problar & Dijital Multimetre -->
+        <div class="bench-area">
+          <div class="svg-wrapper">
+            <svg viewBox="0 0 280 230" aria-label="Transistör ve Multimetre Probları">
+              <!-- Masa / Arka plan hafif gölge -->
+              <ellipse cx="140" cy="212" rx="95" ry="8" fill="#e2e8f0" opacity="0.6" />
+
+              <!-- TO-92 Transistör Gövdesi (Düz yüz kullanıcıya bakıyor) -->
+              <path d="M 92 28 C 92 16, 188 16, 188 28 L 188 86 L 92 86 Z" fill="#1e293b" stroke="#0f172a" stroke-width="2" />
+              <!-- Düz ön yüz vurgusu -->
+              <rect x="96" y="34" width="88" height="48" rx="4" fill="#334155" />
+              <text id="svgTransistorName" x="140" y="55" text-anchor="middle" fill="#f8fafc" font-size="14" font-weight="800" font-family="monospace">BC547</text>
+              <text x="140" y="72" text-anchor="middle" fill="#cbd5e1" font-size="9" font-weight="600">YAZILI YÜZ</text>
+
+              <!-- 3 Bacak (X: 108, 140, 172) -->
+              <rect x="105" y="86" width="6" height="82" rx="2" fill="#94a3b8" stroke="#475569" stroke-width="1" />
+              <rect x="137" y="86" width="6" height="82" rx="2" fill="#94a3b8" stroke="#475569" stroke-width="1" />
+              <rect x="169" y="86" width="6" height="82" rx="2" fill="#94a3b8" stroke="#475569" stroke-width="1" />
+
+              <!-- Bacak Numaraları -->
+              <g>
+                <circle cx="108" cy="186" r="12" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5" />
+                <text x="108" y="190" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="800">1</text>
+
+                <circle cx="140" cy="186" r="12" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5" />
+                <text x="140" y="190" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="800">2</text>
+
+                <circle cx="172" cy="186" r="12" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5" />
+                <text x="172" y="190" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="800">3</text>
+              </g>
+
+              <!-- Kırmızı Prob (+) - Dinamik olarak bacağa kayar -->
+              <g id="redProbeGroup" class="probe-group" transform="translate(108, 132)">
+                <!-- Temas noktası parıltısı -->
+                <circle cx="0" cy="0" r="6" fill="#dc2626" opacity="0.25" />
+                <circle cx="0" cy="0" r="3" fill="#dc2626" />
+                <!-- Metal uç -->
+                <line x1="0" y1="0" x2="-24" y2="24" stroke="#64748b" stroke-width="3" stroke-linecap="round" />
+                <!-- Kırmızı gövde -->
+                <line x1="-22" y1="22" x2="-58" y2="58" stroke="#dc2626" stroke-width="11" stroke-linecap="round" />
+                <text x="-45" y="47" fill="#ffffff" font-size="11" font-weight="900" text-anchor="middle">+</text>
+              </g>
+
+              <!-- Siyah Prob (-) - Dinamik olarak bacağa kayar -->
+              <g id="blackProbeGroup" class="probe-group" transform="translate(140, 132)">
+                <circle cx="0" cy="0" r="6" fill="#1e293b" opacity="0.22" />
+                <circle cx="0" cy="0" r="3" fill="#1e293b" />
+                <!-- Metal uç -->
+                <line x1="0" y1="0" x2="24" y2="24" stroke="#64748b" stroke-width="3" stroke-linecap="round" />
+                <!-- Siyah gövde -->
+                <line x1="22" y1="22" x2="58" y2="58" stroke="#1e293b" stroke-width="11" stroke-linecap="round" />
+                <text x="45" y="47" fill="#ffffff" font-size="12" font-weight="900" text-anchor="middle">-</text>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Dijital Multimetre -->
+          <div class="multimeter">
+            <div class="mm-header">
+              <span>DİJİTAL MULTİMETRE</span>
+              <span class="mm-diode-badge">►| DİYOT</span>
+            </div>
+            <div class="mm-lcd">
+              <div class="mm-lcd-top">
+                <span>►|</span>
+                <span id="lcdStatusText">HAZIR</span>
+              </div>
+              <div class="mm-lcd-val" id="lcdValue">---</div>
+            </div>
+            <div class="mm-probes-info">
+              <div class="mm-probe-pill red" id="mmRedPin">Kırmızı: 1</div>
+              <div class="mm-probe-pill black" id="mmBlackPin">Siyah: 2</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Manuel Mod Giriş Paneli -->
+        <div class="manual-panel" id="manualPanel" style="display:none;">
+          <div class="manual-panel-title" id="manualPrompt">
+            1. Ölçüm Değerini Girin (Kırmızı = 1, Siyah = 2):
+          </div>
+          <div class="manual-controls">
+            <button class="btn btn-dark-outline" onclick="recordManualQuick('OL')">OL (Değer Yok)</button>
+            <button class="btn btn-danger-outline" onclick="recordManualQuick(0.000)">0.000 (Kısa Devre)</button>
+            <div class="manual-input-group">
+              <input type="text" id="manualInput" class="manual-input" placeholder="Örn: 0.685 veya 685" onkeydown="if(event.key==='Enter') recordManualInput()" />
+              <button class="btn btn-primary" onclick="recordManualInput()">Kaydet</button>
+            </div>
+          </div>
+          <div class="manual-hint">
+            İpucu: <strong>0.685</strong> (Volt) veya <strong>685</strong> (mV) yazabilirsiniz; sistem otomatik <strong>0.685 V</strong> olarak kaydeder.
+          </div>
+        </div>
+
+        <!-- Kontrol Butonları -->
+        <div class="btn-row">
+          <button class="btn" id="btnPrev" onclick="prevStep()">← Önceki</button>
+          <button class="btn btn-primary" id="btnNext" onclick="measureAndNext()">Ölç ve Kaydet / Sonraki →</button>
+          <button class="btn btn-success" id="btnAutoAll" onclick="autoCompleteAll()">⚡ Tüm 6 Ölçümü Otomatik Tamamla</button>
+          <button class="btn" onclick="resetMeasurements()">↺ Sıfırla</button>
+        </div>
+      </section>
+
+      <!-- SAĞ PANEL: 3x3 MATRİS VE 6 ÖLÇÜM LİSTESİ -->
+      <div class="right-stack">
+        <!-- 3x3 Karar Matrisi -->
+        <section class="card">
+          <div class="card-title">
+            <span>3×3 Karar Matrisi (Kırmızı Satır × Siyah Sütun)</span>
+            <span class="card-subtitle">Satır = NPN • Sütun = PNP</span>
+          </div>
+
+          <table class="matrix-table" aria-label="3x3 Transistör Karar Matrisi">
+            <thead>
+              <tr>
+                <th class="matrix-corner">Kırmızı (+)<br>↓ / Siyah (-) →</th>
+                <th class="matrix-col-head" id="colHead1">Siyah 1</th>
+                <th class="matrix-col-head" id="colHead2">Siyah 2</th>
+                <th class="matrix-col-head" id="colHead3">Siyah 3</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th class="matrix-row-head" id="rowHead1">Kırmızı 1</th>
+                <td class="matrix-cell diag">—</td>
+                <td class="matrix-cell" id="cell-1-2"><span class="cell-main-val">·</span></td>
+                <td class="matrix-cell" id="cell-1-3"><span class="cell-main-val">·</span></td>
+              </tr>
+              <tr>
+                <th class="matrix-row-head" id="rowHead2">Kırmızı 2</th>
+                <td class="matrix-cell" id="cell-2-1"><span class="cell-main-val">·</span></td>
+                <td class="matrix-cell diag">—</td>
+                <td class="matrix-cell" id="cell-2-3"><span class="cell-main-val">·</span></td>
+              </tr>
+              <tr>
+                <th class="matrix-row-head" id="rowHead3">Kırmızı 3</th>
+                <td class="matrix-cell" id="cell-3-1"><span class="cell-main-val">·</span></td>
+                <td class="matrix-cell" id="cell-3-2"><span class="cell-main-val">·</span></td>
+                <td class="matrix-cell diag">—</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="matrix-callout" id="matrixCallout"></div>
+        </section>
+
+        <!-- 6 Ölçümlük Kayıt Listesi -->
+        <section class="card">
+          <div class="card-title">
+            <span>6 Ölçümlük Kayıt Listesi</span>
+            <span class="card-subtitle">P(3,2) = 6 Kombinasyon</span>
+          </div>
+
+          <table class="log-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Kırmızı (+)</th>
+                <th>Siyah (-)</th>
+                <th>Okunan Değer</th>
+              </tr>
+            </thead>
+            <tbody id="logTableBody"></tbody>
+          </table>
+        </section>
+      </div>
+    </div>
+
+    <!-- ======================================================================
+         GİZLİ MOD TAHMİN KUTUSU (SADECE MYSTERY MODUNDA 6 ÖLÇÜM BİTİNCE)
+         ====================================================================== -->
+    <section class="quiz-box" id="quizBox">
+      <div class="card-title" style="margin-bottom:6px; color:#78350f;">
+        <span>🎲 Kendini Test Et! Matrise Bakıp Sonucu Tahmin Et</span>
+      </div>
+      <p style="font-size:0.88rem; color:#92400e;">
+        6 ölçüm tamamlandı. Yukarıdaki 3×3 matrise bakarak bu gizli transistörün durumunu, tipini ve bacaklarını tahmin et:
+      </p>
+      <div class="quiz-grid">
+        <div class="quiz-field">
+          <label for="qHealth">Durum &amp; Tip</label>
+          <select id="qHealth">
+            <option value="NPN">Sağlam — NPN</option>
+            <option value="PNP">Sağlam — PNP</option>
+            <option value="FAULT">Bozuk (Arızalı)</option>
+          </select>
+        </div>
+        <div class="quiz-field">
+          <label for="qPin1">1. Bacak</label>
+          <select id="qPin1">
+            <option value="B">B (Beyz)</option>
+            <option value="C">C (Kollektör)</option>
+            <option value="E">E (Emiter)</option>
+            <option value="-">Yok (Bozuk)</option>
+          </select>
+        </div>
+        <div class="quiz-field">
+          <label for="qPin2">2. Bacak</label>
+          <select id="qPin2">
+            <option value="B">B (Beyz)</option>
+            <option value="C">C (Kollektör)</option>
+            <option value="E">E (Emiter)</option>
+            <option value="-">Yok (Bozuk)</option>
+          </select>
+        </div>
+        <div class="quiz-field">
+          <label for="qPin3">3. Bacak</label>
+          <select id="qPin3">
+            <option value="B">B (Beyz)</option>
+            <option value="C">C (Kollektör)</option>
+            <option value="E">E (Emiter)</option>
+            <option value="-">Yok (Bozuk)</option>
+          </select>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="checkMysteryGuess()">Tahminimi Kontrol Et</button>
+        <button class="btn" onclick="revealMysteryAnswer()">Cevabı ve Analiz Raporunu Aç</button>
+      </div>
+      <div class="quiz-feedback" id="quizFeedback"></div>
+    </section>
+
+    <!-- ======================================================================
+         4. ADIM ADIM MATRİSTEN SONUCA YÜRÜME (KARAR MOTORU)
+         ====================================================================== -->
+    <section class="card analysis-section">
+      <div class="card-title">
+        <span>Matristen Sonuca Yürüme — 4 Basamaklı Karar Motoru</span>
+        <span class="card-subtitle" id="analysisStatusBadge">6 ölçüm bekleniyor</span>
+      </div>
+      <div id="analysisContainer">
+        <div class="analysis-placeholder">
+          Analiz raporunu görmek için 6 ölçümü tamamlayın (veya "Tüm 6 Ölçümü Otomatik Tamamla" butonuna basın).
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         5. ALT BİLGİ KARTLARI (ATÖLYE HAP BİLGİLERİ)
+         ====================================================================== -->
+    <section class="tips-section">
+      <article class="tip-card">
+        <h3>🖐️ Neden 6 Ölçüm Yapıyoruz?</h3>
+        <p>
+          3 bacaklı bir elemanda 2 probla yapılabilecek tüm yönlü kombinasyonların sayısı <strong>P(3,2) = 6</strong>'dır.
+        </p>
+        <ul>
+          <li><strong>1. Aşama:</strong> Kırmızı sol elde, siyah sağ elde (1-2, 1-3, 2-3).</li>
+          <li><strong>2. Aşama:</strong> Probları el değiştirip siyah sol elde, kırmızı sağ elde (1-2, 1-3, 2-3).</li>
+          <li>Bu sayede eller hiç çapraz olmadan hiçbir ihtimal atlanmaz.</li>
+        </ul>
+      </article>
+
+      <article class="tip-card">
+        <h3>🎯 Matrisi Okuma Altın Kuralı</h3>
+        <ul>
+          <li><strong>Sağlamlık:</strong> 6 ölçümden tam <strong>2 tanesi</strong> diyot değeri (0.150V – 0.950V), diğer <strong>4 tanesi OL</strong> olmalıdır.</li>
+          <li><strong>Aynı SATIRDA 2 değer (Kırmızı sabit):</strong> Transistör <strong>NPN</strong>, o satır <strong>Beyz (B)</strong>'dir.</li>
+          <li><strong>Aynı SÜTUNDA 2 değer (Siyah sabit):</strong> Transistör <strong>PNP</strong>, o sütun <strong>Beyz (B)</strong>'dir.</li>
+          <li><strong>E ve C Ayrımı:</strong> İki değerden <strong>büyük olan Emiter (E)</strong>, <strong>küçük olan Kollektör (C)</strong>'dir.</li>
+        </ul>
+      </article>
+
+      <article class="tip-card">
+        <h3>⚡ NPN &amp; PNP Diyot Eşdeğeri</h3>
+        <p>Diyot kademesinde transistör, Beyz bacağında birleşmiş iki diyot gibi davranır:</p>
+        <div style="display:flex; justify-content:space-around; align-items:center; margin-top:10px; gap:8px;">
+          <!-- Mini NPN Diyot Eşdeğeri -->
+          <svg viewBox="0 0 120 75" width="120" height="75" aria-label="NPN Diyot Eşdeğeri">
+            <text x="60" y="13" text-anchor="middle" font-size="10" font-weight="800" fill="#dc2626">NPN (Kırmızı B'de)</text>
+            <line x1="15" y1="42" x2="105" y2="42" stroke="#334155" stroke-width="2" />
+            <line x1="60" y1="42" x2="60" y2="62" stroke="#dc2626" stroke-width="2" />
+            <!-- Sol diyot (B -> C) -->
+            <polygon points="48,34 48,50 32,42" fill="#dc2626" />
+            <line x1="32" y1="34" x2="32" y2="50" stroke="#1e293b" stroke-width="2" />
+            <!-- Sağ diyot (B -> E) -->
+            <polygon points="72,34 72,50 88,42" fill="#dc2626" />
+            <line x1="88" y1="34" x2="88" y2="50" stroke="#1e293b" stroke-width="2" />
+            <text x="12" y="34" font-size="10" font-weight="800" fill="#2563eb">C</text>
+            <text x="102" y="34" font-size="10" font-weight="800" fill="#16a34a">E</text>
+            <text x="60" y="72" text-anchor="middle" font-size="10" font-weight="800" fill="#dc2626">B (+)</text>
+          </svg>
+          <!-- Mini PNP Diyot Eşdeğeri -->
+          <svg viewBox="0 0 120 75" width="120" height="75" aria-label="PNP Diyot Eşdeğeri">
+            <text x="60" y="13" text-anchor="middle" font-size="10" font-weight="800" fill="#1e293b">PNP (Siyah B'de)</text>
+            <line x1="15" y1="42" x2="105" y2="42" stroke="#334155" stroke-width="2" />
+            <line x1="60" y1="42" x2="60" y2="62" stroke="#1e293b" stroke-width="2" />
+            <!-- Sol diyot (C -> B) -->
+            <polygon points="32,34 32,50 48,42" fill="#1e293b" />
+            <line x1="48" y1="34" x2="48" y2="50" stroke="#1e293b" stroke-width="2" />
+            <!-- Sağ diyot (E -> B) -->
+            <polygon points="88,34 88,50 72,42" fill="#1e293b" />
+            <line x1="72" y1="34" x2="72" y2="50" stroke="#1e293b" stroke-width="2" />
+            <text x="12" y="34" font-size="10" font-weight="800" fill="#2563eb">C</text>
+            <text x="102" y="34" font-size="10" font-weight="800" fill="#16a34a">E</text>
+            <text x="60" y="72" text-anchor="middle" font-size="10" font-weight="800" fill="#1e293b">B (-)</text>
+          </svg>
+        </div>
+      </article>
+    </section>
+  </div>
+
+  <!-- ========================================================================
+       JAVASCRIPT: SİMÜLASYON, MATRİS VE KARAR MOTORU
+       ======================================================================== -->
+  <script>
+    // ------------------------------------------------------------------------
+    // 1. SABİT 6 ÖLÇÜM ADIMI (KULLANICININ METODOLOJİSİ)
+    // ------------------------------------------------------------------------
+    const STEPS = [
+      // 1. Aşama: Sol el Kırmızı (+), Sağ el Siyah (-)
+      { index: 0, phase: 1, red: 1, black: 2, label: "K:1 → S:2" },
+      { index: 1, phase: 1, red: 1, black: 3, label: "K:1 → S:3" },
+      { index: 2, phase: 1, red: 2, black: 3, label: "K:2 → S:3" },
+      // 2. Aşama: Sol el Siyah (-), Sağ el Kırmızı (+)
+      { index: 3, phase: 2, red: 2, black: 1, label: "S:1 ← K:2" },
+      { index: 4, phase: 2, red: 3, black: 1, label: "S:1 ← K:3" },
+      { index: 5, phase: 2, red: 3, black: 2, label: "S:2 ← K:3" }
+    ];
+
+    // Bacak X koordinatları (SVG içinde)
+    const PIN_X = { 1: 108, 2: 140, 3: 172 };
+
+    // ------------------------------------------------------------------------
+    // 2. HAZIR TRANSİSTÖR SENARYOLARI
+    // ------------------------------------------------------------------------
+    function buildHealthyReadings(type, pins) {
+      // pins: { B: 2, C: 1, E: 3 }
+      const readings = {};
+      const vBE = +(0.675 + Math.random() * 0.025).toFixed(3); // Örn: 0.688
+      const vBC = +(vBE - (0.005 + Math.random() * 0.007)).toFixed(3); // Emiter biraz daha büyük
+      STEPS.forEach(s => {
+        const key = `${s.red}-${s.black}`;
+        if (type === "NPN") {
+          if (s.red === pins.B && s.black === pins.E) readings[key] = vBE;
+          else if (s.red === pins.B && s.black === pins.C) readings[key] = vBC;
+          else readings[key] = "OL";
+        } else {
+          if (s.black === pins.B && s.red === pins.E) readings[key] = vBE;
+          else if (s.black === pins.B && s.red === pins.C) readings[key] = vBC;
+          else readings[key] = "OL";
+        }
+      });
+      return readings;
+    }
+
+    const SCENARIOS = {
+      bc547: {
+        name: "BC547",
+        readings: { "1-2": "OL", "1-3": "OL", "2-3": 0.688, "2-1": 0.681, "3-1": "OL", "3-2": "OL" }
+      },
+      bc557: {
+        name: "BC557",
+        readings: { "1-2": 0.684, "1-3": "OL", "2-3": "OL", "2-1": "OL", "3-1": "OL", "3-2": 0.692 }
+      },
+      s8050: {
+        name: "S8050",
+        readings: { "1-2": "OL", "1-3": "OL", "2-3": 0.672, "2-1": 0.679, "3-1": "OL", "3-2": "OL" }
+      },
+      bd139: {
+        name: "BD139",
+        readings: { "1-2": "OL", "1-3": "OL", "2-3": "OL", "2-1": "OL", "3-1": 0.665, "3-2": 0.658 }
+      },
+      short_ce: {
+        name: "ARIZALI",
+        readings: { "1-2": "OL", "1-3": 0.002, "2-3": 0.684, "2-1": 0.682, "3-1": 0.002, "3-2": "OL" }
+      },
+      open: {
+        name: "YANIK",
+        readings: { "1-2": "OL", "1-3": "OL", "2-3": "OL", "2-1": "OL", "3-1": "OL", "3-2": "OL" }
+      },
+      leaky: {
+        name: "SIZINTI",
+        readings: { "1-2": "OL", "1-3": 0.415, "2-3": 0.685, "2-1": 0.679, "3-1": "OL", "3-2": "OL" }
+      }
+    };
+
+    // ------------------------------------------------------------------------
+    // 3. UYGULAMA DURUMU (STATE)
+    // ------------------------------------------------------------------------
+    let state = {
+      mode: "sim", // 'sim' | 'manual'
+      scenarioKey: "bc547",
+      currentStep: 0,
+      recorded: [null, null, null, null, null, null], // Her adım için: null | "OL" | number (Volt)
+      mysteryData: null, // { name, readings, truth: { health, pins } }
+      mysteryRevealed: false
+    };
+
+    // ------------------------------------------------------------------------
+    // 4. MOD VE SENARYO YÖNETİMİ
+    // ------------------------------------------------------------------------
+    function setMode(mode) {
+      state.mode = mode;
+      document.getElementById("tabSim").classList.toggle("active", mode === "sim");
+      document.getElementById("tabManual").classList.toggle("active", mode === "manual");
+      document.getElementById("scenarioBar").style.display = mode === "sim" ? "flex" : "none";
+      document.getElementById("manualPanel").style.display = mode === "manual" ? "block" : "none";
+      document.getElementById("btnAutoAll").style.display = mode === "sim" ? "inline-flex" : "none";
+      document.getElementById("btnNext").textContent = mode === "sim"
+        ? "Ölç ve Kaydet / Sonraki →"
+        : "Sonraki Adım →";
+
+      resetMeasurements();
+    }
+
+    function onScenarioChange() {
+      state.scenarioKey = document.getElementById("scenarioSelect").value;
+      const isMystery = state.scenarioKey === "mystery";
+      document.getElementById("btnNewMystery").style.display = isMystery ? "inline-flex" : "none";
+      if (isMystery) {
+        generateMysteryScenario();
+      } else {
+        resetMeasurements();
+      }
+    }
+
+    function generateMysteryScenario() {
+      const roll = Math.random();
+      let readings, truth;
+      if (roll < 0.75) {
+        // Sağlam rastgele NPN veya PNP ve rastgele bacak dizilimi
+        const type = Math.random() < 0.5 ? "NPN" : "PNP";
+        const perm = [1, 2, 3].sort(() => Math.random() - 0.5);
+        const pins = { B: perm[0], C: perm[1], E: perm[2] };
+        readings = buildHealthyReadings(type, pins);
+        truth = { health: type, pins };
+      } else {
+        // Rastgele bozuk
+        const faultKeys = ["short_ce", "open", "leaky"];
+        const fk = faultKeys[Math.floor(Math.random() * faultKeys.length)];
+        readings = { ...SCENARIOS[fk].readings };
+        truth = { health: "FAULT", pins: null };
+      }
+      state.mysteryData = { name: "???", readings, truth };
+      state.mysteryRevealed = false;
+      resetMeasurements();
+    }
+
+    function resetMeasurements() {
+      state.currentStep = 0;
+      state.recorded = [null, null, null, null, null, null];
+      state.mysteryRevealed = false;
+      document.getElementById("quizFeedback").className = "quiz-feedback";
+      document.getElementById("quizFeedback").textContent = "";
+      renderAll();
+    }
+
+    // ------------------------------------------------------------------------
+    // 5. ÖLÇÜM İŞLEMLERİ
+    // ------------------------------------------------------------------------
+    function getSimReading(stepIdx) {
+      const s = STEPS[stepIdx];
+      const key = `${s.red}-${s.black}`;
+      if (state.scenarioKey === "mystery" && state.mysteryData) {
+        return state.mysteryData.readings[key];
+      }
+      return SCENARIOS[state.scenarioKey].readings[key];
+    }
+
+    function goToStep(idx) {
+      if (idx < 0 || idx >= STEPS.length) return;
+      state.currentStep = idx;
+      renderAll();
+    }
+
+    function prevStep() {
+      if (state.currentStep > 0) {
+        state.currentStep--;
+        renderAll();
+      }
+    }
+
+    function measureAndNext() {
+      if (state.mode === "sim") {
+        // Mevcut adımı kaydet
+        state.recorded[state.currentStep] = getSimReading(state.currentStep);
+        if (state.currentStep < STEPS.length - 1) {
+          state.currentStep++;
+        }
+      } else {
+        if (state.currentStep < STEPS.length - 1) {
+          state.currentStep++;
+        }
+      }
+      renderAll();
+    }
+
+    function autoCompleteAll() {
+      if (state.mode !== "sim") return;
+      for (let i = 0; i < STEPS.length; i++) {
+        state.recorded[i] = getSimReading(i);
+      }
+      state.currentStep = 5;
+      renderAll();
+    }
+
+    // Manuel giriş yardımcıları
+    function recordManualQuick(val) {
+      state.recorded[state.currentStep] = val;
+      if (state.currentStep < STEPS.length - 1) {
+        state.currentStep++;
+      }
+      document.getElementById("manualInput").value = "";
+      renderAll();
+    }
+
+    function recordManualInput() {
+      const inputEl = document.getElementById("manualInput");
+      let raw = inputEl.value.trim().toUpperCase().replace(",", ".");
+      if (!raw) return;
+
+      if (raw === "OL" || raw === "1" || raw === "1.") {
+        recordManualQuick("OL");
+        return;
+      }
+
+      let num = parseFloat(raw);
+      if (isNaN(num) || num < 0) {
+        inputEl.style.borderColor = "#dc2626";
+        return;
+      }
+      inputEl.style.borderColor = "";
+
+      // mV -> V normalizasyonu (örn: 685 -> 0.685, 2 -> 0.002)
+      if (num >= 10) {
+        num = num / 1000;
+      }
+      num = +num.toFixed(3);
+      recordManualQuick(num);
+    }
+
+    // ------------------------------------------------------------------------
+    // 6. KARAR MOTORU (ANALİZ ALGORİTMASI)
+    // ------------------------------------------------------------------------
+    function analyzeMeasurements() {
+      const allDone = state.recorded.every(v => v !== null);
+      if (!allDone) return null;
+
+      const entries = STEPS.map((s, i) => ({
+        step: i + 1,
+        red: s.red,
+        black: s.black,
+        val: state.recorded[i]
+      }));
+
+      const shorts = entries.filter(e => typeof e.val === "number" && e.val <= 0.100);
+      const diodes = entries.filter(e => typeof e.val === "number" && e.val >= 0.150 && e.val <= 0.950);
+      const weird = entries.filter(e => typeof e.val === "number" && ((e.val > 0.100 && e.val < 0.150) || e.val > 0.950));
+      const ols = entries.filter(e => e.val === "OL");
+
+      // 1) Kısa devre kontrolü
+      if (shorts.length > 0) {
+        return {
+          healthy: false,
+          reasonType: "SHORT",
+          title: "Bozuk Transistör — Kısa Devre Tespit Edildi!",
+          summary: `${shorts.length} ölçümde 0.100 V veya altında kısa devre (buzzer) değeri okundu (${shorts.map(s => `K:${s.red}-S:${s.black} = ${formatVal(s.val)}`).join(", ")}). İç jonksiyon delinmiş.`
+        };
+      }
+
+      // 2) Anormal aralıkta değer
+      if (weird.length > 0) {
+        return {
+          healthy: false,
+          reasonType: "WEIRD",
+          title: "Bozuk / Kararsız Transistör — Standart Dışı Değer!",
+          summary: `Standart silisyum/germanyum diyot aralığı (0.150V - 0.950V) dışında değer okundu. Transistör hasarlı olabilir.`
+        };
+      }
+
+      // 3) Açık devre kontrolü
+      if (diodes.length < 2) {
+        return {
+          healthy: false,
+          reasonType: "OPEN",
+          title: "Bozuk Transistör — Açık Devre / Yanık!",
+          summary: diodes.length === 0
+            ? "Tüm 6 ölçümde OL (değer yok) okundu. Transistörün iç bağlantıları tamamen kopmuş/yanmış."
+            : "Yalnızca 1 adet diyot değeri okundu (sağlam transistörde tam 2 adet olmalıdır). Bir jonksiyon açık devre."
+        };
+      }
+
+      // 4) Sızıntı kontrolü (3 veya daha fazla değer)
+      if (diodes.length > 2) {
+        return {
+          healthy: false,
+          reasonType: "LEAKY",
+          title: "Bozuk Transistör — İçten Sızıntı (Kaçak) Var!",
+          summary: `Sağlam bir transistörde tam 2 diyot değeri ve 4 OL olmalıdır. Burada ${diodes.length} ölçümde değer okundu. Muhtemelen C-E arası sızıntı mevcut.`
+        };
+      }
+
+      // Tam 2 diyot değeri ve 4 OL var -> Ortak bacak kontrolü
+      const [d1, d2] = diodes;
+
+      // Aynı satırda mı? (Kırmızı prob ortak => NPN)
+      if (d1.red === d2.red) {
+        const base = d1.red;
+        const equalWarn = d1.val === d2.val;
+        const higher = d1.val >= d2.val ? d1 : d2;
+        const lower = d1.val >= d2.val ? d2 : d1;
+        return {
+          healthy: true,
+          type: "NPN",
+          base,
+          emitter: higher.black,
+          collector: lower.black,
+          vBE: higher.val,
+          vBC: lower.val,
+          equalWarn,
+          diodes: [d1, d2]
+        };
+      }
+
+      // Aynı sütunda mı? (Siyah prob ortak => PNP)
+      if (d1.black === d2.black) {
+        const base = d1.black;
+        const equalWarn = d1.val === d2.val;
+        const higher = d1.val >= d2.val ? d1 : d2;
+        const lower = d1.val >= d2.val ? d2 : d1;
+        return {
+          healthy: true,
+          type: "PNP",
+          base,
+          emitter: higher.red,
+          collector: lower.red,
+          vBE: higher.val,
+          vBC: lower.val,
+          equalWarn,
+          diodes: [d1, d2]
+        };
+      }
+
+      // 2 değer var ama ortak prob/bacak yok -> Bozuk veya ters yönlü anormallik
+      return {
+        healthy: false,
+        reasonType: "NO_COMMON",
+        title: "Bozuk Transistör — Ortak Beyz Bacağı Yok!",
+        summary: `2 diyot değeri okundu ancak ne aynı satırda (Kırmızı ortak) ne de aynı sütunda (Siyah ortak) yer alıyorlar. Sağlam bir BJT transistör olamaz.`
+      };
+    }
+
+    // ------------------------------------------------------------------------
+    // 7. FORMATLAMA VE EKRAN GÜNCELLEME (RENDER)
+    // ------------------------------------------------------------------------
+    function formatVal(v) {
+      if (v === null) return "—";
+      if (v === "OL") return "OL";
+      return v.toFixed(3) + " V";
+    }
+
+    function renderAll() {
+      const step = STEPS[state.currentStep];
+      const analysis = analyzeMeasurements();
+      const isMysteryHidden = state.mode === "sim" && state.scenarioKey === "mystery" && !state.mysteryRevealed;
+
+      // 1. Üst etiket ve aşama rozeti
+      document.getElementById("stepCounterLabel").textContent = `Adım ${state.currentStep + 1} / 6`;
+      const banner = document.getElementById("stageBanner");
+      const stageTitle = document.getElementById("stageTitle");
+      const handTags = document.getElementById("handTags");
+
+      if (step.phase === 1) {
+        banner.className = "stage-banner phase-1";
+        stageTitle.textContent = "1. Aşama — İlk 3 Ölçüm";
+        handTags.innerHTML = `
+          <span class="hand-tag red">Sol El: KIRMIZI Prob (+)</span>
+          <span class="hand-tag black">Sağ El: SİYAH Prob (-)</span>
+        `;
+      } else {
+        banner.className = "stage-banner phase-2";
+        stageTitle.textContent = "2. Aşama — Probları Değiştir!";
+        handTags.innerHTML = `
+          <span class="hand-tag black">Sol El: SİYAH Prob (-)</span>
+          <span class="hand-tag red">Sağ El: KIRMIZI Prob (+)</span>
+        `;
+      }
+
+      // 2. Stepper (6 adım çubuğu)
+      const stepperEl = document.getElementById("stepper");
+      stepperEl.innerHTML = STEPS.map((s, i) => {
+        const isDone = state.recorded[i] !== null;
+        const isActive = i === state.currentStep;
+        return `
+          <button class="step-btn ${isDone ? "done" : ""} ${isActive ? "active" : ""}" onclick="goToStep(${i})">
+            <span class="step-num">Adım ${i + 1}</span>
+            <span class="step-pair">${s.label}</span>
+          </button>
+        `;
+      }).join("");
+
+      // 3. SVG Transistör yazısı ve prob pozisyonları
+      const svgNameEl = document.getElementById("svgTransistorName");
+      if (state.mode === "manual") {
+        svgNameEl.textContent = "SENİN";
+      } else if (state.scenarioKey === "mystery") {
+        svgNameEl.textContent = state.mysteryRevealed ? "GİZLİ" : "???";
+      } else {
+        svgNameEl.textContent = SCENARIOS[state.scenarioKey].name;
+      }
+
+      document.getElementById("redProbeGroup").setAttribute("transform", `translate(${PIN_X[step.red]}, 132)`);
+      document.getElementById("blackProbeGroup").setAttribute("transform", `translate(${PIN_X[step.black]}, 132)`);
+
+      // 4. Multimetre LCD ekranı
+      document.getElementById("mmRedPin").textContent = `Kırmızı: ${step.red}`;
+      document.getElementById("mmBlackPin").textContent = `Siyah: ${step.black}`;
+
+      const curVal = state.recorded[state.currentStep];
+      const lcdVal = document.getElementById("lcdValue");
+      const lcdStatus = document.getElementById("lcdStatusText");
+
+      if (curVal === null) {
+        lcdVal.textContent = state.mode === "sim" ? formatVal(getSimReading(state.currentStep)) : "---";
+        lcdVal.className = "mm-lcd-val";
+        lcdStatus.textContent = state.mode === "sim" ? "CANLI OKUMA" : "DEĞER GİRİN";
+      } else if (curVal === "OL") {
+        lcdVal.textContent = "OL";
+        lcdVal.className = "mm-lcd-val ol";
+        lcdStatus.textContent = "KAYDEDİLDİ";
+      } else if (curVal <= 0.100) {
+        lcdVal.textContent = curVal.toFixed(3) + " V 🔊";
+        lcdVal.className = "mm-lcd-val short";
+        lcdStatus.textContent = "KISA DEVRE!";
+      } else {
+        lcdVal.textContent = curVal.toFixed(3) + " V";
+        lcdVal.className = "mm-lcd-val diode";
+        lcdStatus.textContent = "DİYOT DEĞERİ";
+      }
+
+      // Manuel mod prompt
+      if (state.mode === "manual") {
+        document.getElementById("manualPrompt").textContent =
+          `${state.currentStep + 1}. Ölçüm Değerini Girin (Kırmızı = ${step.red}, Siyah = ${step.black}):`;
+      }
+
+      // Önceki butonu durumu
+      document.getElementById("btnPrev").disabled = state.currentStep === 0;
+
+      // 5. 6 Ölçüm Kayıt Listesi
+      renderLogTable();
+
+      // 6. 3x3 Karar Matrisi
+      renderMatrix(analysis, isMysteryHidden);
+
+      // 7. Gizli mod tahmin kutusu
+      const quizBox = document.getElementById("quizBox");
+      if (isMysteryHidden && analysis !== null) {
+        quizBox.classList.add("show");
+      } else {
+        quizBox.classList.remove("show");
+      }
+
+      // 8. 4 Basamaklı Analiz Raporu
+      renderAnalysis(analysis, isMysteryHidden);
+    }
+
+    function renderLogTable() {
+      const tbody = document.getElementById("logTableBody");
+      let html = "";
+      STEPS.forEach((s, i) => {
+        if (i === 0) {
+          html += `<tr class="log-phase-row"><td colspan="4">1. AŞAMA — Sol El: Kırmızı (+), Sağ El: Siyah (-)</td></tr>`;
+        }
+        if (i === 3) {
+          html += `<tr class="log-phase-row"><td colspan="4">2. AŞAMA — Probları Değiştir! Sol El: Siyah (-), Sağ El: Kırmızı (+)</td></tr>`;
+        }
+        const v = state.recorded[i];
+        let valHtml = `<span style="color:#94a3b8;">Bekliyor...</span>`;
+        if (v === "OL") valHtml = `<span class="val-pill ol">OL</span>`;
+        else if (typeof v === "number") {
+          const cls = v <= 0.100 ? "short" : "diode";
+          valHtml = `<span class="val-pill ${cls}">${v.toFixed(3)} V ${v <= 0.100 ? "🔊" : ""}</span>`;
+        }
+        html += `
+          <tr class="log-row ${i === state.currentStep ? "active-row" : ""}" onclick="goToStep(${i})">
+            <td><strong>${i + 1}</strong></td>
+            <td><span class="pin-dot red">${s.red}</span></td>
+            <td><span class="pin-dot black">${s.black}</span></td>
+            <td>${valHtml}</td>
+          </tr>
+        `;
+      });
+      tbody.innerHTML = html;
+    }
+
+    function renderMatrix(analysis, isMysteryHidden) {
+      // Önce tüm başlık ve hücre vurgularını temizle
+      for (let i = 1; i <= 3; i++) {
+        document.getElementById(`rowHead${i}`).classList.remove("matrix-highlight-npn");
+        document.getElementById(`colHead${i}`).classList.remove("matrix-highlight-pnp");
+      }
+
+      STEPS.forEach((s, i) => {
+        const cell = document.getElementById(`cell-${s.red}-${s.black}`);
+        const v = state.recorded[i];
+        cell.className = "matrix-cell";
+        if (i === state.currentStep) cell.classList.add("active-cell");
+
+        if (v === null) {
+          cell.innerHTML = `<span class="cell-main-val" style="color:#cbd5e1;">·</span>`;
+        } else if (v === "OL") {
+          cell.classList.add("val-ol");
+          cell.innerHTML = `<span class="cell-main-val">OL</span>`;
+        } else if (v <= 0.100) {
+          cell.classList.add("val-short");
+          cell.innerHTML = `<span class="cell-main-val">${v.toFixed(3)} V</span><span class="cell-badge" style="background:#dc2626;">KISA</span>`;
+        } else {
+          cell.classList.add("val-diode");
+          let badge = "";
+          if (analysis && analysis.healthy && !isMysteryHidden) {
+            if (analysis.type === "NPN" && s.red === analysis.base) {
+              if (s.black === analysis.emitter) badge = `<span class="cell-badge">E (Büyük)</span>`;
+              else if (s.black === analysis.collector) badge = `<span class="cell-badge collector">C (Küçük)</span>`;
+            } else if (analysis.type === "PNP" && s.black === analysis.base) {
+              if (s.red === analysis.emitter) badge = `<span class="cell-badge">E (Büyük)</span>`;
+              else if (s.red === analysis.collector) badge = `<span class="cell-badge collector">C (Küçük)</span>`;
+            }
+          }
+          cell.innerHTML = `<span class="cell-main-val">${v.toFixed(3)} V</span>${badge}`;
+        }
+      });
+
+      // Analiz tamamlandıysa ve gizli değilse matris satır/sütun mucizesini vurgula
+      const callout = document.getElementById("matrixCallout");
+      callout.className = "matrix-callout";
+
+      if (analysis && !isMysteryHidden) {
+        if (analysis.healthy) {
+          if (analysis.type === "NPN") {
+            document.getElementById(`rowHead${analysis.base}`).classList.add("matrix-highlight-npn");
+            [1, 2, 3].forEach(c => {
+              if (c !== analysis.base) {
+                document.getElementById(`cell-${analysis.base}-${c}`).classList.add("matrix-highlight-npn");
+              }
+            });
+            callout.className = "matrix-callout show npn";
+            callout.textContent = `🔴 Aynı Satırda 2 Değer (Kırmızı ${analysis.base} sabit) = NPN Transistör! Beyz (B) = ${analysis.base}. bacak.`;
+          } else {
+            document.getElementById(`colHead${analysis.base}`).classList.add("matrix-highlight-pnp");
+            [1, 2, 3].forEach(r => {
+              if (r !== analysis.base) {
+                document.getElementById(`cell-${r}-${analysis.base}`).classList.add("matrix-highlight-pnp");
+              }
+            });
+            callout.className = "matrix-callout show pnp";
+            callout.textContent = `⚫ Aynı Sütunda 2 Değer (Siyah ${analysis.base} sabit) = PNP Transistör! Beyz (B) = ${analysis.base}. bacak.`;
+          }
+        } else {
+          callout.className = "matrix-callout show fault";
+          callout.textContent = `⚠️ ${analysis.title}`;
+        }
+      }
+    }
+
+    function renderAnalysis(analysis, isMysteryHidden) {
+      const container = document.getElementById("analysisContainer");
+      const badge = document.getElementById("analysisStatusBadge");
+
+      if (!analysis) {
+        const doneCount = state.recorded.filter(v => v !== null).length;
+        badge.textContent = `${doneCount} / 6 ölçüm tamamlandı`;
+        container.innerHTML = `
+          <div class="analysis-placeholder">
+            Analiz raporunu görmek için 6 ölçümü tamamlayın (${doneCount}/6 yapıldı).
+          </div>
+        `;
+        return;
+      }
+
+      if (isMysteryHidden) {
+        badge.textContent = "Tahmin bekleniyor 🎲";
+        container.innerHTML = `
+          <div class="analysis-placeholder">
+            6 ölçüm tamamlandı! Yukarıdaki tahmin kutusundan cevabını seç veya "Cevabı Aç" butonuna tıkla.
+          </div>
+        `;
+        return;
+      }
+
+      if (!analysis.healthy) {
+        badge.textContent = "Sonuç: BOZUK ❌";
+        container.innerHTML = `
+          <div class="analysis-grid">
+            <div class="step-card fault" style="grid-column: 1 / -1;">
+              <div class="step-card-head">
+                <span class="step-letter" style="background:#fef2f2; color:#dc2626;">A</span>
+                <span>Sağlamlık Kontrolü: ${analysis.title}</span>
+              </div>
+              <p>${analysis.summary}</p>
+              <p style="margin-top:4px;"><strong>Atölye Kararı:</strong> Bu transistör devreye takılmamalı, yenisiyle değiştirilmelidir.</p>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // Sağlam Transistör - 4 Basamaklı Tam Rapor
+      badge.textContent = `Sonuç: SAĞLAM ${analysis.type} ✅`;
+
+      const pinRoles = {};
+      pinRoles[analysis.base] = "B";
+      pinRoles[analysis.emitter] = "E";
+      pinRoles[analysis.collector] = "C";
+
+      const isNPN = analysis.type === "NPN";
+
+      container.innerHTML = `
+        <div class="analysis-grid">
+          <!-- Adım A -->
+          <div class="step-card ok">
+            <div class="step-card-head">
+              <span class="step-letter">A</span>
+              <span>Sağlamlık Kontrolü: SAĞLAM ✅</span>
+            </div>
+            <p>
+              6 ölçümden <strong>tam 2 tanesi</strong> normal diyot gerilim düşümü aralığında (0.150V – 0.950V),
+              diğer <strong>4 tanesi ise OL</strong> (açık devre) çıktı. Kısa devre veya sızıntı yok.
+            </p>
+          </div>
+
+          <!-- Adım B -->
+          <div class="step-card ok">
+            <div class="step-card-head">
+              <span class="step-letter">B</span>
+              <span>Beyz (B) ve Tip Tespiti: ${analysis.type}</span>
+            </div>
+            <p>
+              Değer okunan 2 ölçüm matriste <strong>${isNPN ? "aynı SATIRDA" : "aynı SÜTUNDA"}</strong> yer alıyor.
+              Ortak prob <strong>${isNPN ? "KIRMIZI (+)" : "SİYAH (-)"}</strong> ve <strong>${analysis.base}. bacakta</strong> sabit.
+              Bu nedenle transistör <strong>${analysis.type}</strong>, Beyz (B) ucu <strong>${analysis.base}. bacak</strong>tır.
+            </p>
+          </div>
+
+          <!-- Adım C -->
+          <div class="step-card ${analysis.equalWarn ? "warn" : "ok"}">
+            <div class="step-card-head">
+              <span class="step-letter">C</span>
+              <span>Emiter (E) ve Kollektör (C) Ayrımı</span>
+            </div>
+            <p>
+              İki diyot değeri karşılaştırıldığında:
+              <strong>${analysis.vBE.toFixed(3)} V</strong> (${analysis.emitter}. bacak) ${analysis.equalWarn ? "=" : ">"}
+              <strong>${analysis.vBC.toFixed(3)} V</strong> (${analysis.collector}. bacak).
+            </p>
+            <p>
+              ${analysis.equalWarn
+                ? "⚠️ <strong>Uyarı:</strong> İki değeri birebir eşit girdiniz! Gerçekte Emiter jonksiyonu daha yoğun katkılı olduğundan genellikle birkaç mV daha büyük okunur. Tekrar ölçüm yapmanız önerilir."
+                : "Emiter jonksiyonu daha yoğun katkılı olduğu için gerilim düşümü birkaç mV daha yüksek çıkar. Bu yüzden <strong>büyük değer = Emiter (E)</strong>, <strong>küçük değer = Kollektör (C)</strong>'dir."}
+            </p>
+          </div>
+
+          <!-- Adım D -->
+          <div class="step-card ok">
+            <div class="step-card-head">
+              <span class="step-letter">D</span>
+              <span>Bacak Dizilimi &amp; Şematik Sembol</span>
+            </div>
+            <div class="pinout-badges">
+              ${[1, 2, 3].map(p => `
+                <div class="pinout-badge role-${pinRoles[p]}">
+                  <div class="p-num">${p}. Bacak</div>
+                  <div class="p-role">${pinRoles[p]}</div>
+                </div>
+              `).join("")}
+            </div>
+            <div class="schematic-box">
+              ${buildResultSchematicSVG(analysis.type, analysis.base, analysis.collector, analysis.emitter)}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function buildResultSchematicSVG(type, bPin, cPin, ePin) {
+      const isNPN = type === "NPN";
+      // NPN: ok dışarı (Emiter'e doğru), PNP: ok içeri (Beyz'e doğru)
+      const arrow = isNPN
+        ? `<polygon points="88,76 76,72 82,64" fill="#16a34a" />`
+        : `<polygon points="62,56 74,60 68,68" fill="#16a34a" />`;
+
+      return `
+        <svg viewBox="0 0 150 96" width="150" height="96" aria-label="${type} Şematik Sembol">
+          <circle cx="72" cy="48" r="32" fill="#ffffff" stroke="#cbd5e1" stroke-width="2" />
+          <!-- Beyz hattı -->
+          <line x1="18" y1="48" x2="58" y2="48" stroke="#dc2626" stroke-width="2.5" />
+          <line x1="58" y1="28" x2="58" y2="68" stroke="#0f172a" stroke-width="3.5" stroke-linecap="round" />
+          <!-- Kollektör hattı -->
+          <line x1="58" y1="38" x2="92" y2="18" stroke="#2563eb" stroke-width="2.5" />
+          <line x1="92" y1="18" x2="92" y2="8" stroke="#2563eb" stroke-width="2.5" />
+          <!-- Emiter hattı -->
+          <line x1="58" y1="58" x2="92" y2="78" stroke="#16a34a" stroke-width="2.5" />
+          <line x1="92" y1="78" x2="92" y2="88" stroke="#16a34a" stroke-width="2.5" />
+          ${arrow}
+          <!-- Etiketler -->
+          <text x="8" y="44" font-size="11" font-weight="800" fill="#dc2626">B(${bPin})</text>
+          <text x="98" y="18" font-size="11" font-weight="800" fill="#2563eb">C(${cPin})</text>
+          <text x="98" y="86" font-size="11" font-weight="800" fill="#16a34a">E(${ePin})</text>
+          <text x="128" y="52" font-size="11" font-weight="900" fill="#0f172a">${type}</text>
+        </svg>
+      `;
+    }
+
+    // ------------------------------------------------------------------------
+    // 8. GİZLİ MOD TAHMİN KONTROLÜ
+    // ------------------------------------------------------------------------
+    function checkMysteryGuess() {
+      if (!state.mysteryData) return;
+      const gHealth = document.getElementById("qHealth").value;
+      const g1 = document.getElementById("qPin1").value;
+      const g2 = document.getElementById("qPin2").value;
+      const g3 = document.getElementById("qPin3").value;
+
+      const truth = state.mysteryData.truth;
+      const fb = document.getElementById("quizFeedback");
+
+      let isCorrect = false;
+      if (truth.health === "FAULT") {
+        isCorrect = (gHealth === "FAULT");
+      } else {
+        const trueRoles = {};
+        trueRoles[truth.pins.B] = "B";
+        trueRoles[truth.pins.C] = "C";
+        trueRoles[truth.pins.E] = "E";
+        isCorrect = (gHealth === truth.health && g1 === trueRoles[1] && g2 === trueRoles[2] && g3 === trueRoles[3]);
+      }
+
+      if (isCorrect) {
+        fb.className = "quiz-feedback show ok";
+        fb.textContent = "🎉 Tebrikler! Matrisi kusursuz okudun, tahminin %100 doğru!";
+        state.mysteryRevealed = true;
+        renderAll();
+      } else {
+        fb.className = "quiz-feedback show err";
+        fb.textContent = "❌ Tam tutmadı! Matristeki satır/sütun kuralına ve büyük/küçük mV değerine tekrar göz at.";
+      }
+    }
+
+    function revealMysteryAnswer() {
+      state.mysteryRevealed = true;
+      renderAll();
+    }
+
+    // İlk yükleme
+    window.onload = function () {
+      renderAll();
+    };
+  </script>
+</body>
+</html>
