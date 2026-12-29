@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2. Ünite: Işık ve Görme Olayı | hdeger.com.tr</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-soft: #e0f2fe;
+      --success: #15803d;
+      --success-bg: #f0fdf4;
+      --warn: #b45309;
+      --warn-bg: #fffbeb;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .topbar-inner {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 0.85rem 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .back-link {
+      text-decoration: none;
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 0.95rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .back-link:hover { text-decoration: underline; }
+
+    .unit-badge {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+    }
+
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4rem;
+    }
+
+    header.hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 2rem;
+      margin-bottom: 1.75rem;
+    }
+
+    header.hero h1 {
+      font-size: 1.85rem;
+      margin-bottom: 0.5rem;
+      color: var(--text);
+    }
+
+    header.hero p {
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    .toc {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 1.25rem;
+    }
+
+    .toc a {
+      text-decoration: none;
+      font-size: 0.86rem;
+      font-weight: 500;
+      color: var(--text);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 0.4rem 0.8rem;
+      border-radius: 8px;
+      transition: all 0.15s ease;
+    }
+
+    .toc a:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    section.card h2 {
+      font-size: 1.35rem;
+      color: var(--accent);
+      margin-bottom: 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid var(--surface-soft);
+    }
+
+    section.card h3 {
+      font-size: 1.08rem;
+      margin: 1.25rem 0 0.6rem;
+      color: var(--text);
+    }
+
+    p { margin-bottom: 0.75rem; }
+
+    ul, ol {
+      padding-left: 1.35rem;
+      margin-bottom: 0.85rem;
+    }
+
+    li { margin-bottom: 0.4rem; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+      margin: 1rem 0;
+    }
+
+    .info-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.1rem;
+    }
+
+    .info-box strong {
+      display: block;
+      color: var(--text);
+      margin-bottom: 0.3rem;
+    }
+
+    .formula {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: #0369a1;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      font-size: 0.92rem;
+      margin: 0.25rem 0;
+    }
+
+    .note {
+      background: var(--warn-bg);
+      border-left: 4px solid var(--warn);
+      padding: 0.9rem 1.1rem;
+      border-radius: 8px;
+      margin: 1rem 0;
+      font-size: 0.95rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0;
+      font-size: 0.92rem;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.65rem 0.75rem;
+      text-align: left;
+    }
+
+    th {
+      background: var(--surface-soft);
+      font-weight: 600;
+    }
+
+    .spectrum-bar {
+      height: 22px;
+      border-radius: 8px;
+      background: linear-gradient(90deg, #7e22ce 0%, #2563eb 22%, #16a34a 45%, #eab308 65%, #f97316 82%, #dc2626 100%);
+      margin: 0.75rem 0 0.35rem;
+      border: 1px solid var(--border);
+    }
+
+    .spectrum-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 1rem;
+    }
+
+    /* Etkileşimli Hesaplayıcı */
+    .sim-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      margin: 1.25rem 0;
+    }
+
+    .sim-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      align-items: center;
+    }
+
+    .slider-group label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+    }
+
+    .slider-group input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .sim-result {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+      text-align: center;
+    }
+
+    .sim-result .val {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .sim-result .sub {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 0.25rem;
+    }
+
+    /* Yazılı Sınav Soruları Akordeon */
+    .exam-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .toggle-all-btn {
+      padding: 0.5rem 0.95rem;
+      border-radius: 8px;
+      border: 1px solid var(--accent);
+      background: var(--surface);
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .toggle-all-btn:hover {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .qa-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 0.75rem;
+      overflow: hidden;
+      background: var(--surface);
+    }
+
+    .qa-question {
+      width: 100%;
+      text-align: left;
+      background: var(--surface);
+      border: none;
+      padding: 1rem 1.15rem;
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      transition: background 0.15s ease;
+    }
+
+    .qa-question:hover {
+      background: var(--surface-soft);
+    }
+
+    .qa-icon {
+      color: var(--accent);
+      font-size: 1.1rem;
+      flex-shrink: 0;
+      transition: transform 0.2s ease;
+    }
+
+    .qa-item.open .qa-icon {
+      transform: rotate(180deg);
+    }
+
+    .qa-answer {
+      display: none;
+      padding: 0.95rem 1.15rem;
+      background: var(--success-bg);
+      border-top: 1px solid #bbf7d0;
+      color: #14532d;
+      font-size: 0.95rem;
+    }
+
+    .qa-item.open .qa-answer {
+      display: block;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: 2rem;
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="topbar">
+    <div class="topbar-inner">
+      <a class="back-link" href="index.html">&larr; Ana Sayfaya Dön (hdeger.com.tr)</a>
+      <span class="unit-badge">2. Öğrenme Birimi &bull; Aydınlatma ve Kontrolü (11-12)</span>
+    </div>
+  </nav>
+
+  <div class="container">
+    <header class="hero">
+      <h1>2. Ünite: Işık ve Görme Olayı</h1>
+      <p>Elektromanyetik spektrum, fotometrik büyüklükler ve yasalar, ışık üretiminin temelleri, fizyolojik optik esaslar ve aydınlatma ölçü aletleri.</p>
+      <div class="toc">
+        <a href="#bolum-0">Elektromanyetik Spektrum</a>
+        <a href="#bolum-1">2.1 Fotometrik Büyüklükler</a>
+        <a href="#bolum-yasalar">Fotometrik Yasalar</a>
+        <a href="#bolum-2">2.2 Işık Üretimi</a>
+        <a href="#bolum-3">2.3 Fizyolojik Optik</a>
+        <a href="#bolum-olcum">Ölçü Aletleri</a>
+        <a href="#yazili-sorular">Yazılı Sınav Soruları</a>
+      </div>
+    </header>
+
+    <!-- GİRİŞ VE SPEKTRUM -->
+    <section class="card" id="bolum-0">
+      <h2>Işık, Görme ve Elektromanyetik Spektrum</h2>
+      <p><strong>Işık:</strong> Kaynağından çıktıktan sonra cisimlere çarparak cisimlerin görülmesini ve renklerinin ayırt edilmesini sağlayan elektromanyetik enerji türüdür. Görsel algılamanın üç ögesi <strong>ışık, nesne ve göz</strong>dür. İnsanın çevreyi algılamasında görme duyusu %90 oranında etkilidir.</p>
+      <p><strong>Elektromanyetik Spektrum (Tayf):</strong> Radyo dalgalarından gama ışınlarına kadar tüm elektromanyetik ışınımların dalga boylarına veya frekanslarına göre sıralandığı ölçüttür. İnsan gözü yalnızca <strong>görünür ışık</strong> aralığını (yaklaşık <strong>390 – 750 nm</strong>) algılayabilir.</p>
+
+      <div class="spectrum-bar" aria-label="Görünür ışık spektrumu"></div>
+      <div class="spectrum-labels">
+        <span>Mor (400 nm)</span>
+        <span>Mavi (470 nm)</span>
+        <span>Yeşil (530 nm)</span>
+        <span>Sarı (580 nm)</span>
+        <span>Turuncu (610 nm)</span>
+        <span>Kırmızı (700 nm)</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="info-box">
+          <strong>Işık Hızı ve Dalga Boyu</strong>
+          <span class="formula">c = &lambda; &middot; f</span><br />
+          c = 3 &times; 10⁸ m/s (ışık hızı). Frekans (f) arttıkça dalga boyu (&lambda;) kısalır ve ışık enerjisi artar.
+        </div>
+        <div class="info-box">
+          <strong>Foton Enerjisi</strong>
+          <span class="formula">E = h &middot; f = h &middot; (c / &lambda;)</span><br />
+          h = 6,626 &times; 10⁻³⁴ J&middot;s (Planck sabiti). Mor ışığın frekansı ve enerjisi kırmızı ışıktan büyüktür.
+        </div>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Işık Rengi</th>
+            <th>Dalga Boyu (&lambda;) Aralığı</th>
+            <th>Frekans (f) Aralığı</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Kırmızı</strong></td><td>635 – 700 nm</td><td>430 – 480 THz</td></tr>
+          <tr><td><strong>Turuncu</strong></td><td>590 – 635 nm</td><td>480 – 510 THz</td></tr>
+          <tr><td><strong>Sarı</strong></td><td>560 – 590 nm</td><td>510 – 540 THz</td></tr>
+          <tr><td><strong>Yeşil</strong></td><td>490 – 560 nm</td><td>540 – 610 THz</td></tr>
+          <tr><td><strong>Mavi</strong></td><td>450 – 490 nm</td><td>610 – 670 THz</td></tr>
+          <tr><td><strong>Mor</strong></td><td>400 – 450 nm</td><td>670 – 750 THz</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 2.1 FOTOMETRİK BÜYÜKLÜKLER -->
+    <section class="card" id="bolum-1">
+      <h2>2.1. Fotometrik Büyüklükler</h2>
+      <p>Işığın algılanması sonucu ışıksal büyüklüklerin incelenmesine <strong>fotometri</strong> denir. Başlıca fotometrik büyüklükler şunlardır:</p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Büyüklük</th>
+            <th>Sembol</th>
+            <th>Birim</th>
+            <th>Formül / Kısa Açıklama</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Işık Akısı</strong></td>
+            <td>&Phi;</td>
+            <td>Lümen (lm)</td>
+            <td><span class="formula">&Phi; = 4&pi; &middot; I</span> — Kaynağın her yöne yaydığı toplam ışık miktarı.</td>
+          </tr>
+          <tr>
+            <td><strong>Uzay (Katı) Açı</strong></td>
+            <td>&Omega;</td>
+            <td>Steradyan (sr)</td>
+            <td><span class="formula">&Omega; = A / R²</span> — Koni veya piramit şeklindeki uzay parçası.</td>
+          </tr>
+          <tr>
+            <td><strong>Işık Şiddeti</strong></td>
+            <td>I</td>
+            <td>Kandela (cd)</td>
+            <td><span class="formula">I = &Phi; / &Omega;</span> — Belirli doğrultuda birim uzay açıdan çıkan ışık.</td>
+          </tr>
+          <tr>
+            <td><strong>Aydınlık Şiddeti</strong></td>
+            <td>E</td>
+            <td>Lüks (lx)</td>
+            <td><span class="formula">E = &Phi; / A</span> — 1 m² yüzeye düşen ışık akısı (1 lm/m² = 1 lx).</td>
+          </tr>
+          <tr>
+            <td><strong>Parıltı (Işıklılık)</strong></td>
+            <td>L</td>
+            <td>cd/m², nit, asb</td>
+            <td><span class="formula">L = I / A</span> — Yüzeyin birim alanından göze yansıyan ışık şiddeti.</td>
+          </tr>
+          <tr>
+            <td><strong>Işık Miktarı</strong></td>
+            <td>Q</td>
+            <td>lm&middot;h</td>
+            <td><span class="formula">Q = &Phi; &middot; t</span> — Belirli sürede kaynaktan çıkan toplam ışık akısı.</td>
+          </tr>
+          <tr>
+            <td><strong>Etkinlik Faktörü</strong></td>
+            <td>&eta; (EF)</td>
+            <td>lm/W</td>
+            <td><span class="formula">&eta; = &Phi; / P</span> — Işık kaynağının elektriksel verim performansı.</td>
+          </tr>
+          <tr>
+            <td><strong>Renksel Geri Verim</strong></td>
+            <td>CRI (Ra)</td>
+            <td>Birimsiz (0-100)</td>
+            <td>Renklerin gün ışığına yakınlık derecesi (100 en iyi).</td>
+          </tr>
+          <tr>
+            <td><strong>Düzgünlük Faktörü</strong></td>
+            <td>DF</td>
+            <td>Birimsiz</td>
+            <td>En karanlık nokta / Ortalama aydınlık düzeyi (DF &ge; 0,8 olmalı).</td>
+          </tr>
+          <tr>
+            <td><strong>Yansıtma Faktörü</strong></td>
+            <td>&rho;</td>
+            <td>%</td>
+            <td>Yansıyan ışık / Gelen ışık. (Siyah %5, Beyaz %80, Ayna %90).</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>Ömür Kavramları</h3>
+      <ul>
+        <li><strong>Ekonomik Ömür (N<sub>eco</sub>):</strong> 100 saat kullanımdan sonra toplam ışık akısının yaklaşık <strong>%30 ve üzeri</strong> değer kaybetmesi için geçen süredir.</li>
+        <li><strong>Ortalama Ömür (N<sub>ort</sub>):</strong> Normal şartlarda lambaların <strong>%50'sinin</strong> kullanılamaz hâle gelmesi için geçen süredir.</li>
+        <li><strong>Nominal Kullanım Ömrü (N<sub>use</sub>):</strong> Normal şartlarda lambaların <strong>tamamının</strong> kullanılamaz hâle gelmesi için geçen süredir.</li>
+      </ul>
+    </section>
+
+    <!-- FOTOMETRİK YASALAR VE ETKİLEŞİMLİ HESAPLAYICI -->
+    <section class="card" id="bolum-yasalar">
+      <h2>Fotometrik Yasalar ve Etkileşimli Hesaplayıcı</h2>
+      <div class="grid-2">
+        <div class="info-box">
+          <strong>1. Kosinüs Yasası</strong>
+          Işık yüzeye ne kadar dik gelirse aydınlık şiddeti o kadar yüksek olur:<br />
+          <span class="formula">E<sub>x</sub> = (I<sub>&theta;</sub> &middot; cos&theta;) / r²</span>
+        </div>
+        <div class="info-box">
+          <strong>2. Uzaklıkların Karesi ile Ters Orantı Yasası</strong>
+          Düzlemdeki aydınlık düzeyi, kaynağa olan uzaklığın karesiyle ters orantılıdır:<br />
+          <span class="formula">E = I / r²</span> (Mesafe 2 katına çıkarsa aydınlık 1/4'üne düşer.)
+        </div>
+        <div class="info-box">
+          <strong>3. Lambert Yasası</strong>
+          Her doğrultuda sabit parıltı yayan ideal mat (dağıtıcı) yüzeyler için:<br />
+          <span class="formula">&Phi; = &pi; &middot; L &middot; A</span>
+        </div>
+        <div class="info-box">
+          <strong>4. Talbot (Işığı Zayıflatma) Yasası</strong>
+          Periyodik değişen parıltının gözde sabit bir parıltı gibi algılandığı kritik titreme frekansı esasına dayanır.
+        </div>
+      </div>
+
+      <div class="sim-box">
+        <strong style="display:block; margin-bottom:0.75rem; color:var(--accent);">Etkileşimli Aydınlık Şiddeti Hesaplayıcısı (Kosinüs ve Mesafe Yasası)</strong>
+        <div class="sim-grid">
+          <div>
+            <div class="slider-group" style="margin-bottom:0.8rem;">
+              <label>Işık Şiddeti (I): <span id="valI">1000 cd</span></label>
+              <input type="range" id="rngI" min="100" max="6000" step="100" value="1000" />
+            </div>
+            <div class="slider-group" style="margin-bottom:0.8rem;">
+              <label>Uzaklık (r): <span id="valR">2.0 m</span></label>
+              <input type="range" id="rngR" min="0.5" max="10" step="0.5" value="2" />
+            </div>
+            <div class="slider-group">
+              <label>Geliş Açısı (&theta;): <span id="valA">0°</span></label>
+              <input type="range" id="rngA" min="0" max="85" step="5" value="0" />
+            </div>
+          </div>
+          <div class="sim-result">
+            <div style="font-size:0.85rem; color:var(--muted);">Hesaplanan Aydınlık Şiddeti (E)</div>
+            <div class="val" id="resE">250.00 lx</div>
+            <div class="sub" id="resDetail">E = (1000 &times; cos 0°) / 2²</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2.2 IŞIK ÜRETİMİNİN TEMELLERİ -->
+    <section class="card" id="bolum-2">
+      <h2>2.2. Işık Üretiminin Temelleri</h2>
+      <div class="grid-2">
+        <div class="info-box">
+          <strong>1. Termik Işık Üretimi</strong>
+          Katı veya sıvıların yüksek sıcaklıkta kızgınlaştırılarak akkor hâle gelmesiyle ışık yaymasıdır (Akkor flamanlı ve halojen lambalar). Spektrumu süreklidir, CRI değeri çok yüksektir.
+        </div>
+        <div class="info-box">
+          <strong>2. Deşarja Dayanan (Lüminesan) Üretim</strong>
+          İki elektrot arasındaki gazın elektrik akımı ile uyarılıp ışıma yapmasıdır (Floresan, cıva ve sodyum buharlı lambalar). Spektrumu sürekli değildir.
+        </div>
+        <div class="info-box">
+          <strong>3. Endüksiyon Yoluyla Üretim</strong>
+          Tüp içindeki gazın elektromanyetik alan yardımıyla iyonize edilerek ışıma oluşturmasıdır.
+        </div>
+        <div class="info-box">
+          <strong>4. Elektrolüminesan Işık Üretimi</strong>
+          Elektrik enerjisinin P-N yarı iletken birleşiminde doğrudan fotona (ışığa) dönüştürülmesidir (Tüm LED lambalar). Çok az ısı yayar, verimi yüksektir.
+        </div>
+      </div>
+    </section>
+
+    <!-- 2.3 FİZYOLOJİK OPTİK ESASLAR -->
+    <section class="card" id="bolum-3">
+      <h2>2.3. Fizyolojik Optik Esaslar</h2>
+      <ul>
+        <li><strong>Gözün Eşik Değerleri:</strong> Görme; <em>gece (skotopik)</em>, <em>karma</em>, <em>gündüz (fotopik)</em> ve <em>kamaşma</em> görüşü olmak üzere dört çeşittir. Gece görmesinde renkler algılanmaz.</li>
+        <li><strong>Adaptasyon:</strong> Gözün farklı aydınlık düzeylerine uyum sağlama yeteneğidir. <strong>Aydınlık adaptasyonu</strong> çok hızlı (salise düzeyinde), <strong>karanlık adaptasyonu</strong> ise yavaştır (tam uyum yaklaşık 1 saat sürer).</li>
+        <li><strong>Kontrast Duyarlılığı:</strong> Nesnenin arka plandan (fondan) aydınlık-karanlık farkıyla ayırt edilebilmesidir (<span class="formula">C = &Delta;L / L</span>).</li>
+        <li><strong>Kamaşma:</strong> Yüksek parıltı (10⁴ cd/m² üzeri) veya aşırı parıltı farkı nedeniyle gözün geçici olarak göremez hâle gelmesidir. <em>Direkt</em> (kaynağa doğrudan bakma) ve <em>endirekt</em> (yansıma) olarak ikiye ayrılır.</li>
+        <li><strong>Kritik Titreme Frekansı ve Stroboskopik Etki:</strong> Kesikli ışıkta dönen cisimlerin duruyormuş veya yavaş hareket ediyormuş gibi görünmesi yanılmasına <strong>stroboskopik etki</strong> denir (özellikle floresan lambalarda görülür).</li>
+        <li><strong>Gölgeler ve Renk:</strong> Noktasal ışık kaynakları keskin (karanlık) gölge, geniş yüzeyli kaynaklar ise yarı gölge oluşturur. Bir nesnenin gerçek rengi gün ışığında görünen rengidir.</li>
+      </ul>
+    </section>
+
+    <!-- ÖLÇÜ ALETLERİ -->
+    <section class="card" id="bolum-olcum">
+      <h2>Aydınlatmada Kullanılan Başlıca Ölçü Aletleri</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Ölçü Aleti</th>
+            <th>Ölçtüğü Büyüklük</th>
+            <th>Kısa Özellik / Kullanım Alanı</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Lüksmetre</strong></td>
+            <td>Aydınlık şiddeti (lx / fc)</td>
+            <td>Ortam aydınlatmasının yeterli olup olmadığını ölçer (1 fc &approx; 10,764 lx).</td>
+          </tr>
+          <tr>
+            <td><strong>Ulbricht (Entegre) Küresi</strong></td>
+            <td>Işık akısı (lm), CRI, RS</td>
+            <td>Spektroradyometre başlığı ile laboratuvar ortamında toplam ışık akısını ölçer.</td>
+          </tr>
+          <tr>
+            <td><strong>Gonyofotometre</strong></td>
+            <td>Işık şiddeti &amp; dağılım eğrisi</td>
+            <td>Işık kaynağını 360° döndürerek abak üzerinde ışık dağılım eğrisini çıkarır.</td>
+          </tr>
+          <tr>
+            <td><strong>Pozometre / Flaşmetre</strong></td>
+            <td>Işık miktarı (Q)</td>
+            <td>Daha çok fotoğrafçılıkta gelen veya yansıyan ışık miktarını ölçer.</td>
+          </tr>
+          <tr>
+            <td><strong>Lüminansmetre</strong></td>
+            <td>Parıltı (cd/m²)</td>
+            <td>Yüzey parıltısını ölçer; özellikle tünel girişlerinde kullanılır.</td>
+          </tr>
+          <tr>
+            <td><strong>Kolorimetre (Renk Ölçer)</strong></td>
+            <td>Renk sıcaklığı / Renk</td>
+            <td>Renklerin sayısal karşılığını ölçerek kalite kontrolde öznelliği kaldırır.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- YAZILI SINAV SORULARI -->
+    <section class="card" id="yazili-sorular">
+      <div class="exam-header">
+        <h2 style="margin-bottom:0; border:none; padding:0;">Yazılı Sınavda Kullanılabilecek Sorular</h2>
+        <button class="toggle-all-btn" id="toggleAllBtn">Tüm Cevapları Göster</button>
+      </div>
+      <p style="color:var(--muted); margin-bottom:1rem;">Doğru cevabı görmek için ilgili sorunun üzerine tıklayın.</p>
+      <div id="qaList"></div>
+    </section>
+
+    <footer>
+      <p>&copy; 2026 hdeger.com.tr &bull; Elektrik-Elektronik Teknolojisi Alanı</p>
+    </footer>
+  </div>
+
+  <script>
+    // Etkileşimli Fotometrik Hesaplayıcı
+    const rngI = document.getElementById("rngI");
+    const rngR = document.getElementById("rngR");
+    const rngA = document.getElementById("rngA");
+
+    function hesaplaE() {
+      const I = parseFloat(rngI.value);
+      const r = parseFloat(rngR.value);
+      const deg = parseFloat(rngA.value);
+      const rad = (deg * Math.PI) / 180;
+      const E = (I * Math.cos(rad)) / (r * r);
+
+      document.getElementById("valI").textContent = `${I} cd`;
+      document.getElementById("valR").textContent = `${r.toFixed(1)} m`;
+      document.getElementById("valA").textContent = `${deg}°`;
+      document.getElementById("resE").textContent = `${E.toFixed(2)} lx`;
+      document.getElementById("resDetail").textContent = `E = (${I} × cos ${deg}°) / ${r}²`;
+    }
+
+    [rngI, rngR, rngA].forEach(el => el.addEventListener("input", hesaplaE));
+    hesaplaE();
+
+    // Yazılı sınav soruları
+    const sorular = [
+      {
+        s: "1. Görsel algılamanın üç temel ögesi nelerdir?",
+        c: "Işık, nesne ve gözdür."
+      },
+      {
+        s: "2. İnsan gözünün algılayabildiği görünür ışık dalga boyu aralığı nedir? Kırmızı ve mor ışıktan hangisinin enerjisi daha yüksektir?",
+        c: "Görünür ışık aralığı yaklaşık <strong>390 – 750 nm</strong> (400 – 700 nm) arasındadır. Frekansı daha yüksek, dalga boyu daha kısa olan <strong>mor ışığın</strong> enerjisi kırmızı ışıktan daha yüksektir."
+      },
+      {
+        s: "3. Işık akısı (Φ), ışık şiddeti (I) ve aydınlık şiddeti (E) kavramlarının birimlerini yazınız.",
+        c: "Işık akısı (&Phi;): <strong>Lümen (lm)</strong><br>Işık şiddeti (I): <strong>Kandela (cd)</strong><br>Aydınlık şiddeti (E): <strong>Lüks (lx)</strong>"
+      },
+      {
+        s: "4. Etkinlik faktörü (ışıksal verim) nedir? Formülünü ve birimini yazınız.",
+        c: "Bir ışık kaynağından çıkan toplam ışık akısının, kaynağın elektriksel gücüne oranıdır. Formülü: <strong>&eta; = &Phi; / P</strong>, birimi <strong>lm/W</strong> (lümen/Watt) şeklindedir."
+      },
+      {
+        s: "5. 100 cd ışık şiddetine sahip bir kaynağın 1 m ve 2 m uzaklıktaki dik düzlemlerde oluşturduğu aydınlık şiddetlerini hesaplayınız.",
+        c: "Uzaklıkların karesi yasasına göre (E = I / r²):<br>1 m uzaklıkta: E₁ = 100 / 1² = <strong>100 lx</strong><br>2 m uzaklıkta: E₂ = 100 / 2² = 100 / 4 = <strong>25 lx</strong>"
+      },
+      {
+        s: "6. 8 W gücünde ve 470 lümen ışık akısına sahip bir LED lambanın etkinlik faktörünü hesaplayınız.",
+        c: "&eta; = &Phi; / P = 470 / 8 = <strong>58,75 lm/W</strong> (yaklaşık 59 lm/W)."
+      },
+      {
+        s: "7. Düzgünlük faktörü (DF) nedir ve idealde en az kaç olmalıdır?",
+        c: "Aydınlatılan bir bölgenin en karanlık noktasındaki aydınlık düzeyinin, bölgenin ortalama aydınlık düzeyine oranıdır. Birimsizdir ve idealde <strong>DF &ge; 0,8</strong> olmalıdır."
+      },
+      {
+        s: "8. Yansıtma faktörü (ρ) neye bağlıdır? Beyaz ve siyah yüzeylerin yansıtma oranlarını karşılaştırınız.",
+        c: "Yüzeyin rengine ve dokusuna bağlıdır. Açık renkler ışığı daha fazla yansıtır (beyaz ~%80), koyu renkler ışığı daha fazla emer (siyah ~%5)."
+      },
+      {
+        s: "9. Lambalarda ekonomik ömür ile ortalama ömür arasındaki fark nedir?",
+        c: "<strong>Ekonomik ömür:</strong> Toplam ışık akısının yaklaşık %30 ve üzeri değer kaybetmesi için geçen süredir.<br><strong>Ortalama ömür:</strong> Normal şartlarda lambaların %50'sinin kullanılamaz hâle gelmesi için geçen süredir."
+      },
+      {
+        s: "10. Fotometrik Kosinüs Yasası neyi ifade eder? Formülünü yazınız.",
+        c: "Bir yüzeye gelen ışığın oluşturduğu aydınlık şiddetinin, ışığın yüzeye geliş açısına bağlı olduğunu ifade eder; ışık yüzeye ne kadar dik gelirse aydınlık o kadar fazla olur. Formülü: <strong>E<sub>x</sub> = (I<sub>&theta;</sub> &middot; cos&theta;) / r²</strong>"
+      },
+      {
+        s: "11. Işık üretim yöntemleri kaça ayrılır? LED lambalar hangi yöntemle ışık üretir?",
+        c: "Dörde ayrılır: Termik, deşarja dayanan (lüminesan), endüksiyon ve elektrolüminesan ışık üretimi. <strong>LED lambalar elektrolüminesan</strong> yöntemle elektrik enerjisini doğrudan ışığa dönüştürür."
+      },
+      {
+        s: "12. Gözün aydınlık adaptasyonu ile karanlık adaptasyonu arasındaki fark nedir?",
+        c: "Karanlıktan aydınlığa geçişte (<strong>aydınlık adaptasyonu</strong>) göz çok hızlı (salise düzeyinde) uyum sağlar. Aydınlıktan karanlığa geçişte (<strong>karanlık adaptasyonu</strong>) ise uyum çok yavaştır ve tam adaptasyon yaklaşık 1 saat sürer."
+      },
+      {
+        s: "13. Kamaşma nedir? Direkt ve endirekt kamaşmaya birer örnek veriniz.",
+        c: "Gözün aşırı parıltı veya parıltı farkı nedeniyle nesneleri geçici olarak göremez hâle gelmesidir. Güneşe veya çıplak lambaya doğrudan bakmak <strong>direkt kamaşma</strong>, parlak bir zeminden yansıyan ışığın gözü alması <strong>endirekt kamaşma</strong>dır."
+      },
+      {
+        s: "14. Stroboskopik etki nedir ve en sık hangi lambalarda görülür?",
+        c: "Kesikli ışıkta dönen cisimlerin duruyormuş veya gerçek hızından daha yavaş hareket ediyormuş gibi algılanması göz yanılmasıdır. En sık <strong>floresan lambalarda</strong> görülür."
+      },
+      {
+        s: "15. Aydınlık şiddeti, ışık akısı, ışık dağılım eğrisi ve parıltı hangi ölçü aletleriyle ölçülür?",
+        c: "Aydınlık şiddeti: <strong>Lüksmetre</strong><br>Işık akısı: <strong>Ulbricht (Entegre) Küresi / Spektroradyometre</strong><br>Işık dağılım eğrisi: <strong>Gonyofotometre</strong><br>Parıltı: <strong>Lüminansmetre</strong>"
+      }
+    ];
+
+    const qaList = document.getElementById("qaList");
+    qaList.innerHTML = sorular.map((item, idx) => `
+      <div class="qa-item" id="qa-${idx}">
+        <button class="qa-question" type="button" aria-expanded="false">
+          <span>${item.s}</span>
+          <span class="qa-icon">&#9662;</span>
+        </button>
+        <div class="qa-answer">${item.c}</div>
+      </div>
+    `).join("");
+
+    qaList.querySelectorAll(".qa-question").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const parent = btn.parentElement;
+        const isOpen = parent.classList.toggle("open");
+        btn.setAttribute("aria-expanded", isOpen);
+      });
+    });
+
+    const toggleAllBtn = document.getElementById("toggleAllBtn");
+    let hepsiAcik = false;
+    toggleAllBtn.addEventListener("click", () => {
+      hepsiAcik = !hepsiAcik;
+      qaList.querySelectorAll(".qa-item").forEach(item => {
+        item.classList.toggle("open", hepsiAcik);
+        item.querySelector(".qa-question").setAttribute("aria-expanded", hepsiAcik);
+      });
+      toggleAllBtn.textContent = hepsiAcik ? "Tüm Cevapları Gizle" : "Tüm Cevapları Göster";
+    });
+  </script>
+</body>
+</html>
