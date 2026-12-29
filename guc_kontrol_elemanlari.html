@@ -1,0 +1,2117 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Güç Yarıiletkenleri: Kartta Tanıma &amp; Ölçüm Atölyesi (MOSFET · IGBT · SCR · TRIAC)</title>
+  <style>
+    /* ==========================================================================
+       TEMEL DEĞİŞKENLER VE FERAH BEYAZ TEMA
+       ========================================================================== */
+    :root {
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+
+      --text-main: #0f172a;
+      --text-sec: #475569;
+      --text-muted: #64748b;
+
+      --blue: #2563eb;
+      --blue-bg: #eff6ff;
+      --blue-bd: #bfdbfe;
+
+      --indigo: #4f46e5;
+      --indigo-bg: #eef2ff;
+      --indigo-bd: #c7d2fe;
+
+      --orange: #ea580c;
+      --orange-bg: #fff7ed;
+      --orange-bd: #fed7aa;
+
+      --teal: #0d9488;
+      --teal-bg: #f0fdfa;
+      --teal-bd: #99f6e4;
+
+      --green: #16a34a;
+      --green-bg: #f0fdf4;
+      --green-bd: #bbf7d0;
+
+      --red: #dc2626;
+      --red-bg: #fef2f2;
+      --red-bd: #fecaca;
+
+      --amber: #d97706;
+      --amber-bg: #fffbeb;
+      --amber-bd: #fde68a;
+
+      --r-sm: 8px;
+      --r-md: 12px;
+      --r-lg: 16px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 18px 16px 56px;
+    }
+
+    /* ==========================================================================
+       ÜST BAŞLIK (HEADER)
+       ========================================================================== */
+    header {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      padding: 22px 24px 18px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .header-title h1 {
+      font-size: clamp(1.3rem, 2.3vw, 1.7rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+    }
+
+    .header-title p {
+      font-size: 0.94rem;
+      color: var(--text-sec);
+      margin-top: 4px;
+    }
+
+    .concept-strip {
+      margin-top: 14px;
+      padding: 10px 14px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--blue);
+      border-radius: var(--r-sm);
+      font-size: 0.85rem;
+      color: var(--text-sec);
+    }
+
+    .concept-strip strong { color: var(--text-main); }
+
+    /* ==========================================================================
+       ORTAK BUTON VE KART BİLEŞENLERİ
+       ========================================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: var(--r-sm);
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text-main);
+      font-size: 0.87rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+    .btn:hover:not(:disabled) { background: var(--bg-subtle); border-color: #94a3b8; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: #1d4ed8; border-color: #1d4ed8; }
+    .btn-indigo { background: var(--indigo); border-color: var(--indigo); color: #fff; }
+    .btn-indigo:hover:not(:disabled) { background: #4338ca; }
+    .btn-orange { background: var(--orange); border-color: var(--orange); color: #fff; }
+    .btn-orange:hover:not(:disabled) { background: #c2410c; }
+    .btn-teal { background: var(--teal); border-color: var(--teal); color: #fff; }
+    .btn-teal:hover:not(:disabled) { background: #0f766e; }
+    .btn-green { background: var(--green); border-color: var(--green); color: #fff; }
+    .btn-green:hover:not(:disabled) { background: #15803d; }
+    .btn-red-outline { background: var(--red-bg); border-color: var(--red-bd); color: var(--red); }
+    .btn-red-outline:hover:not(:disabled) { background: #fee2e2; }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      padding: 20px 22px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-head h2 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+    }
+    .badge-blue { background: var(--blue-bg); color: var(--blue); border: 1px solid var(--blue-bd); }
+    .badge-indigo { background: var(--indigo-bg); color: var(--indigo); border: 1px solid var(--indigo-bd); }
+    .badge-orange { background: var(--orange-bg); color: var(--orange); border: 1px solid var(--orange-bd); }
+    .badge-teal { background: var(--teal-bg); color: var(--teal); border: 1px solid var(--teal-bd); }
+
+    /* ==========================================================================
+       BÖLÜM 1: KART ÜZERİNDE TANIMA
+       ========================================================================== */
+    .sub-heading {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin: 18px 0 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sub-heading:first-child { margin-top: 0; }
+
+    .code-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .code-card {
+      background: #fcfdff;
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--blue);
+      border-radius: var(--r-md);
+      padding: 13px;
+    }
+    .code-card.c-mosfet { border-top-color: var(--blue); }
+    .code-card.c-igbt { border-top-color: var(--indigo); }
+    .code-card.c-scr { border-top-color: var(--orange); }
+    .code-card.c-triac { border-top-color: var(--teal); }
+
+    .code-card h4 { font-size: 0.94rem; font-weight: 800; margin-bottom: 6px; }
+    .code-card p { font-size: 0.82rem; color: var(--text-sec); margin-bottom: 5px; }
+    .code-pill {
+      display: inline-block;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 1px 6px;
+      font-family: Consolas, "SFMono-Regular", monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin: 2px 2px 2px 0;
+    }
+
+    /* Karşılaştırma Tablosu */
+    .table-wrap { overflow-x: auto; margin-top: 8px; }
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      min-width: 720px;
+    }
+    .compare-table th, .compare-table td {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+    .compare-table th {
+      background: var(--bg-subtle);
+      font-weight: 800;
+      color: var(--text-main);
+      font-size: 0.8rem;
+    }
+    .compare-table td { color: var(--text-sec); }
+    .compare-table strong { color: var(--text-main); }
+
+    /* İnteraktif Kart Dedektifi */
+    .detective-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--r-md);
+      padding: 16px;
+      margin-top: 10px;
+    }
+    .clue-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .clue-btn {
+      text-align: left;
+      padding: 12px 14px;
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: var(--r-sm);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-size: 0.85rem;
+      color: var(--text-main);
+      font-weight: 600;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .clue-btn:hover { border-color: var(--blue); background: var(--blue-bg); }
+    .clue-btn.selected { border-color: var(--blue); background: var(--blue-bg); box-shadow: 0 0 0 2px rgba(37,99,235,0.16); }
+    .clue-icon { font-size: 1.2rem; line-height: 1.2; flex-shrink: 0; }
+
+    .detective-result {
+      margin-top: 14px;
+      padding: 14px 16px;
+      background: #ffffff;
+      border: 1.5px solid var(--blue-bd);
+      border-radius: var(--r-sm);
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .detective-result.show { display: flex; }
+    .detective-result-text h4 { font-size: 0.96rem; font-weight: 800; margin-bottom: 4px; }
+    .detective-result-text p { font-size: 0.85rem; color: var(--text-sec); }
+
+    /* ==========================================================================
+       BÖLÜM 2: 4 SEKMELİ ÖLÇÜM ATÖLYESİ
+       ========================================================================== */
+    .tabs-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      border: 2px solid var(--border);
+      background: #ffffff;
+      border-radius: var(--r-md);
+      padding: 13px 12px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.18s ease;
+      box-shadow: var(--shadow);
+    }
+    .tab-btn .t-name { display: block; font-size: 1rem; font-weight: 900; color: var(--text-main); }
+    .tab-btn .t-sub { display: block; font-size: 0.76rem; font-weight: 600; color: var(--text-muted); margin-top: 2px; }
+
+    .tab-btn[data-tab="mosfet"].active { border-color: var(--blue); background: var(--blue-bg); }
+    .tab-btn[data-tab="mosfet"].active .t-name { color: var(--blue); }
+
+    .tab-btn[data-tab="igbt"].active { border-color: var(--indigo); background: var(--indigo-bg); }
+    .tab-btn[data-tab="igbt"].active .t-name { color: var(--indigo); }
+
+    .tab-btn[data-tab="scr"].active { border-color: var(--orange); background: var(--orange-bg); }
+    .tab-btn[data-tab="scr"].active .t-name { color: var(--orange); }
+
+    .tab-btn[data-tab="triac"].active { border-color: var(--teal); background: var(--teal-bg); }
+    .tab-btn[data-tab="triac"].active .t-name { color: var(--teal); }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Sekme İçi: Önce Öğrenelim */
+    .learn-grid {
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .learn-box {
+      background: #fcfdff;
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      padding: 15px;
+    }
+    .learn-box h3 { font-size: 0.94rem; font-weight: 800; margin-bottom: 10px; }
+    .learn-box ol, .learn-box ul { padding-left: 18px; font-size: 0.85rem; color: var(--text-sec); display: flex; flex-direction: column; gap: 5px; }
+    .learn-box strong { color: var(--text-main); }
+
+    .svg-pair {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 8px 0;
+    }
+    .warn-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-bd);
+      border-radius: var(--r-sm);
+      font-size: 0.83rem;
+      color: #92400e;
+    }
+    .warn-box strong { color: #78350f; }
+
+    /* Mod Seçici (Pratik Yap / Kendi Elemanımı Ölçüyorum) */
+    .submode-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg-subtle);
+      padding: 10px 12px;
+      border-radius: var(--r-md);
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    .submode-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .submode-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      padding: 8px 14px;
+      border-radius: var(--r-sm);
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-sec);
+      cursor: pointer;
+    }
+    .submode-btn.active {
+      background: #ffffff;
+      color: var(--text-main);
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow);
+    }
+
+    .scenario-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .scenario-wrap select {
+      padding: 8px 12px;
+      border-radius: var(--r-sm);
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    /* Simülasyon Çalışma Masası */
+    .bench-grid {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 16px;
+      align-items: start;
+    }
+    .bench-panel {
+      background: #fcfdff;
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      padding: 15px;
+    }
+    .bench-panel h4 {
+      font-size: 0.92rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Dijital Multimetre LCD */
+    .lcd-box {
+      background: #dce7d8;
+      border: 2px solid #94a3b8;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-family: Consolas, "SFMono-Regular", monospace;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .lcd-meta { font-size: 0.75rem; font-weight: 700; color: #334155; }
+    .lcd-val { font-size: 1.45rem; font-weight: 900; color: #0f172a; }
+    .lcd-val.short { color: #b91c1c; }
+
+    /* Gate / Mühür Durum Rozeti */
+    .state-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      background: var(--bg-subtle);
+      color: var(--text-sec);
+      border: 1px solid var(--border-strong);
+    }
+    .state-pill.charged-pos { background: var(--green-bg); color: var(--green); border-color: var(--green-bd); }
+    .state-pill.charged-neg { background: var(--indigo-bg); color: var(--indigo); border-color: var(--indigo-bd); }
+    .state-pill.latched { background: var(--amber-bg); color: #b45309; border-color: var(--amber-bd); }
+
+    .action-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .action-grid .btn { font-size: 0.81rem; padding: 9px 10px; justify-content: flex-start; text-align: left; }
+
+    /* Kayıt Tablosu */
+    .log-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+    .log-tbl th, .log-tbl td {
+      padding: 7px 9px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    .log-tbl th { background: var(--bg-subtle); font-weight: 800; color: var(--text-sec); font-size: 0.76rem; }
+    .mono { font-family: Consolas, "SFMono-Regular", monospace; font-weight: 800; }
+
+    /* Karar / Teşhis Kutusu */
+    .verdict-box {
+      margin-top: 14px;
+      padding: 13px 15px;
+      border-radius: var(--r-sm);
+      border: 1.5px solid var(--border);
+      background: var(--bg-subtle);
+      font-size: 0.86rem;
+    }
+    .verdict-box.ok { background: var(--green-bg); border-color: var(--green-bd); color: #14532d; }
+    .verdict-box.fault { background: var(--red-bg); border-color: var(--red-bd); color: #991b1b; }
+    .verdict-box.warn { background: var(--amber-bg); border-color: var(--amber-bd); color: #92400e; }
+    .verdict-box h5 { font-size: 0.92rem; font-weight: 800; margin-bottom: 4px; }
+
+    /* Gizli Mod Tahmin Kutusu */
+    .mystery-box {
+      margin-top: 14px;
+      padding: 14px;
+      background: var(--amber-bg);
+      border: 1.5px solid var(--amber-bd);
+      border-radius: var(--r-sm);
+      display: none;
+    }
+    .mystery-box.show { display: block; }
+    .mystery-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+    .mystery-row select {
+      flex: 1; min-width: 190px; padding: 8px 10px; border-radius: var(--r-sm);
+      border: 1px solid var(--amber-bd); background: #fff; font-weight: 700; font-size: 0.85rem;
+    }
+    .mystery-fb { margin-top: 8px; font-size: 0.85rem; font-weight: 700; }
+
+    /* Manuel Test Formu */
+    .manual-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .manual-q {
+      background: #fcfdff;
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      padding: 12px;
+    }
+    .manual-q label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+    .manual-q select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    /* Harici Pil + Lamba Test Paneli */
+    .rig-box {
+      background: #ffffff;
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--r-md);
+      padding: 14px;
+      margin-top: 12px;
+    }
+    .rig-svg-wrap {
+      display: flex;
+      justify-content: center;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+    .rig-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* ==========================================================================
+       RESPONSIVE
+       ========================================================================== */
+    @media (max-width: 960px) {
+      .code-grid { grid-template-columns: repeat(2, 1fr); }
+      .learn-grid, .bench-grid, .clue-grid { grid-template-columns: 1fr; }
+      .tabs-bar { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 600px) {
+      .code-grid, .action-grid, .manual-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- ======================================================================
+         ÜST BAŞLIK (HEADER)
+         ====================================================================== -->
+    <header>
+      <div class="header-top">
+        <div class="header-title">
+          <h1>Güç Yarıiletkenleri: Kartta Tanıma &amp; Ölçüm Atölyesi</h1>
+          <p>MOSFET, IGBT, SCR ve TRIAC elemanlarını önce kart üzerinde teşhis et, sonra kendi sekmesinde adım adım test et.</p>
+        </div>
+        <a href="#olcum-atolyesi" class="btn btn-primary">Ölçüm Sekmelerine Geç ↓</a>
+      </div>
+      <div class="concept-strip">
+        <strong>Önemli Kavram Notu:</strong> <strong>SCR</strong> ve <strong>TRIAC</strong> <em>"Tristör (akım tetiklemeli)"</em> ailesindendir; <strong>MOSFET</strong> ve <strong>IGBT</strong> ise <em>"Yalıtılmış Kapılı Güç Transistörleri (gerilim tetiklemeli)"</em> sınıfındandır.
+      </div>
+    </header>
+
+    <!-- ======================================================================
+         BÖLÜM 1: ÖNCE KART ÜZERİNDE TANI (TİP TESPİTİ & DEDEKTİFLİK)
+         ====================================================================== -->
+    <section class="card" id="kartta-tani">
+      <div class="section-head">
+        <h2>🔍 Bölüm 1: Önce Kart Üzerinde Tanı (Tip Tespiti &amp; Dedektiflik)</h2>
+        <button class="btn" id="btnTogglePart1" onclick="togglePart1()">Bölümü Daralt ▲</button>
+      </div>
+
+      <div id="part1Body">
+        <!-- Adım 1 -->
+        <div class="sub-heading">1) Adım 1 — Önce Kodunu Oku ve Datasheet'e Bak (Altın Kural)</div>
+        <div class="code-grid">
+          <div class="code-card c-mosfet">
+            <h4><span class="badge badge-blue">MOSFET</span></h4>
+            <p><strong>Yaygın Kodlar:</strong><br>
+              <span class="code-pill">IRF...</span><span class="code-pill">IRFZ...</span><span class="code-pill">STP...</span><span class="code-pill">FQP...</span><span class="code-pill">2SK...</span><span class="code-pill">AO...</span><span class="code-pill">FQPF...</span>
+            </p>
+            <p><strong>PCB Baskısı:</strong> <span class="code-pill">Q</span> <span class="code-pill">M</span> <span class="code-pill">MOS</span> <span class="code-pill">VT</span></p>
+          </div>
+          <div class="code-card c-igbt">
+            <h4><span class="badge badge-indigo">IGBT</span></h4>
+            <p><strong>Yaygın Kodlar:</strong><br>
+              <span class="code-pill">FGH...</span><span class="code-pill">IKW...</span><span class="code-pill">IRG4...</span><span class="code-pill">HGTG...</span><span class="code-pill">FGA...</span><span class="code-pill">GT...</span><span class="code-pill">RJH...</span>
+            </p>
+            <p><strong>PCB Baskısı:</strong> <span class="code-pill">Q</span> <span class="code-pill">IGBT</span> <span class="code-pill">IG</span> <span class="code-pill">VT</span></p>
+          </div>
+          <div class="code-card c-scr">
+            <h4><span class="badge badge-orange">SCR (Tristör)</span></h4>
+            <p><strong>Yaygın Kodlar:</strong><br>
+              <span class="code-pill">BT151</span><span class="code-pill">BT152</span><span class="code-pill">TYN...</span><span class="code-pill">2P4M</span><span class="code-pill">MCR100</span><span class="code-pill">C106</span><span class="code-pill">TIC106</span>
+            </p>
+            <p><strong>PCB Baskısı:</strong> <span class="code-pill">SCR</span> <span class="code-pill">TH</span> <span class="code-pill">TY</span> <span class="code-pill">D</span> <span class="code-pill">Q</span></p>
+          </div>
+          <div class="code-card c-triac">
+            <h4><span class="badge badge-teal">TRIAC</span></h4>
+            <p><strong>Yaygın Kodlar:</strong><br>
+              <span class="code-pill">BT136</span><span class="code-pill">BT137</span><span class="code-pill">BT138</span><span class="code-pill">BT139</span><span class="code-pill">BTA16</span><span class="code-pill">BTA41</span><span class="code-pill">MAC97</span><span class="code-pill">Z0103</span>
+            </p>
+            <p><strong>PCB Baskısı:</strong> <span class="code-pill">TR</span> <span class="code-pill">TRIAC</span> <span class="code-pill">TC</span> <span class="code-pill">Q</span> <span class="code-pill">TH</span></p>
+          </div>
+        </div>
+
+        <!-- Adım 2 -->
+        <div class="sub-heading">2) Adım 2 — Yazı Silikse / Yanmışsa: Kılıf ve Bağlantılı Elemanlardan Tip Tespiti</div>
+        <div class="table-wrap">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th style="width:12%;">Eleman</th>
+                <th style="width:18%;">Kılıf Tipi</th>
+                <th style="width:24%;">Bulunduğu Cihazlar</th>
+                <th style="width:32%;">Yanındaki İpucu Elemanlar</th>
+                <th style="width:14%;">Klasik Bacak</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="badge badge-blue">MOSFET</span></td>
+                <td>TO-220, TO-252 (DPAK), SO-8</td>
+                <td>SMPS adaptör, TV/PC güç kaynağı, LED sürücü, DC motor sürücü, BMS</td>
+                <td><strong>PWM entegresi (UC3842, TL494)</strong>, <strong>10Ω–100Ω Gate direnci</strong>, <strong>0.1Ω–0.5Ω kalın Source şönt direnci</strong>, <strong>ferrit trafo/bobin</strong></td>
+                <td class="mono">1:G · 2:D · 3:S</td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-indigo">IGBT</span></td>
+                <td>Genellikle iri <strong>TO-247 / TO-3P</strong> (büyük soğutuculu)</td>
+                <td>İndüksiyon ocağı, inverter kaynak makinesi, inverter klima/çamaşır makinesi, UPS</td>
+                <td><strong>İzoleli gate sürücü (TLP250, HCPL-3120, IR2110)</strong>, <strong>400V–450V büyük DC bara kondansatörleri</strong>, yüksek akımlı bobin / hızlı diyotlar</td>
+                <td class="mono">1:G · 2:C · 3:E</td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-orange">SCR</span></td>
+                <td>TO-220, TO-92, yüksek güçte <strong>metal vidalı (stud-mount)</strong></td>
+                <td>Akü şarj cihazı, kaynak/şok devreleri, tek yönlü doğrultucu, crowbar aşırı gerilim koruması</td>
+                <td><strong>Köprü diyot / DC hat</strong>, <strong>tetikleme transformatörü veya optokuplör</strong>, koruma sigortası</td>
+                <td class="mono">1:K · 2:A · 3:G</td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-teal">TRIAC</span></td>
+                <td>TO-220, izoleli TO-220 (BTA), TO-92 (MAC97)</td>
+                <td>Dimmer, süpürge/matkap hız ayarı, çamaşır makinesi pompa/motor/ısıtıcı kontrolü</td>
+                <td><strong>Doğrudan 220V AC hat</strong>, <strong>MOC3021/3041 optotriak</strong>, <strong>mavi DB3 diak</strong>, <strong>RC snubber</strong>, varistör (MOV)</td>
+                <td class="mono">1:MT1 · 2:MT2 · 3:G</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- İnteraktif Kart Dedektifi -->
+        <div class="sub-heading">3) İnteraktif "Kart Dedektifi" — Hızlı Tip Bulucu</div>
+        <div class="detective-box">
+          <p style="font-size:0.86rem; color:var(--text-sec);">Kart üzerinde elemanın çevresinde gördüğün en belirgin ipucuna tıkla:</p>
+          <div class="clue-grid">
+            <button class="clue-btn" data-clue="triac" onclick="selectClue('triac', this)">
+              <span class="clue-icon">⚡</span>
+              <span>Doğrudan <strong>220V AC hatta seri</strong>; yanında <strong>MOC3021/3041 optotriak</strong>, <strong>mavi DB3 diak</strong> veya RC snubber (sarı/mavi kondansatör + direnç) var.</span>
+            </button>
+            <button class="clue-btn" data-clue="mosfet" onclick="selectClue('mosfet', this)">
+              <span class="clue-icon">🔋</span>
+              <span><strong>SMPS güç kaynağı / DC motor / BMS</strong> kartında; yanında <strong>10–47Ω gate direnci</strong>, <strong>kalın şönt direnci (0.22Ω)</strong>, UC3842/TL494 veya ferrit trafo var.</span>
+            </button>
+            <button class="clue-btn" data-clue="igbt" onclick="selectClue('igbt', this)">
+              <span class="clue-icon">🔥</span>
+              <span>Büyük <strong>TO-247 / TO-3P</strong> kılıf ve dev soğutucu; <strong>indüksiyon ocağı / kaynak / inverter</strong> kartında, yanında <strong>400V–450V büyük kondansatörler</strong> ve TLP250/IR2110 var.</span>
+            </button>
+            <button class="clue-btn" data-clue="scr" onclick="selectClue('scr', this)">
+              <span class="clue-icon">🛡️</span>
+              <span><strong>Akü şarj / DC koruma (crowbar) / tek yönlü doğrultucu</strong> devresinde; köprü diyot çıkışında veya <strong>vidalı metal gövdeli (stud-mount)</strong> yapıda.</span>
+            </button>
+          </div>
+          <div class="detective-result" id="detectiveResult">
+            <div class="detective-result-text">
+              <h4 id="detResTitle"></h4>
+              <p id="detResDesc"></p>
+            </div>
+            <button class="btn btn-primary" id="detResBtn"></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         BÖLÜM 2: 4 SEKMELİ İNTERAKTİF ÖLÇÜM VE TEST ATÖLYESİ
+         ====================================================================== -->
+    <section id="olcum-atolyesi">
+      <div class="tabs-bar" role="tablist">
+        <button class="tab-btn active" data-tab="mosfet" onclick="switchTab('mosfet')">
+          <span class="t-name">1. MOSFET</span>
+          <span class="t-sub">Gate Şarj / Deşarj Testi</span>
+        </button>
+        <button class="tab-btn" data-tab="igbt" onclick="switchTab('igbt')">
+          <span class="t-name">2. IGBT</span>
+          <span class="t-sub">Multimetre + 9V Pil Testi</span>
+        </button>
+        <button class="tab-btn" data-tab="scr" onclick="switchTab('scr')">
+          <span class="t-name">3. SCR (Tristör)</span>
+          <span class="t-sub">Tek Yönlü Mühürleme Testi</span>
+        </button>
+        <button class="tab-btn" data-tab="triac" onclick="switchTab('triac')">
+          <span class="t-name">4. TRIAC</span>
+          <span class="t-sub">Çift Yönlü Mühürleme Testi</span>
+        </button>
+      </div>
+
+      <!-- ====================================================================
+           SEKME 1: MOSFET
+           ==================================================================== -->
+      <div class="tab-panel active" id="panel-mosfet">
+        <div class="card">
+          <div class="section-head">
+            <h2><span class="badge badge-blue">MOSFET</span> Önce Öğrenelim &amp; Uygulama Masası</h2>
+          </div>
+
+          <!-- (A) Önce Öğrenelim -->
+          <div class="learn-grid">
+            <div class="learn-box">
+              <h3>📐 Sembol &amp; Standart TO-220 Bacak Dizilimi</h3>
+              <div class="svg-pair">
+                <!-- N-Kanal MOSFET Sembolü -->
+                <svg viewBox="0 0 130 110" width="128" height="108" aria-label="N-Kanal MOSFET Sembolü">
+                  <circle cx="68" cy="55" r="36" fill="#fff" stroke="#bfdbfe" stroke-width="2"/>
+                  <!-- Gate -->
+                  <line x1="12" y1="68" x2="46" y2="68" stroke="#2563eb" stroke-width="2.5"/>
+                  <line x1="46" y1="36" x2="46" y2="74" stroke="#0f172a" stroke-width="3"/>
+                  <!-- Kanal (kesikli) -->
+                  <line x1="54" y1="34" x2="54" y2="45" stroke="#0f172a" stroke-width="3"/>
+                  <line x1="54" y1="50" x2="54" y2="60" stroke="#0f172a" stroke-width="3"/>
+                  <line x1="54" y1="65" x2="54" y2="76" stroke="#0f172a" stroke-width="3"/>
+                  <!-- Drain & Source -->
+                  <line x1="54" y1="40" x2="82" y2="40" stroke="#0f172a" stroke-width="2.5"/>
+                  <line x1="82" y1="12" x2="82" y2="40" stroke="#0f172a" stroke-width="2.5"/>
+                  <line x1="54" y1="55" x2="82" y2="55" stroke="#0f172a" stroke-width="2"/>
+                  <polygon points="55,55 64,51 64,59" fill="#2563eb"/>
+                  <line x1="54" y1="70" x2="82" y2="70" stroke="#0f172a" stroke-width="2.5"/>
+                  <line x1="82" y1="55" x2="82" y2="98" stroke="#0f172a" stroke-width="2.5"/>
+                  <!-- Ters Diyot -->
+                  <line x1="82" y1="40" x2="96" y2="40" stroke="#64748b" stroke-width="1.5"/>
+                  <line x1="82" y1="70" x2="96" y2="70" stroke="#64748b" stroke-width="1.5"/>
+                  <line x1="96" y1="40" x2="96" y2="70" stroke="#64748b" stroke-width="1.5"/>
+                  <polygon points="96,50 91,60 101,60" fill="#16a34a"/>
+                  <line x1="91" y1="50" x2="101" y2="50" stroke="#16a34a" stroke-width="2"/>
+                  <text x="6" y="64" font-size="11" font-weight="800" fill="#2563eb">G</text>
+                  <text x="88" y="20" font-size="11" font-weight="800" fill="#0f172a">D</text>
+                  <text x="88" y="98" font-size="11" font-weight="800" fill="#0f172a">S</text>
+                </svg>
+                <!-- TO-220 Kılıf -->
+                <svg viewBox="0 0 110 115" width="106" height="110" aria-label="TO-220 MOSFET Bacakları">
+                  <rect x="25" y="6" width="60" height="22" rx="3" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5"/>
+                  <circle cx="55" cy="17" r="6" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/>
+                  <rect x="23" y="28" width="64" height="36" rx="3" fill="#1e293b"/>
+                  <text x="55" y="49" text-anchor="middle" fill="#fff" font-size="10" font-weight="800" font-family="monospace">IRFZ44N</text>
+                  <rect x="33" y="64" width="5" height="28" fill="#94a3b8"/>
+                  <rect x="52.5" y="64" width="5" height="28" fill="#94a3b8"/>
+                  <rect x="72" y="64" width="5" height="28" fill="#94a3b8"/>
+                  <text x="35" y="106" text-anchor="middle" font-size="10" font-weight="900" fill="#2563eb">1:G</text>
+                  <text x="55" y="106" text-anchor="middle" font-size="10" font-weight="900" fill="#0f172a">2:D</text>
+                  <text x="75" y="106" text-anchor="middle" font-size="10" font-weight="900" fill="#0f172a">3:S</text>
+                </svg>
+              </div>
+              <div class="warn-box">
+                <strong>ESD / Statik Uyarısı:</strong> MOSFET'in Gate ucu çok ince bir oksit tabakasıyla yalıtılmıştır ve küçük bir kondansatör gibi şarj tutar. Teste başlamadan önce mutlaka 3 bacağı (G-D-S) kısa devre edip deşarj edin!
+              </div>
+            </div>
+
+            <div class="learn-box">
+              <h3>📋 4 Adımlı Multimetre Diyot (→|-) Test Kuralı (N-Kanal)</h3>
+              <ol>
+                <li><strong>Deşarj Et:</strong> 3 bacağı (G-D-S) metal bir uçla kısa devre ederek Gate'teki yükü boşalt.</li>
+                <li><strong>Ters Diyot &amp; Yalıtım:</strong> <strong>Siyah→D, Kırmızı→S</strong> arasında <code>0.450–0.650V</code> (dahili ters diyot) görünür. <strong>Kırmızı→D, Siyah→S</strong> <code>OL</code> olmalı. Gate diğer bacaklarla her iki yönde <code>OL</code> olmalı.</li>
+                <li><strong>Gate Şarj (Tetikleme):</strong> Siyah prob S'de iken Kırmızı probu anlık <strong>G</strong>'ye dokundur (Gate şarj olur). Hemen <strong>Kırmızı→D, Siyah→S</strong> ölç: artık <code>OL</code> değil, <strong>düşük değer (0.000–0.150V iletim)</strong> vermeli!</li>
+                <li><strong>Deşarj &amp; Kapanma:</strong> G-S bacaklarını kısa devre et → Kırmızı→D, Siyah→S tekrar <strong>OL</strong> olmalı. <em>(P-Kanal'da prob polariteleri tam tersidir!)</em></li>
+              </ol>
+            </div>
+          </div>
+
+          <!-- (B) İnteraktif Uygulama Masası -->
+          <div class="submode-bar">
+            <div class="submode-pills">
+              <button class="submode-btn active" id="mos-m-sim" onclick="setSubMode('mosfet','sim')">🎓 Hazır Senaryo ile Pratik Yap</button>
+              <button class="submode-btn" id="mos-m-man" onclick="setSubMode('mosfet','man')">🛠️ Kendi Elemanımı Ölçüyorum</button>
+            </div>
+            <div class="scenario-wrap" id="mos-scen-wrap">
+              <select id="mos-scen" onchange="initMosfetSim()">
+                <option value="n_ok">Sağlam N-Kanal (IRFZ44N)</option>
+                <option value="p_ok">Sağlam P-Kanal (IRF9540 - Ters Polarite)</option>
+                <option value="ds_short">Arızalı: D-S Kısa Devre (Patlak)</option>
+                <option value="g_short">Arızalı: Gate Delinmiş (G-S Kısa Devre)</option>
+                <option value="open">Arızalı: Tetiklenmiyor / Açık Devre</option>
+                <option value="mystery">🎲 Rastgele Gizli MOSFET (Tahmin Et!)</option>
+              </select>
+              <button class="btn" onclick="initMosfetSim()">↺ Sıfırla</button>
+            </div>
+          </div>
+
+          <!-- MOSFET Simülasyon Alanı -->
+          <div id="mos-sim-area">
+            <div class="bench-grid">
+              <div class="bench-panel">
+                <h4>
+                  <span>Ölçüm Masası (Diyot Kademesi →|-)</span>
+                  <span class="state-pill" id="mos-gate-pill">Gate: Kapalı / Deşarj</span>
+                </h4>
+                <div class="lcd-box">
+                  <div>
+                    <div class="lcd-meta">DİJİTAL MULTİMETRE ►|</div>
+                    <div class="lcd-meta" id="mos-lcd-probe">Test bekleniyor</div>
+                  </div>
+                  <div class="lcd-val" id="mos-lcd-val">---</div>
+                </div>
+                <div class="action-grid">
+                  <button class="btn" onclick="mosAction('discharge')">1️⃣ Bacakları Deşarj Et (G-D-S)</button>
+                  <button class="btn" onclick="mosAction('sd')">2️⃣ Kırmızı: S / Siyah: D Ölç</button>
+                  <button class="btn" onclick="mosAction('ds')">3️⃣ Kırmızı: D / Siyah: S Ölç</button>
+                  <button class="btn" onclick="mosAction('gate_iso')">4️⃣ G-S &amp; G-D Yalıtım Ölç</button>
+                  <button class="btn btn-primary" onclick="mosAction('charge_pos')">5️⃣ Gate Şarj Et (+G / -S)</button>
+                  <button class="btn btn-indigo" onclick="mosAction('charge_neg')">5️⃣b Gate Şarj Et (-G / +S)</button>
+                  <button class="btn btn-green" style="grid-column:1/-1;" onclick="mosAction('check_cond')">6️⃣ İletim Kontrolü (D-S Ölç)</button>
+                </div>
+              </div>
+
+              <div class="bench-panel">
+                <h4><span>Ölçüm Kayıtları &amp; Canlı Karar Motoru</span></h4>
+                <table class="log-tbl">
+                  <thead><tr><th>İşlem</th><th>Sonuç</th></tr></thead>
+                  <tbody id="mos-log"><tr><td colspan="2" style="color:var(--text-muted);">Henüz ölçüm yapılmadı.</td></tr></tbody>
+                </table>
+                <div class="verdict-box" id="mos-verdict">
+                  <h5>Durum: Ölçüm Bekleniyor</h5>
+                  <p>Önce bacakları deşarj edin, diyot/yalıtım kontrolü yapın ve Gate'i şarj edip iletime geçtiğini doğrulayın.</p>
+                </div>
+                <div class="mystery-box" id="mos-mystery">
+                  <strong>🎲 Gizli MOSFET Tahminin Nedir?</strong>
+                  <div class="mystery-row">
+                    <select id="mos-guess">
+                      <option value="n_ok">Sağlam N-Kanal MOSFET</option>
+                      <option value="p_ok">Sağlam P-Kanal MOSFET</option>
+                      <option value="ds_short">Arızalı: D-S Kısa Devre</option>
+                      <option value="g_short">Arızalı: Gate Delinmiş (G-S Kısa)</option>
+                      <option value="open">Arızalı: Tetiklenmiyor / Açık Devre</option>
+                    </select>
+                    <button class="btn btn-primary" onclick="checkMystery('mosfet')">Kontrol Et</button>
+                    <button class="btn" onclick="revealMystery('mosfet')">Cevabı Aç</button>
+                  </div>
+                  <div class="mystery-fb" id="mos-mystery-fb"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- MOSFET Manuel Mod -->
+          <div id="mos-man-area" style="display:none;">
+            <div class="manual-grid">
+              <div class="manual-q">
+                <label>1. Deşarj sonrası D–S arasında tek yönlü diyot (0.45–0.65V) var mı?</label>
+                <select id="mos-q1" onchange="evalMosfetManual()">
+                  <option value="">Seçiniz...</option>
+                  <option value="n">Evet, Kırmızı:S / Siyah:D yönünde var, tersi OL (N-Kanal adayı)</option>
+                  <option value="p">Evet, Kırmızı:D / Siyah:S yönünde var, tersi OL (P-Kanal adayı)</option>
+                  <option value="short">Hayır, iki yönde de 0.000V / Kısa Devre (Bip)</option>
+                  <option value="ol">Hayır, iki yönde de OL</option>
+                </select>
+              </div>
+              <div class="manual-q">
+                <label>2. Gate bacağı (G–S ve G–D) her iki yönde yalıtımlı (OL) mı?</label>
+                <select id="mos-q2" onchange="evalMosfetManual()">
+                  <option value="">Seçiniz...</option>
+                  <option value="ok">Evet, G–S ve G–D her iki yönde OL</option>
+                  <option value="short">Hayır, Gate ile S veya D arasında düşük değer / kısa devre var</option>
+                </select>
+              </div>
+              <div class="manual-q">
+                <label>3. Gate'i probla şarj edince D–S iletime (0.000–0.150V) geçti mi?</label>
+                <select id="mos-q3" onchange="evalMosfetManual()">
+                  <option value="">Seçiniz...</option>
+                  <option value="yes">Evet, iletime geçti!</option>
+                  <option value="no">Hayır, hâlâ OL gösteriyor</option>
+                </select>
+              </div>
+              <div class="manual-q">
+                <label>4. G–S kısa devre (deşarj) yapınca D–S tekrar OL oldu mu?</label>
+                <select id="mos-q4" onchange="evalMosfetManual()">
+                  <option value="">Seçiniz...</option>
+                  <option value="yes">Evet, tekrar kapandı (OL)</option>
+                  <option value="no">Hayır, iletimde takılı kaldı</option>
+                </select>
+              </div>
+            </div>
+            <div class="verdict-box" id="mos-man-verdict" style="margin-top:14px;">
+              <h5>Teşhis Raporu</h5>
+              <p>Yukarıdaki 4 gözlemi seçtiğinizde teşhis otomatik oluşacaktır.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ====================================================================
+           SEKME 2: IGBT
+           ==================================================================== -->
+      <div class="tab-panel" id="panel-igbt">
+        <div class="card">
+          <div class="section-head">
+            <h2><span class="badge badge-indigo">IGBT</span> Önce Öğrenelim &amp; Uygulama Masası</h2>
+          </div>
+
+          <div class="learn-grid">
+            <div class="learn-box">
+              <h3>📐 Sembol &amp; Standart TO-247 Bacak Dizilimi</h3>
+              <div class="svg-pair">
+                <!-- IGBT Sembolü -->
+                <svg viewBox="0 0 130 110" width="128" height="108" aria-label="IGBT Sembolü">
+                  <circle cx="68" cy="55" r="36" fill="#fff" stroke="#c7d2fe" stroke-width="2"/>
+                  <line x1="12" y1="68" x2="46" y2="68" stroke="#4f46e5" stroke-width="2.5"/>
+                  <line x1="46" y1="36" x2="46" y2="74" stroke="#0f172a" stroke-width="3"/>
+                  <line x1="55" y1="36" x2="55" y2="74" stroke="#0f172a" stroke-width="3"/>
+                  <!-- C ve E -->
+                  <line x1="55" y1="45" x2="82" y2="28" stroke="#0f172a" stroke-width="2.5"/>
+                  <line x1="82" y1="12" x2="82" y2="28" stroke="#0f172a" stroke-width="2.5"/>
+                  <line x1="55" y1="65" x2="82" y2="82" stroke="#0f172a" stroke-width="2.5"/>
+                  <line x1="82" y1="82" x2="82" y2="98" stroke="#0f172a" stroke-width="2.5"/>
+                  <polygon points="79,80 68,78 73,70" fill="#4f46e5"/>
+                  <!-- Ters Diyot -->
+                  <line x1="82" y1="34" x2="96" y2="34" stroke="#64748b" stroke-width="1.5"/>
+                  <line x1="82" y1="76" x2="96" y2="76" stroke="#64748b" stroke-width="1.5"/>
+                  <line x1="96" y1="34" x2="96" y2="76" stroke="#64748b" stroke-width="1.5"/>
+                  <polygon points="96,50 91,60 101,60" fill="#16a34a"/>
+                  <line x1="91" y1="50" x2="101" y2="50" stroke="#16a34a" stroke-width="2"/>
+                  <text x="6" y="64" font-size="11" font-weight="800" fill="#4f46e5">G</text>
+                  <text x="88" y="20" font-size="11" font-weight="800" fill="#0f172a">C</text>
+                  <text x="88" y="98" font-size="11" font-weight="800" fill="#0f172a">E</text>
+                </svg>
+                <!-- TO-247 Kılıf -->
+                <svg viewBox="0 0 116 115" width="112" height="110" aria-label="TO-247 IGBT Bacakları">
+                  <rect x="20" y="8" width="76" height="54" rx="4" fill="#1e293b"/>
+                  <circle cx="58" cy="22" r="7" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+                  <text x="58" y="47" text-anchor="middle" fill="#fff" font-size="10" font-weight="800" font-family="monospace">FGH40N60</text>
+                  <rect x="31" y="62" width="5" height="30" fill="#94a3b8"/>
+                  <rect x="55.5" y="62" width="5" height="30" fill="#94a3b8"/>
+                  <rect x="80" y="62" width="5" height="30" fill="#94a3b8"/>
+                  <text x="33" y="106" text-anchor="middle" font-size="10" font-weight="900" fill="#4f46e5">1:G</text>
+                  <text x="58" y="106" text-anchor="middle" font-size="10" font-weight="900" fill="#0f172a">2:C</text>
+                  <text x="83" y="106" text-anchor="middle" font-size="10" font-weight="900" fill="#0f172a">3:E</text>
+                </svg>
+              </div>
+              <div class="warn-box">
+                <strong>Kritik Atölye Farkı (V<sub>GE(th)</sub>):</strong> Birçok IGBT'nin kapı eşik gerilimi <strong>5V–6V</strong> civarındadır. 2.5V–3V veren multimetre diyot kademesi Gate'i açmaya yetmeyebilir! C–E kısa devre değilse ve Gate yalıtımlıysa, kesin tetikleme için <strong>9V pil + Lamba/LED</strong> ile Gate'e anlık dokunmak gerekir.
+              </div>
+            </div>
+
+            <div class="learn-box">
+              <h3>📋 IGBT Test Adımları (Multimetre + 9V Pil)</h3>
+              <ol>
+                <li><strong>Deşarj &amp; Yalıtım:</strong> G–C–E kısa devre et. Gate (G–E ve G–C) her iki yönde <code>OL</code> olmalı.</li>
+                <li><strong>Ters Koruma Diyodu:</strong> Dahili diyotlu IGBT'de <strong>Kırmızı→E, Siyah→C</strong> arasında <code>0.400–0.650V</code> görünür (diyotsuz tiplerde <code>OL</code>). <strong>Kırmızı→C, Siyah→E</strong> kesinlikle <code>OL</code> olmalı.</li>
+                <li><strong>Multimetre ile Tetikleme Dene:</strong> +G / -E dokundur. Eşiği düşükse açılır; açılmazsa <em>hemen bozuk deme!</em></li>
+                <li><strong>Kesin 9V Pil + Lamba Testi:</strong> Gate'e anlık +9V dokundur → lamba <strong>yanmalı ve yanık kalmalı</strong>. G–E deşarj edince lamba <strong>sönmelidir</strong>.</li>
+              </ol>
+            </div>
+          </div>
+
+          <div class="submode-bar">
+            <div class="submode-pills">
+              <button class="submode-btn active" id="igbt-m-sim" onclick="setSubMode('igbt','sim')">🎓 Hazır Senaryo ile Pratik Yap</button>
+              <button class="submode-btn" id="igbt-m-man" onclick="setSubMode('igbt','man')">🛠️ Kendi Elemanımı Ölçüyorum</button>
+            </div>
+            <div class="scenario-wrap" id="igbt-scen-wrap">
+              <select id="igbt-scen" onchange="initIgbtSim()">
+                <option value="ok_low">Sağlam Diyotlu IGBT (FGH40N60 - Multimetre + 9V açar)</option>
+                <option value="ok_high">Sağlam Yüksek Eşikli IGBT (Multimetre yetmez → 9V açar!)</option>
+                <option value="ce_short">Arızalı: C-E Kısa Devre (Klasik İnverter Arızası)</option>
+                <option value="ge_short">Arızalı: Gate Delinmiş (G-E Kısa Devre)</option>
+                <option value="open">Arızalı: İçten Kopuk / Tetiklenmiyor</option>
+                <option value="mystery">🎲 Rastgele Gizli IGBT (Tahmin Et!)</option>
+              </select>
+              <button class="btn" onclick="initIgbtSim()">↺ Sıfırla</button>
+            </div>
+          </div>
+
+          <!-- IGBT Simülasyon -->
+          <div id="igbt-sim-area">
+            <div class="bench-grid">
+              <div class="bench-panel">
+                <h4>
+                  <span>1) Multimetre Testi</span>
+                  <span class="state-pill" id="igbt-gate-pill">Gate: Kapalı / Deşarj</span>
+                </h4>
+                <div class="lcd-box">
+                  <div>
+                    <div class="lcd-meta">DİJİTAL MULTİMETRE ►| (2.8V)</div>
+                    <div class="lcd-meta" id="igbt-lcd-probe">Test bekleniyor</div>
+                  </div>
+                  <div class="lcd-val" id="igbt-lcd-val">---</div>
+                </div>
+                <div class="action-grid">
+                  <button class="btn" onclick="igbtAction('discharge')">1️⃣ Deşarj Et (G-C-E)</button>
+                  <button class="btn" onclick="igbtAction('ec')">2️⃣ Kırmızı: E / Siyah: C (Diyot)</button>
+                  <button class="btn" onclick="igbtAction('ce')">3️⃣ Kırmızı: C / Siyah: E (Yalıtım)</button>
+                  <button class="btn" onclick="igbtAction('ge_iso')">4️⃣ G-E Yalıtım Ölç</button>
+                  <button class="btn btn-indigo" style="grid-column:1/-1;" onclick="igbtAction('mm_charge')">5️⃣ Multimetre (2.8V) ile Gate Şarj Dene</button>
+                </div>
+
+                <!-- Harici 9V Pil + Lamba Paneli -->
+                <div class="rig-box">
+                  <h4 style="margin-bottom:8px;"><span>2) Harici 9V Pil + Test Lambası Paneli</span></h4>
+                  <div class="rig-svg-wrap">
+                    <svg viewBox="0 0 280 95" width="270" height="92" aria-label="IGBT 9V Test Devresi">
+                      <!-- Pil -->
+                      <rect x="12" y="28" width="38" height="40" rx="5" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+                      <text x="31" y="52" text-anchor="middle" font-size="11" font-weight="900" fill="#92400e">9V</text>
+                      <!-- Hatlar -->
+                      <line x1="50" y1="36" x2="105" y2="36" stroke="#dc2626" stroke-width="2.5"/>
+                      <line x1="145" y1="36" x2="210" y2="36" stroke="#dc2626" stroke-width="2.5"/>
+                      <line x1="210" y1="36" x2="210" y2="58" stroke="#0f172a" stroke-width="2.5"/>
+                      <line x1="50" y1="62" x2="210" y2="62" stroke="#1e293b" stroke-width="2.5"/>
+                      <!-- Lamba -->
+                      <circle id="igbt-lamp" cx="125" cy="36" r="17" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/>
+                      <text x="125" y="40" text-anchor="middle" font-size="13">💡</text>
+                      <!-- IGBT Kutusu -->
+                      <rect x="188" y="24" width="64" height="48" rx="6" fill="#eef2ff" stroke="#4f46e5" stroke-width="2"/>
+                      <text x="220" y="46" text-anchor="middle" font-size="11" font-weight="900" fill="#3730a3">IGBT</text>
+                      <text id="igbt-lamp-txt" x="220" y="61" text-anchor="middle" font-size="9" font-weight="800" fill="#64748b">KESİMDE</text>
+                    </svg>
+                  </div>
+                  <div class="rig-controls">
+                    <button class="btn btn-indigo" onclick="igbtAction('charge_9v')">⚡ Gate'e +9V Dokundur</button>
+                    <button class="btn" onclick="igbtAction('discharge')">↺ G-E Deşarj Et (Kapat)</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="bench-panel">
+                <h4><span>Ölçüm Kayıtları &amp; Karar Motoru</span></h4>
+                <table class="log-tbl">
+                  <thead><tr><th>İşlem</th><th>Sonuç</th></tr></thead>
+                  <tbody id="igbt-log"><tr><td colspan="2" style="color:var(--text-muted);">Henüz ölçüm yapılmadı.</td></tr></tbody>
+                </table>
+                <div class="verdict-box" id="igbt-verdict">
+                  <h5>Durum: Ölçüm Bekleniyor</h5>
+                  <p>Multimetre ile C-E ve G-E kontrolü yapın; multimetre tetiklemezse mutlaka 9V pil panelini deneyin.</p>
+                </div>
+                <div class="mystery-box" id="igbt-mystery">
+                  <strong>🎲 Gizli IGBT Tahminin Nedir?</strong>
+                  <div class="mystery-row">
+                    <select id="igbt-guess">
+                      <option value="ok_low">Sağlam IGBT (Düşük Eşikli)</option>
+                      <option value="ok_high">Sağlam IGBT (Yüksek Eşikli - 9V ile açıldı)</option>
+                      <option value="ce_short">Arızalı: C-E Kısa Devre</option>
+                      <option value="ge_short">Arızalı: Gate Delinmiş (G-E Kısa)</option>
+                      <option value="open">Arızalı: İçten Kopuk / Tetiklenmiyor</option>
+                    </select>
+                    <button class="btn btn-indigo" onclick="checkMystery('igbt')">Kontrol Et</button>
+                    <button class="btn" onclick="revealMystery('igbt')">Cevabı Aç</button>
+                  </div>
+                  <div class="mystery-fb" id="igbt-mystery-fb"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- IGBT Manuel Mod -->
+          <div id="igbt-man-area" style="display:none;">
+            <div class="manual-grid">
+              <div class="manual-q">
+                <label>1. Deşarj sonrası C–E ölçümü nasıl?</label>
+                <select id="igbt-q1" onchange="evalIgbtManual()">
+                  <option value="">Seçiniz...</option>
+                  <option value="diode">Kırmızı:E / Siyah:C = 0.40–0.65V, tersi OL (Diyotlu tip)</option>
+                  <option value="nodio">İki yönde de OL (Diyotsuz tip)</option>
+                  <option value="short">Kısa devre / 0.000V (Bip)</option>
+                </select>
+              </div>
+              <div class="manual-q">
+                <label>2. Gate (G–E ve G–C) her iki yönde OL mu?</label>
+                <select id="igbt-q2" onchange="evalIgbtManual()">
+                  <option value="">Seçiniz...</option>
+                  <option value="ok">Evet, tamamen yalıtımlı (OL)</option>
+                  <option value="short">Hayır, kısa devre / düşük değer var</option>
+                </select>
+              </div>
+              <div class="manual-q">
+                <label>3. Gate tetikleme testi (Multimetre veya 9V Pil + Lamba):</label>
+                <select id="igbt-q3" onchange="evalIgbtManual()">
+                  <option value="">Seçiniz...</option>
+                  <option value="mm_no">Sadece multimetre ile denedim, açılmadı</option>
+                  <option value="9v_yes">9V pil dokundurunca lamba yandı, deşarj edince söndü!</option>
+                  <option value="9v_no">9V pil ile de hiç tetiklenmedi / açılmadı</option>
+                </select>
+              </div>
+            </div>
+            <div class="verdict-box" id="igbt-man-verdict" style="margin-top:14px;">
+              <h5>Teşhis Raporu</h5>
+              <p>Gözlemlerinizi seçtiğinizde IGBT teşhisi burada görünecektir.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ====================================================================
+           SEKME 3: SCR (TRİSTÖR)
+           ==================================================================== -->
+      <div class="tab-panel" id="panel-scr">
+        <div class="card">
+          <div class="section-head">
+            <h2><span class="badge badge-orange">SCR (Tristör)</span> Önce Öğrenelim &amp; Uygulama Masası</h2>
+          </div>
+
+          <div class="learn-grid">
+            <div class="learn-box">
+              <h3>📐 Sembol &amp; Standart TO-220 Bacak Dizilimi</h3>
+              <div class="svg-pair">
+                <!-- SCR Sembolü -->
+                <svg viewBox="0 0 120 110" width="118" height="108" aria-label="SCR Sembolü">
+                  <line x1="60" y1="10" x2="60" y2="38" stroke="#0f172a" stroke-width="2.5"/>
+                  <polygon points="40,38 80,38 60,72" fill="#ea580c"/>
+                  <line x1="38" y1="72" x2="82" y2="72" stroke="#0f172a" stroke-width="3.5"/>
+                  <line x1="60" y1="72" x2="60" y2="100" stroke="#0f172a" stroke-width="2.5"/>
+                  <!-- Gate -->
+                  <line x1="68" y1="72" x2="90" y2="90" stroke="#ea580c" stroke-width="2.5"/>
+                  <line x1="90" y1="90" x2="104" y2="90" stroke="#ea580c" stroke-width="2.5"/>
+                  <text x="68" y="22" font-size="11" font-weight="900" fill="#0f172a">A</text>
+                  <text x="68" y="102" font-size="11" font-weight="900" fill="#0f172a">K</text>
+                  <text x="96" y="84" font-size="11" font-weight="900" fill="#ea580c">G</text>
+                </svg>
+                <!-- TO-220 SCR -->
+                <svg viewBox="0 0 110 115" width="106" height="110" aria-label="TO-220 SCR Bacakları">
+                  <rect x="25" y="6" width="60" height="22" rx="3" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5"/>
+                  <circle cx="55" cy="17" r="6" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/>
+                  <rect x="23" y="28" width="64" height="36" rx="3" fill="#1e293b"/>
+                  <text x="55" y="49" text-anchor="middle" fill="#fff" font-size="10" font-weight="800" font-family="monospace">BT151</text>
+                  <rect x="33" y="64" width="5" height="28" fill="#94a3b8"/>
+                  <rect x="52.5" y="64" width="5" height="28" fill="#94a3b8"/>
+                  <rect x="72" y="64" width="5" height="28" fill="#94a3b8"/>
+                  <text x="35" y="106" text-anchor="middle" font-size="10" font-weight="900" fill="#0f172a">1:K</text>
+                  <text x="55" y="106" text-anchor="middle" font-size="10" font-weight="900" fill="#0f172a">2:A</text>
+                  <text x="75" y="106" text-anchor="middle" font-size="10" font-weight="900" fill="#ea580c">3:G</text>
+                </svg>
+              </div>
+              <div class="warn-box">
+                <strong>Bacak &amp; Tutma Akımı (I<sub>H</sub>) Uyarısı:</strong> MOSFET/IGBT'de Gate 1. bacaktayken, çoğu TO-220 SCR'de Gate <strong>3. bacaktadır</strong>! Ayrıca multimetre akımı SCR'nin tutma akımını karşılamaz; kesin test için <strong>Pil + Lamba + Buton</strong> devresi gerekir.
+              </div>
+            </div>
+
+            <div class="learn-box">
+              <h3>📋 2 Aşamalı SCR Test Yöntemi</h3>
+              <ol>
+                <li><strong>Aşama 1 (Multimetre Direnç/Diyot):</strong> <strong>A–K</strong> her iki yönde <code>OL</code> olmalı. <strong>G–K</strong> arasında düşük direnç/diyot (<code>30Ω–300Ω</code> veya <code>0.15–0.70V</code>) görülür. <strong>G–A</strong> arası <code>OL</code> olmalı.</li>
+                <li><strong>Aşama 2 (Pil + Lamba Mühürleme Testi):</strong> Pil(+) → Lamba → Anot(A), Katot(K) → Pil(-). Başlangıçta lamba <strong>sönük</strong> olmalı.</li>
+                <li><strong>Tetikleme &amp; Mühürleme (Latch):</strong> Tetikleme butonuna 1 kez basıp bırakınca lamba <strong>yanmaya devam etmeli</strong>!</li>
+                <li><strong>Kesme:</strong> Besleme anahtarını açıp kapatınca lamba tekrar sönük kalmalıdır.</li>
+              </ol>
+            </div>
+          </div>
+
+          <div class="submode-bar">
+            <div class="submode-pills">
+              <button class="submode-btn active" id="scr-m-sim" onclick="setSubMode('scr','sim')">🎓 Hazır Senaryo ile Pratik Yap</button>
+              <button class="submode-btn" id="scr-m-man" onclick="setSubMode('scr','man')">🛠️ Kendi Elemanımı Ölçüyorum</button>
+            </div>
+            <div class="scenario-wrap" id="scr-scen-wrap">
+              <select id="scr-scen" onchange="initScrSim()">
+                <option value="ok">Sağlam SCR (BT151)</option>
+                <option value="ak_short">Arızalı: A-K Kısa Devre (Tetiklemeden yanar)</option>
+                <option value="g_open">Arızalı: Gate Kopuk / Tetiklenmiyor</option>
+                <option value="no_latch">Arızalı: Mühürleme Yapmıyor (Bırakınca söner)</option>
+                <option value="mystery">🎲 Rastgele Gizli SCR (Tahmin Et!)</option>
+              </select>
+              <button class="btn" onclick="initScrSim()">↺ Sıfırla</button>
+            </div>
+          </div>
+
+          <!-- SCR Simülasyon -->
+          <div id="scr-sim-area">
+            <div class="bench-grid">
+              <div class="bench-panel">
+                <h4><span>Aşama 1: Multimetre Ön Kontrolü (Ω / →|-)</span></h4>
+                <div class="lcd-box">
+                  <div>
+                    <div class="lcd-meta">DİJİTAL MULTİMETRE</div>
+                    <div class="lcd-meta" id="scr-lcd-probe">Ölçüm seçin</div>
+                  </div>
+                  <div class="lcd-val" id="scr-lcd-val">---</div>
+                </div>
+                <div class="action-grid">
+                  <button class="btn" onclick="scrMeasure('ak')">Kırmızı: A / Siyah: K</button>
+                  <button class="btn" onclick="scrMeasure('ka')">Kırmızı: K / Siyah: A</button>
+                  <button class="btn" onclick="scrMeasure('gk')">Kırmızı: G / Siyah: K</button>
+                  <button class="btn" onclick="scrMeasure('kg')">Kırmızı: K / Siyah: G</button>
+                  <button class="btn" style="grid-column:1/-1;" onclick="scrMeasure('ga')">Kırmızı: G / Siyah: A</button>
+                </div>
+
+                <!-- Aşama 2: Pil + Lamba + Buton Devresi -->
+                <div class="rig-box">
+                  <h4 style="margin-bottom:8px;">
+                    <span>Aşama 2: 12V Pil + Lamba Mühürleme Devresi</span>
+                    <span class="state-pill" id="scr-latch-pill">Durum: Kesimde</span>
+                  </h4>
+                  <div class="rig-svg-wrap">
+                    <svg viewBox="0 0 300 105" width="290" height="100" aria-label="SCR Test Devresi">
+                      <rect x="10" y="30" width="42" height="44" rx="5" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>
+                      <text x="31" y="56" text-anchor="middle" font-size="11" font-weight="900" fill="#9a3412">12V</text>
+                      <!-- Üst hat -->
+                      <line id="scr-wire-top" x1="52" y1="38" x2="220" y2="38" stroke="#94a3b8" stroke-width="3"/>
+                      <!-- Alt hat -->
+                      <line id="scr-wire-bot" x1="52" y1="68" x2="220" y2="68" stroke="#94a3b8" stroke-width="3"/>
+                      <!-- Lamba -->
+                      <circle id="scr-lamp" cx="120" cy="38" r="17" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/>
+                      <text x="120" y="43" text-anchor="middle" font-size="14">💡</text>
+                      <!-- SCR -->
+                      <rect x="195" y="25" width="66" height="54" rx="6" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+                      <text x="228" y="48" text-anchor="middle" font-size="11" font-weight="900" fill="#c2410c">SCR</text>
+                      <text id="scr-svg-st" x="228" y="64" text-anchor="middle" font-size="9" font-weight="800" fill="#64748b">SÖNÜK</text>
+                    </svg>
+                  </div>
+                  <div class="rig-controls">
+                    <button class="btn btn-orange" id="scr-trig-btn" onmousedown="scrTriggerDown()" onmouseup="scrTriggerUp()" ontouchstart="scrTriggerDown()" ontouchend="scrTriggerUp()" onclick="scrTriggerClick()">⚡ Tetikleme Butonuna Bas-Bırak</button>
+                    <button class="btn" onclick="scrPowerReset()">🔌 Beslemeyi Kes &amp; Aç</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="bench-panel">
+                <h4><span>Ölçüm Kayıtları &amp; Karar Motoru</span></h4>
+                <table class="log-tbl">
+                  <thead><tr><th>Test</th><th>Sonuç</th></tr></thead>
+                  <tbody id="scr-log"><tr><td colspan="2" style="color:var(--text-muted);">Henüz ölçüm yapılmadı.</td></tr></tbody>
+                </table>
+                <div class="verdict-box" id="scr-verdict">
+                  <h5>Durum: Test Bekleniyor</h5>
+                  <p>Önce multimetreyle A-K ve G-K kontrolü yapın, ardından pil-lamba devresinde tetikleme ve mühürlemeyi test edin.</p>
+                </div>
+                <div class="mystery-box" id="scr-mystery">
+                  <strong>🎲 Gizli SCR Tahminin Nedir?</strong>
+                  <div class="mystery-row">
+                    <select id="scr-guess">
+                      <option value="ok">Sağlam SCR</option>
+                      <option value="ak_short">Arızalı: A-K Kısa Devre</option>
+                      <option value="g_open">Arızalı: Gate Kopuk / Tetiklenmiyor</option>
+                      <option value="no_latch">Arızalı: Mühürleme Yapmıyor</option>
+                    </select>
+                    <button class="btn btn-orange" onclick="checkMystery('scr')">Kontrol Et</button>
+                    <button class="btn" onclick="revealMystery('scr')">Cevabı Aç</button>
+                  </div>
+                  <div class="mystery-fb" id="scr-mystery-fb"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SCR Manuel Mod -->
+          <div id="scr-man-area" style="display:none;">
+            <div class="manual-grid">
+              <div class="manual-q">
+                <label>1. Multimetrede A–K arası her iki yönde OL mu?</label>
+                <select id="scr-q1" onchange="evalScrManual()">
+                  <option value="">Seçiniz...</option>
+                  <option value="ol">Evet, iki yönde de OL</option>
+                  <option value="short">Hayır, kısa devre / düşük direnç var</option>
+                </select>
+              </div>
+              <div class="manual-q">
+                <label>2. G–K arasında düşük direnç (30–300Ω) veya diyot değeri var mı?</label>
+                <select id="scr-q2" onchange="evalScrManual()">
+                  <option value="">Seçiniz...</option>
+                  <option value="ok">Evet, değer okunuyor</option>
+                  <option value="ol">Hayır, iki yönde de OL (kopuk)</option>
+                </select>
+              </div>
+              <div class="manual-q">
+                <label>3. Pil + Lamba devresinde tetikleme butonuna basıp bırakınca ne oldu?</label>
+                <select id="scr-q3" onchange="evalScrManual()">
+                  <option value="">Seçiniz...</option>
+                  <option value="latch">Lamba yandı ve butonu bırakınca yanmaya devam etti (Mühürledi!)</option>
+                  <option value="nolatch">Basılıyken yandı ama bırakınca hemen söndü</option>
+                  <option value="never">Lamba hiç yanmadı</option>
+                  <option value="always">Butona basmadan direkt yandı</option>
+                </select>
+              </div>
+            </div>
+            <div class="verdict-box" id="scr-man-verdict" style="margin-top:14px;">
+              <h5>Teşhis Raporu</h5>
+              <p>Gözlemlerinizi seçtiğinizde SCR teşhisi otomatik oluşacaktır.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ====================================================================
+           SEKME 4: TRIAC
+           ==================================================================== -->
+      <div class="tab-panel" id="panel-triac">
+        <div class="card">
+          <div class="section-head">
+            <h2><span class="badge badge-teal">TRIAC</span> Önce Öğrenelim &amp; Uygulama Masası</h2>
+          </div>
+
+          <div class="learn-grid">
+            <div class="learn-box">
+              <h3>📐 Sembol &amp; Standart TO-220 Bacak Dizilimi</h3>
+              <div class="svg-pair">
+                <!-- TRIAC Sembolü -->
+                <svg viewBox="0 0 130 110" width="126" height="108" aria-label="TRIAC Sembolü">
+                  <line x1="60" y1="8" x2="60" y2="34" stroke="#0f172a" stroke-width="2.5"/>
+                  <line x1="34" y1="34" x2="86" y2="34" stroke="#0f172a" stroke-width="3"/>
+                  <line x1="34" y1="74" x2="86" y2="74" stroke="#0f172a" stroke-width="3"/>
+                  <!-- Sol üçgen (aşağı) -->
+                  <polygon points="36,34 60,34 48,74" fill="#0d9488"/>
+                  <!-- Sağ üçgen (yukarı) -->
+                  <polygon points="60,74 84,74 72,34" fill="#0d9488"/>
+                  <line x1="60" y1="74" x2="60" y2="102" stroke="#0f172a" stroke-width="2.5"/>
+                  <!-- Gate -->
+                  <line x1="74" y1="74" x2="94" y2="92" stroke="#0d9488" stroke-width="2.5"/>
+                  <line x1="94" y1="92" x2="112" y2="92" stroke="#0d9488" stroke-width="2.5"/>
+                  <text x="68" y="20" font-size="10" font-weight="900" fill="#0f172a">MT2</text>
+                  <text x="68" y="104" font-size="10" font-weight="900" fill="#0f172a">MT1</text>
+                  <text x="102" y="86" font-size="11" font-weight="900" fill="#0d9488">G</text>
+                </svg>
+                <!-- TO-220 TRIAC -->
+                <svg viewBox="0 0 116 115" width="112" height="110" aria-label="TO-220 TRIAC Bacakları">
+                  <rect x="28" y="6" width="60" height="22" rx="3" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5"/>
+                  <circle cx="58" cy="17" r="6" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/>
+                  <rect x="26" y="28" width="64" height="36" rx="3" fill="#1e293b"/>
+                  <text x="58" y="49" text-anchor="middle" fill="#fff" font-size="10" font-weight="800" font-family="monospace">BTA16</text>
+                  <rect x="35" y="64" width="5" height="28" fill="#94a3b8"/>
+                  <rect x="55.5" y="64" width="5" height="28" fill="#94a3b8"/>
+                  <rect x="76" y="64" width="5" height="28" fill="#94a3b8"/>
+                  <text x="34" y="106" text-anchor="middle" font-size="9.5" font-weight="900" fill="#0f172a">1:MT1</text>
+                  <text x="59" y="106" text-anchor="middle" font-size="9.5" font-weight="900" fill="#0f172a">2:MT2</text>
+                  <text x="82" y="106" text-anchor="middle" font-size="9.5" font-weight="900" fill="#0d9488">3:G</text>
+                </svg>
+              </div>
+              <div class="warn-box">
+                <strong>Çift Yönlü Test Şartı:</strong> TRIAC, sırt sırta bağlı iki SCR gibidir. AC devrede çalıştığı için <strong>hem düz polaritede (+MT2/-MT1) hem ters polaritede (+MT1/-MT2)</strong> tetiklenip mühürlenmelidir! Tek yönde çalışan TRIAC yarı-bozuktur (motorda titreme / lambada kırpışma yapar).
+              </div>
+            </div>
+
+            <div class="learn-box">
+              <h3>📋 2 Aşamalı TRIAC Test Yöntemi</h3>
+              <ol>
+                <li><strong>Aşama 1 (Multimetre Direnç/Diyot):</strong> <strong>MT1–MT2</strong> her iki yönde <code>OL</code> olmalı. <strong>MT1–G</strong> arasında <strong>her iki yönde</strong> düşük direnç (<code>40Ω–200Ω</code>) görülür. <strong>MT2–G</strong> arası <code>OL</code> olmalı.</li>
+                <li><strong>Aşama 2 — Yön 1 (+MT2 / -MT1):</strong> Tetikleme butonuna basıp bırakınca lamba yanmalı ve mühürlemeli.</li>
+                <li><strong>Aşama 2 — Yön 2 (+MT1 / -MT2):</strong> Polariteyi ters çevir! Tekrar tetikleyince lamba bu yönde de yanıp mühürlemelidir.</li>
+              </ol>
+            </div>
+          </div>
+
+          <div class="submode-bar">
+            <div class="submode-pills">
+              <button class="submode-btn active" id="tri-m-sim" onclick="setSubMode('triac','sim')">🎓 Hazır Senaryo ile Pratik Yap</button>
+              <button class="submode-btn" id="tri-m-man" onclick="setSubMode('triac','man')">🛠️ Kendi Elemanımı Ölçüyorum</button>
+            </div>
+            <div class="scenario-wrap" id="tri-scen-wrap">
+              <select id="tri-scen" onchange="initTriacSim()">
+                <option value="ok">Sağlam TRIAC (BTA16 - İki Yönde Mühürler)</option>
+                <option value="short">Arızalı: MT1-MT2 Kısa Devre (Sürekli Tam Güç)</option>
+                <option value="oneway">Arızalı: Tek Yönlü Bozuk (Yalnızca 1 Polaritede Çalışır!)</option>
+                <option value="g_open">Arızalı: Gate Kopuk / Tetiklenmiyor</option>
+                <option value="mystery">🎲 Rastgele Gizli TRIAC (Tahmin Et!)</option>
+              </select>
+              <button class="btn" onclick="initTriacSim()">↺ Sıfırla</button>
+            </div>
+          </div>
+
+          <!-- TRIAC Simülasyon -->
+          <div id="tri-sim-area">
+            <div class="bench-grid">
+              <div class="bench-panel">
+                <h4><span>Aşama 1: Multimetre Ön Kontrolü (Ω)</span></h4>
+                <div class="lcd-box">
+                  <div>
+                    <div class="lcd-meta">DİJİTAL MULTİMETRE</div>
+                    <div class="lcd-meta" id="tri-lcd-probe">Ölçüm seçin</div>
+                  </div>
+                  <div class="lcd-val" id="tri-lcd-val">---</div>
+                </div>
+                <div class="action-grid">
+                  <button class="btn" onclick="triMeasure('m1m2')">MT1 – MT2 Ölç</button>
+                  <button class="btn" onclick="triMeasure('m2m1')">MT2 – MT1 Ölç</button>
+                  <button class="btn" onclick="triMeasure('m1g')">MT1 – G Ölç</button>
+                  <button class="btn" onclick="triMeasure('gm1')">G – MT1 Ölç</button>
+                  <button class="btn" style="grid-column:1/-1;" onclick="triMeasure('m2g')">MT2 – G Ölç</button>
+                </div>
+
+                <!-- Aşama 2: Çift Yönlü Pil + Lamba Devresi -->
+                <div class="rig-box">
+                  <h4 style="margin-bottom:8px;">
+                    <span>Aşama 2: Çift Yönlü Test Devresi</span>
+                    <span class="state-pill" id="tri-pol-pill">Polarite: +MT2 / -MT1</span>
+                  </h4>
+                  <div class="rig-svg-wrap">
+                    <svg viewBox="0 0 300 105" width="290" height="100" aria-label="TRIAC Çift Yönlü Test Devresi">
+                      <rect x="10" y="30" width="46" height="44" rx="5" fill="#ccfbf1" stroke="#0d9488" stroke-width="2"/>
+                      <text id="tri-bat-top" x="33" y="47" text-anchor="middle" font-size="10" font-weight="900" fill="#dc2626">+12V</text>
+                      <text id="tri-bat-bot" x="33" y="65" text-anchor="middle" font-size="10" font-weight="900" fill="#1e293b">-0V</text>
+                      <line id="tri-wire-top" x1="56" y1="38" x2="220" y2="38" stroke="#94a3b8" stroke-width="3"/>
+                      <line id="tri-wire-bot" x1="56" y1="68" x2="220" y2="68" stroke="#94a3b8" stroke-width="3"/>
+                      <circle id="tri-lamp" cx="122" cy="38" r="17" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/>
+                      <text x="122" y="43" text-anchor="middle" font-size="14">💡</text>
+                      <rect x="195" y="25" width="72" height="54" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+                      <text x="231" y="48" text-anchor="middle" font-size="11" font-weight="900" fill="#0f766e">TRIAC</text>
+                      <text id="tri-svg-st" x="231" y="64" text-anchor="middle" font-size="9" font-weight="800" fill="#64748b">SÖNÜK</text>
+                    </svg>
+                  </div>
+                  <div class="rig-controls">
+                    <button class="btn btn-teal" onclick="triTrigger()">⚡ Tetikle (Bas-Bırak)</button>
+                    <button class="btn btn-primary" onclick="triFlipPolarity()">⇄ Polariteyi Ters Çevir</button>
+                    <button class="btn" onclick="triPowerReset()">🔌 Beslemeyi Kes</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="bench-panel">
+                <h4><span>Ölçüm Kayıtları &amp; Karar Motoru</span></h4>
+                <table class="log-tbl">
+                  <thead><tr><th>Test</th><th>Sonuç</th></tr></thead>
+                  <tbody id="tri-log"><tr><td colspan="2" style="color:var(--text-muted);">Henüz ölçüm yapılmadı.</td></tr></tbody>
+                </table>
+                <div class="verdict-box" id="tri-verdict">
+                  <h5>Durum: Test Bekleniyor</h5>
+                  <p>Hem düz (+MT2/-MT1) hem de ters (+MT1/-MT2) polaritede tetikleme yaparak TRIAC'ın sağlamlığını doğrulayın.</p>
+                </div>
+                <div class="mystery-box" id="tri-mystery">
+                  <strong>🎲 Gizli TRIAC Tahminin Nedir?</strong>
+                  <div class="mystery-row">
+                    <select id="tri-guess">
+                      <option value="ok">Sağlam TRIAC (İki Yönlü)</option>
+                      <option value="short">Arızalı: MT1-MT2 Kısa Devre</option>
+                      <option value="oneway">Arızalı: Tek Yönlü Bozuk</option>
+                      <option value="g_open">Arızalı: Gate Kopuk / Tetiklenmiyor</option>
+                    </select>
+                    <button class="btn btn-teal" onclick="checkMystery('triac')">Kontrol Et</button>
+                    <button class="btn" onclick="revealMystery('triac')">Cevabı Aç</button>
+                  </div>
+                  <div class="mystery-fb" id="tri-mystery-fb"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TRIAC Manuel Mod -->
+          <div id="tri-man-area" style="display:none;">
+            <div class="manual-grid">
+              <div class="manual-q">
+                <label>1. Multimetrede MT1–MT2 arası her iki yönde OL mu?</label>
+                <select id="tri-q1" onchange="evalTriacManual()">
+                  <option value="">Seçiniz...</option>
+                  <option value="ol">Evet, iki yönde de OL</option>
+                  <option value="short">Hayır, kısa devre / 0Ω gösteriyor</option>
+                </select>
+              </div>
+              <div class="manual-q">
+                <label>2. MT1–G arasında her iki yönde 40–200Ω direnç var mı?</label>
+                <select id="tri-q2" onchange="evalTriacManual()">
+                  <option value="">Seçiniz...</option>
+                  <option value="ok">Evet, iki yönde de düşük direnç var</option>
+                  <option value="ol">Hayır, OL (kopuk)</option>
+                </select>
+              </div>
+              <div class="manual-q">
+                <label>3. Çift Yönlü Pil + Lamba Tetikleme Testi:</label>
+                <select id="tri-q3" onchange="evalTriacManual()">
+                  <option value="">Seçiniz...</option>
+                  <option value="both">Hem düz (+MT2/-MT1) hem ters (+MT1/-MT2) yönde yandı ve mühürledi!</option>
+                  <option value="one">Sadece tek polaritede çalıştı, ters çevirince çalışmadı</option>
+                  <option value="none">İki yönde de tetiklenmedi</option>
+                  <option value="always">Tetiklemeden direkt yandı</option>
+                </select>
+              </div>
+            </div>
+            <div class="verdict-box" id="tri-man-verdict" style="margin-top:14px;">
+              <h5>Teşhis Raporu</h5>
+              <p>Gözlemlerinizi seçtiğinizde TRIAC teşhisi otomatik oluşacaktır.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ========================================================================
+       JAVASCRIPT: KART DEDEKTİFİ, 4 SİMÜLATÖR VE KARAR MOTORLARI
+       ======================================================================== -->
+  <script>
+    // ------------------------------------------------------------------------
+    // 1. GENEL NAVİGASYON, BÖLÜM 1 DARALTMA VE KART DEDEKTİFİ
+    // ------------------------------------------------------------------------
+    function togglePart1() {
+      const b = document.getElementById("part1Body");
+      const btn = document.getElementById("btnTogglePart1");
+      const hidden = b.style.display === "none";
+      b.style.display = hidden ? "block" : "none";
+      btn.textContent = hidden ? "Bölümü Daralt ▲" : "Bölümü Genişlet ▼";
+    }
+
+    const CLUE_DATA = {
+      triac: {
+        title: "Muhtemel Eleman: TRIAC (AC Güç Anahtarı)",
+        desc: "Doğrudan 220V AC hatta seri bağlanması, yanında MOC3021/3041 optotriak veya mavi DB3 diak bulunması neredeyse kesin olarak bu elemanın TRIAC olduğunu gösterir.",
+        btn: "→ TRIAC Ölçüm Sekmesine Geç",
+        tab: "triac"
+      },
+      mosfet: {
+        title: "Muhtemel Eleman: MOSFET (Yüksek Hızlı DC Anahtar)",
+        desc: "SMPS güç kaynağı veya DC motor devresinde PWM entegresi (UC3842/TL494), 10–47Ω gate direnci ve Source şönt direnci MOSFET'in en klasik imzasıdır.",
+        btn: "→ MOSFET Ölçüm Sekmesine Geç",
+        tab: "mosfet"
+      },
+      igbt: {
+        title: "Muhtemel Eleman: IGBT (Yüksek Voltaj/Akım Anahtarı)",
+        desc: "Büyük TO-247 kılıf, 400V–450V DC bara kondansatörleri ve izoleli gate sürücü (TLP250/IR2110) indüksiyon ocağı ve inverter devrelerindeki IGBT'yi işaret eder.",
+        btn: "→ IGBT Ölçüm Sekmesine Geç",
+        tab: "igbt"
+      },
+      scr: {
+        title: "Muhtemel Eleman: SCR / Tristör (Tek Yönlü Kontrollü Doğrultucu)",
+        desc: "Akü şarj, DC aşırı gerilim koruması (crowbar) veya vidalı metal gövde (stud-mount) yapısı tek yönlü çalışan SCR'ye özgüdür.",
+        btn: "→ SCR Ölçüm Sekmesine Geç",
+        tab: "scr"
+      }
+    };
+
+    function selectClue(key, btnEl) {
+      document.querySelectorAll(".clue-btn").forEach(b => b.classList.remove("selected"));
+      btnEl.classList.add("selected");
+      const d = CLUE_DATA[key];
+      document.getElementById("detResTitle").textContent = d.title;
+      document.getElementById("detResDesc").textContent = d.desc;
+      const goBtn = document.getElementById("detResBtn");
+      goBtn.textContent = d.btn;
+      goBtn.onclick = () => {
+        switchTab(d.tab);
+        document.getElementById("olcum-atolyesi").scrollIntoView({ behavior: "smooth" });
+      };
+      document.getElementById("detectiveResult").classList.add("show");
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === `panel-${tab}`));
+    }
+
+    function setSubMode(comp, mode) {
+      const pfx = comp === "mosfet" ? "mos" : comp === "igbt" ? "igbt" : comp === "scr" ? "scr" : "tri";
+      document.getElementById(`${pfx}-m-sim`).classList.toggle("active", mode === "sim");
+      document.getElementById(`${pfx}-m-man`).classList.toggle("active", mode === "man");
+      document.getElementById(`${pfx}-scen-wrap`).style.display = mode === "sim" ? "flex" : "none";
+      document.getElementById(`${pfx}-sim-area`).style.display = mode === "sim" ? "block" : "none";
+      document.getElementById(`${pfx}-man-area`).style.display = mode === "man" ? "block" : "none";
+    }
+
+    function appendLog(tbodyId, label, valText, isShort) {
+      const tb = document.getElementById(tbodyId);
+      if (tb.children.length === 1 && tb.children[0].children.length === 1) tb.innerHTML = "";
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td>${label}</td><td class="mono" style="color:${isShort ? "#dc2626" : "#0f172a"}">${valText}</td>`;
+      tb.prepend(tr);
+    }
+
+    // ------------------------------------------------------------------------
+    // 2. SEKME 1: MOSFET SİMÜLATÖRÜ VE KARAR MOTORU
+    // ------------------------------------------------------------------------
+    const mosState = { scen: "n_ok", trueType: "n_ok", gate: "off", isMystery: false, revealed: false };
+
+    function initMosfetSim() {
+      const sel = document.getElementById("mos-scen").value;
+      mosState.scen = sel;
+      mosState.isMystery = sel === "mystery";
+      mosState.revealed = false;
+      const pool = ["n_ok", "p_ok", "ds_short", "g_short", "open"];
+      mosState.trueType = mosState.isMystery ? pool[Math.floor(Math.random() * pool.length)] : sel;
+      mosState.gate = "off";
+      document.getElementById("mos-log").innerHTML = `<tr><td colspan="2" style="color:var(--text-muted);">Henüz ölçüm yapılmadı.</td></tr>`;
+      document.getElementById("mos-lcd-val").textContent = "---";
+      document.getElementById("mos-lcd-val").className = "lcd-val";
+      document.getElementById("mos-lcd-probe").textContent = "Test bekleniyor";
+      document.getElementById("mos-mystery").classList.toggle("show", mosState.isMystery);
+      document.getElementById("mos-mystery-fb").textContent = "";
+      updateMosGateUI();
+      setVerdict("mos-verdict", "", "Durum: Ölçüm Bekleniyor", "Önce bacakları deşarj edin, diyot/yalıtım kontrolü yapın ve Gate'i şarj edip iletime geçtiğini doğrulayın.");
+    }
+
+    function updateMosGateUI() {
+      const pill = document.getElementById("mos-gate-pill");
+      if (mosState.gate === "pos") {
+        pill.className = "state-pill charged-pos";
+        pill.textContent = "Gate: ⚡ Pozitif Şarjlı (+G)";
+      } else if (mosState.gate === "neg") {
+        pill.className = "state-pill charged-neg";
+        pill.textContent = "Gate: ⚡ Negatif Şarjlı (-G)";
+      } else {
+        pill.className = "state-pill";
+        pill.textContent = "Gate: Kapalı / Deşarj";
+      }
+    }
+
+    function mosAction(act) {
+      const t = mosState.trueType;
+      let val = "OL", probe = "", short = false;
+
+      if (act === "discharge") {
+        mosState.gate = "off";
+        updateMosGateUI();
+        val = "DEŞARJ"; probe = "G-D-S kısa devre edildi";
+        appendLog("mos-log", "1. Bacakları Deşarj Et", "Gate boşaltıldı", false);
+      } else if (act === "sd") {
+        probe = "Kırmızı: S / Siyah: D";
+        if (t === "ds_short") { val = "0.002 V 🔊"; short = true; }
+        else if (t === "n_ok") { val = mosState.gate === "pos" ? "0.045 V" : "0.538 V"; }
+        else if (t === "p_ok") { val = mosState.gate === "neg" ? "0.052 V" : "OL"; }
+        else if (t === "g_short") { val = "0.540 V"; }
+        else { val = "0.542 V"; }
+        appendLog("mos-log", "2. Kırmızı:S / Siyah:D", val, short);
+      } else if (act === "ds") {
+        probe = "Kırmızı: D / Siyah: S";
+        if (t === "ds_short") { val = "0.002 V 🔊"; short = true; }
+        else if (t === "n_ok") { val = mosState.gate === "pos" ? "0.048 V" : "OL"; }
+        else if (t === "p_ok") { val = mosState.gate === "neg" ? "0.050 V" : "0.545 V"; }
+        else if (t === "g_short") { val = "OL"; }
+        else { val = "OL"; }
+        appendLog("mos-log", "3. Kırmızı:D / Siyah:S", val, short);
+      } else if (act === "gate_iso") {
+        probe = "G-S & G-D Yalıtım";
+        if (t === "g_short") { val = "0.004 V 🔊"; short = true; }
+        else { val = "OL"; }
+        appendLog("mos-log", "4. G-S & G-D Yalıtım", val, short);
+      } else if (act === "charge_pos") {
+        if (t !== "g_short") mosState.gate = "pos";
+        updateMosGateUI();
+        val = t === "g_short" ? "0.004 V 🔊" : "ŞARJ (+)";
+        short = t === "g_short";
+        probe = "Kırmızı→G, Siyah→S dokundu";
+        appendLog("mos-log", "5. Gate Şarj (+G/-S)", val, short);
+      } else if (act === "charge_neg") {
+        if (t !== "g_short") mosState.gate = "neg";
+        updateMosGateUI();
+        val = t === "g_short" ? "0.004 V 🔊" : "ŞARJ (-)";
+        short = t === "g_short";
+        probe = "Siyah→G, Kırmızı→S dokundu";
+        appendLog("mos-log", "5b. Gate Şarj (-G/+S)", val, short);
+      } else if (act === "check_cond") {
+        probe = "İletim Kontrolü (D-S)";
+        if (t === "ds_short") { val = "0.002 V 🔊"; short = true; }
+        else if (t === "n_ok") { val = mosState.gate === "pos" ? "0.048 V (İLETİM!)" : "OL (KESİM)"; }
+        else if (t === "p_ok") { val = mosState.gate === "neg" ? "0.052 V (İLETİM!)" : "OL (KESİM)"; }
+        else { val = "OL (AÇILMADI)"; }
+        appendLog("mos-log", "6. İletim Kontrolü (D-S)", val, short);
+      }
+
+      const lcd = document.getElementById("mos-lcd-val");
+      lcd.textContent = val;
+      lcd.className = "lcd-val" + (short ? " short" : "");
+      document.getElementById("mos-lcd-probe").textContent = probe;
+
+      if (!mosState.isMystery || mosState.revealed) updateMosVerdict();
+    }
+
+    function updateMosVerdict() {
+      const t = mosState.trueType;
+      if (t === "n_ok") setVerdict("mos-verdict", "ok", "Teşhis: SAĞLAM N-Kanal MOSFET ✅", "Ters diyot (S→D) sağlam, Gate yalıtımlı, +G ile şarj edilince iletime geçiyor ve deşarj edilince tekrar kapanıyor.");
+      else if (t === "p_ok") setVerdict("mos-verdict", "ok", "Teşhis: SAĞLAM P-Kanal MOSFET ✅", "Ters diyot (D→S) yönünde sağlam, Gate yalıtımlı ve -G (+S) ile şarj edilince iletime geçiyor.");
+      else if (t === "ds_short") setVerdict("mos-verdict", "fault", "Teşhis: ARIZALI — D-S Kısa Devre ❌", "Drain ve Source arası iki yönde de ~0.002V kısa devre. Eleman yanmış, değiştirilmelidir.");
+      else if (t === "g_short") setVerdict("mos-verdict", "fault", "Teşhis: ARIZALI — Gate Delinmiş ❌", "Gate oksit tabakası delinmiş (G-S kısa devre). Değiştirmeden önce devredeki Gate sürücü direncini/entegresini de kontrol edin!");
+      else setVerdict("mos-verdict", "fault", "Teşhis: ARIZALI — Tetiklenmiyor / Açık Devre ❌", "Gate şarj edilmesine rağmen D-S kanalı iletime geçmiyor.");
+    }
+
+    function evalMosfetManual() {
+      const q1 = document.getElementById("mos-q1").value;
+      const q2 = document.getElementById("mos-q2").value;
+      const q3 = document.getElementById("mos-q3").value;
+      const q4 = document.getElementById("mos-q4").value;
+      if (!q1 && !q2) return;
+      if (q1 === "short") return setVerdict("mos-man-verdict", "fault", "BOZUK — D-S Kısa Devre ❌", "Drain-Source arası patlamış. Devreye takmayın.");
+      if (q2 === "short") return setVerdict("mos-man-verdict", "fault", "BOZUK — Gate Oksidi Delinmiş ❌", "Gate bacağı kısa devre. Karttaki Gate direncini ve sürücü entegreyi de kontrol edin.");
+      if (q1 === "ol") return setVerdict("mos-man-verdict", "fault", "BOZUK — İçten Kopuk ❌", "Dahili ters diyot okunmuyor, eleman açık devre olmuş.");
+      if (q1 && q2 === "ok" && q3 === "yes" && q4 === "yes") {
+        const tip = q1 === "n" ? "N-Kanal" : "P-Kanal";
+        return setVerdict("mos-man-verdict", "ok", `SAĞLAM ${tip} MOSFET ✅`, "Ters diyot, Gate yalıtımı, şarj ile iletim ve deşarj ile kapanma testlerinin tamamından geçti!");
+      }
+      if (q3 === "no") return setVerdict("mos-man-verdict", "warn", "Tetiklenmedi ⚠️", "Önce polariteyi kontrol edin (N-Kanal için +G/-S, P-Kanal için -G/+S). Hâlâ açılmıyorsa MOSFET bozuktur.");
+      if (q4 === "no") return setVerdict("mos-man-verdict", "fault", "BOZUK — İletimde Takılı Kaldı ❌", "Deşarj edildiği halde kapanmıyor, arızalıdır.");
+    }
+
+    // ------------------------------------------------------------------------
+    // 3. SEKME 2: IGBT SİMÜLATÖRÜ VE KARAR MOTORU
+    // ------------------------------------------------------------------------
+    const igbtState = { scen: "ok_low", trueType: "ok_low", gate: "off", isMystery: false, revealed: false };
+
+    function initIgbtSim() {
+      const sel = document.getElementById("igbt-scen").value;
+      igbtState.scen = sel;
+      igbtState.isMystery = sel === "mystery";
+      igbtState.revealed = false;
+      const pool = ["ok_low", "ok_high", "ce_short", "ge_short", "open"];
+      igbtState.trueType = igbtState.isMystery ? pool[Math.floor(Math.random() * pool.length)] : sel;
+      igbtState.gate = "off";
+      document.getElementById("igbt-log").innerHTML = `<tr><td colspan="2" style="color:var(--text-muted);">Henüz ölçüm yapılmadı.</td></tr>`;
+      document.getElementById("igbt-lcd-val").textContent = "---";
+      document.getElementById("igbt-lcd-val").className = "lcd-val";
+      document.getElementById("igbt-lcd-probe").textContent = "Test bekleniyor";
+      document.getElementById("igbt-mystery").classList.toggle("show", igbtState.isMystery);
+      document.getElementById("igbt-mystery-fb").textContent = "";
+      updateIgbtVisuals();
+      setVerdict("igbt-verdict", "", "Durum: Ölçüm Bekleniyor", "Multimetre ile C-E ve G-E kontrolü yapın; multimetre tetiklemezse mutlaka 9V pil panelini deneyin.");
+    }
+
+    function updateIgbtVisuals() {
+      const t = igbtState.trueType;
+      const pill = document.getElementById("igbt-gate-pill");
+      const lamp = document.getElementById("igbt-lamp");
+      const txt = document.getElementById("igbt-lamp-txt");
+      const lampOn = (t === "ce_short") || (t === "ok_low" && (igbtState.gate === "mm" || igbtState.gate === "9v")) || (t === "ok_high" && igbtState.gate === "9v");
+
+      if (igbtState.gate === "9v") { pill.className = "state-pill charged-pos"; pill.textContent = "Gate: ⚡ 9V ile Şarjlı"; }
+      else if (igbtState.gate === "mm") { pill.className = "state-pill charged-neg"; pill.textContent = "Gate: 2.8V Multimetre Şarjı"; }
+      else { pill.className = "state-pill"; pill.textContent = "Gate: Kapalı / Deşarj"; }
+
+      lamp.setAttribute("fill", lampOn ? "#fde047" : "#e2e8f0");
+      lamp.setAttribute("stroke", lampOn ? "#ca8a04" : "#64748b");
+      txt.textContent = lampOn ? "İLETİMDE!" : "KESİMDE";
+      txt.setAttribute("fill", lampOn ? "#16a34a" : "#64748b");
+    }
+
+    function igbtAction(act) {
+      const t = igbtState.trueType;
+      let val = "OL", probe = "", short = false;
+
+      if (act === "discharge") {
+        igbtState.gate = "off";
+        val = "DEŞARJ"; probe = "G-C-E kısa devre edildi";
+        appendLog("igbt-log", "Deşarj (G-C-E)", "Gate boşaltıldı", false);
+      } else if (act === "ec") {
+        probe = "Kırmızı: E / Siyah: C (Diyot)";
+        if (t === "ce_short") { val = "0.001 V 🔊"; short = true; }
+        else { val = "0.465 V"; }
+        appendLog("igbt-log", "Kırmızı:E / Siyah:C", val, short);
+      } else if (act === "ce") {
+        probe = "Kırmızı: C / Siyah: E";
+        if (t === "ce_short") { val = "0.001 V 🔊"; short = true; }
+        else if ((t === "ok_low" && (igbtState.gate === "mm" || igbtState.gate === "9v")) || (t === "ok_high" && igbtState.gate === "9v")) { val = "0.085 V (İLETİM)"; }
+        else { val = "OL"; }
+        appendLog("igbt-log", "Kırmızı:C / Siyah:E", val, short);
+      } else if (act === "ge_iso") {
+        probe = "G-E Yalıtım";
+        if (t === "ge_short") { val = "0.003 V 🔊"; short = true; }
+        else { val = "OL"; }
+        appendLog("igbt-log", "G-E Yalıtım", val, short);
+      } else if (act === "mm_charge") {
+        if (t !== "ge_short") igbtState.gate = "mm";
+        probe = "Multimetre (2.8V) ile Gate Şarj";
+        val = t === "ok_low" ? "AÇILDI (İletim)" : (t === "ge_short" ? "0.003 V 🔊" : "Eşik Yetmedi / Açılmadı");
+        short = t === "ge_short";
+        appendLog("igbt-log", "Multimetre (2.8V) Şarj", val, short);
+      } else if (act === "charge_9v") {
+        if (t !== "ge_short") igbtState.gate = "9v";
+        probe = "Harici 9V Pil → Gate";
+        val = (t === "ok_low" || t === "ok_high") ? "LAMBA YANDI! 💡" : (t === "ce_short" ? "Zaten Kısa Devre" : "AÇILMADI");
+        appendLog("igbt-log", "9V Pil + Lamba Testi", val, t === "ce_short");
+      }
+
+      updateIgbtVisuals();
+      const lcd = document.getElementById("igbt-lcd-val");
+      lcd.textContent = val;
+      lcd.className = "lcd-val" + (short ? " short" : "");
+      document.getElementById("igbt-lcd-probe").textContent = probe;
+
+      if (!igbtState.isMystery || igbtState.revealed) updateIgbtVerdict();
+    }
+
+    function updateIgbtVerdict() {
+      const t = igbtState.trueType;
+      if (t === "ok_low") setVerdict("igbt-verdict", "ok", "Teşhis: SAĞLAM Diyotlu IGBT ✅", "Ters diyot sağlam, Gate yalıtımlı, hem multimetre hem 9V pil testinde iletime geçip deşarjla kapanıyor.");
+      else if (t === "ok_high") setVerdict("igbt-verdict", "ok", "Teşhis: SAĞLAM Yüksek Eşikli IGBT ✅", "Multimetrenin 2.8V gerilimi eşik voltajını (Vge_th) aşmaya yetmedi ama 9V pil testinde net şekilde açılıp kapandı!");
+      else if (t === "ce_short") setVerdict("igbt-verdict", "fault", "Teşhis: ARIZALI — C-E Kısa Devre ❌", "İndüksiyon ve inverter kartlarının klasik arızası. Kollektör-Emiter patlamış.");
+      else if (t === "ge_short") setVerdict("igbt-verdict", "fault", "Teşhis: ARIZALI — Gate Delinmiş ❌", "G-E kısa devre! Yeni IGBT takmadan önce TLP250/IR2110 sürücü katını mutlaka kontrol edin.");
+      else setVerdict("igbt-verdict", "fault", "Teşhis: ARIZALI — Tetiklenmiyor ❌", "9V pil ile bile Gate açılmıyor, eleman içten kopuk.");
+    }
+
+    function evalIgbtManual() {
+      const q1 = document.getElementById("igbt-q1").value;
+      const q2 = document.getElementById("igbt-q2").value;
+      const q3 = document.getElementById("igbt-q3").value;
+      if (q1 === "short") return setVerdict("igbt-man-verdict", "fault", "BOZUK — C-E Kısa Devre ❌", "Kollektör-Emiter arası kısa devre, değiştirilmeli.");
+      if (q2 === "short") return setVerdict("igbt-man-verdict", "fault", "BOZUK — Gate Delinmiş ❌", "Gate kısa devre! Sürücü devresini de kontrol etmeden yeni IGBT takmayın.");
+      if (q3 === "mm_no") return setVerdict("igbt-man-verdict", "warn", "Hemen Bozuk Deme! 9V Pil ile Dene ⚠️", "IGBT eşik gerilimi (5–6V) multimetre pilinden yüksektir. 9V pil + lamba ile Gate'e anlık dokunarak kesin test yapın.");
+      if (q1 && q2 === "ok" && q3 === "9v_yes") return setVerdict("igbt-man-verdict", "ok", "SAĞLAM IGBT ✅", "Yalıtım ve 9V pil tetikleme/deşarj testlerinden başarıyla geçti.");
+      if (q3 === "9v_no") return setVerdict("igbt-man-verdict", "fault", "BOZUK — Tetiklenmiyor ❌", "9V pil ile de açılmayan IGBT arızalıdır.");
+    }
+
+    // ------------------------------------------------------------------------
+    // 4. SEKME 3: SCR (TRİSTÖR) SİMÜLATÖRÜ VE KARAR MOTORU
+    // ------------------------------------------------------------------------
+    const scrState = { scen: "ok", trueType: "ok", latched: false, holdingBtn: false, isMystery: false, revealed: false };
+
+    function initScrSim() {
+      const sel = document.getElementById("scr-scen").value;
+      scrState.scen = sel;
+      scrState.isMystery = sel === "mystery";
+      scrState.revealed = false;
+      const pool = ["ok", "ak_short", "g_open", "no_latch"];
+      scrState.trueType = scrState.isMystery ? pool[Math.floor(Math.random() * pool.length)] : sel;
+      scrState.latched = false;
+      scrState.holdingBtn = false;
+      document.getElementById("scr-log").innerHTML = `<tr><td colspan="2" style="color:var(--text-muted);">Henüz ölçüm yapılmadı.</td></tr>`;
+      document.getElementById("scr-lcd-val").textContent = "---";
+      document.getElementById("scr-lcd-val").className = "lcd-val";
+      document.getElementById("scr-lcd-probe").textContent = "Ölçüm seçin";
+      document.getElementById("scr-mystery").classList.toggle("show", scrState.isMystery);
+      document.getElementById("scr-mystery-fb").textContent = "";
+      updateScrVisuals();
+      setVerdict("scr-verdict", "", "Durum: Test Bekleniyor", "Önce multimetreyle A-K ve G-K kontrolü yapın, ardından pil-lamba devresinde tetikleme ve mühürlemeyi test edin.");
+    }
+
+    function updateScrVisuals() {
+      const t = scrState.trueType;
+      const lampOn = (t === "ak_short") || scrState.latched || (t === "no_latch" && scrState.holdingBtn);
+      const pill = document.getElementById("scr-latch-pill");
+      document.getElementById("scr-lamp").setAttribute("fill", lampOn ? "#fde047" : "#e2e8f0");
+      document.getElementById("scr-lamp").setAttribute("stroke", lampOn ? "#ca8a04" : "#64748b");
+      document.getElementById("scr-wire-top").setAttribute("stroke", lampOn ? "#ea580c" : "#94a3b8");
+      document.getElementById("scr-wire-bot").setAttribute("stroke", lampOn ? "#ea580c" : "#94a3b8");
+      document.getElementById("scr-svg-st").textContent = lampOn ? "YANIYOR 💡" : "SÖNÜK";
+      document.getElementById("scr-svg-st").setAttribute("fill", lampOn ? "#16a34a" : "#64748b");
+
+      if (t === "ak_short") { pill.className = "state-pill"; pill.textContent = "Sürekli Yanıyor (Kısa Devre!)"; }
+      else if (scrState.latched) { pill.className = "state-pill latched"; pill.textContent = "⚡ MÜHÜRLENDİ (Yanık Kalıyor)"; }
+      else { pill.className = "state-pill"; pill.textContent = "Durum: Kesimde (Sönük)"; }
+    }
+
+    function scrMeasure(pair) {
+      const t = scrState.trueType;
+      let val = "OL", short = false, lbl = pair.toUpperCase();
+      if (pair === "ak" || pair === "ka") {
+        if (t === "ak_short") { val = "0.002 Ω 🔊"; short = true; } else val = "OL";
+      } else if (pair === "gk" || pair === "kg") {
+        if (t === "g_open") val = "OL";
+        else val = pair === "gk" ? "84 Ω" : "92 Ω";
+      } else if (pair === "ga") {
+        val = "OL";
+      }
+      const lcd = document.getElementById("scr-lcd-val");
+      lcd.textContent = val;
+      lcd.className = "lcd-val" + (short ? " short" : "");
+      document.getElementById("scr-lcd-probe").textContent = `Ölçülen: ${lbl}`;
+      appendLog("scr-log", `Multimetre (${lbl})`, val, short);
+      if (!scrState.isMystery || scrState.revealed) updateScrVerdict();
+    }
+
+    function scrTriggerDown() { scrState.holdingBtn = true; updateScrVisuals(); }
+    function scrTriggerUp() { scrState.holdingBtn = false; updateScrVisuals(); }
+    function scrTriggerClick() {
+      const t = scrState.trueType;
+      if (t === "ok") {
+        scrState.latched = true;
+        appendLog("scr-log", "Tetikleme Butonu", "Yandı & Mühürlendi! 💡", false);
+      } else if (t === "ak_short") {
+        appendLog("scr-log", "Tetikleme Butonu", "Zaten direkt yanıyordu!", true);
+      } else if (t === "g_open") {
+        appendLog("scr-log", "Tetikleme Butonu", "Lamba hiç yanmadı", false);
+      } else if (t === "no_latch") {
+        scrState.latched = false;
+        appendLog("scr-log", "Tetikleme Butonu", "Anlık yandı, bırakınca söndü!", false);
+      }
+      updateScrVisuals();
+      if (!scrState.isMystery || scrState.revealed) updateScrVerdict();
+    }
+
+    function scrPowerReset() {
+      scrState.latched = false;
+      updateScrVisuals();
+      appendLog("scr-log", "Besleme Kes & Aç", scrState.trueType === "ak_short" ? "Sönmedi (Kısa Devre)" : "Lamba söndü (Reset)", scrState.trueType === "ak_short");
+    }
+
+    function updateScrVerdict() {
+      const t = scrState.trueType;
+      if (t === "ok") setVerdict("scr-verdict", "ok", "Teşhis: SAĞLAM SCR (Tristör) ✅", "A-K yalıtımlı, G-K direnci normal, tetiklenince mühürlüyor ve besleme kesilince sönüyor.");
+      else if (t === "ak_short") setVerdict("scr-verdict", "fault", "Teşhis: ARIZALI — A-K Kısa Devre ❌", "Anot-Katot delinmiş; tetikleme olmadan lamba direkt yanıyor.");
+      else if (t === "g_open") setVerdict("scr-verdict", "fault", "Teşhis: ARIZALI — Gate Kopuk ❌", "G-K arası OL ve tetikleme butonuna basınca lamba hiç yanmıyor.");
+      else setVerdict("scr-verdict", "fault", "Teşhis: ARIZALI — Mühürleme Yapmıyor ❌", "Butonu bırakınca lamba sönüyor; SCR tutma (latch) özelliğini kaybetmiş.");
+    }
+
+    function evalScrManual() {
+      const q1 = document.getElementById("scr-q1").value;
+      const q2 = document.getElementById("scr-q2").value;
+      const q3 = document.getElementById("scr-q3").value;
+      if (q1 === "short" || q3 === "always") return setVerdict("scr-man-verdict", "fault", "BOZUK — A-K Kısa Devre ❌", "Anot-Katot kısa devre olmuş, değiştirilmelidir.");
+      if (q2 === "ol" || q3 === "never") return setVerdict("scr-man-verdict", "fault", "BOZUK — Gate Kopuk / Tetiklenmiyor ❌", "SCR tetikleme almıyor, arızalıdır.");
+      if (q3 === "nolatch") return setVerdict("scr-man-verdict", "warn", "Mühürleme Yapmıyor ⚠️", "Lamba akımı çok düşükse (ör. minik LED) tutma akımı (Ih) yetmemiş olabilir; daha güçlü bir lamba/dirençle deneyin. Yine mühürlemiyorsa SCR bozuktur.");
+      if (q1 === "ol" && q2 === "ok" && q3 === "latch") return setVerdict("scr-man-verdict", "ok", "SAĞLAM SCR ✅", "Multimetre ve mühürleme (latch) testlerinin tamamından geçti!");
+    }
+
+    // ------------------------------------------------------------------------
+    // 5. SEKME 4: TRIAC SİMÜLATÖRÜ VE KARAR MOTORU
+    // ------------------------------------------------------------------------
+    const triState = { scen: "ok", trueType: "ok", pol: 1, latched: false, isMystery: false, revealed: false };
+
+    function initTriacSim() {
+      const sel = document.getElementById("tri-scen").value;
+      triState.scen = sel;
+      triState.isMystery = sel === "mystery";
+      triState.revealed = false;
+      const pool = ["ok", "short", "oneway", "g_open"];
+      triState.trueType = triState.isMystery ? pool[Math.floor(Math.random() * pool.length)] : sel;
+      triState.pol = 1; // 1: +MT2/-MT1, -1: +MT1/-MT2
+      triState.latched = false;
+      document.getElementById("tri-log").innerHTML = `<tr><td colspan="2" style="color:var(--text-muted);">Henüz ölçüm yapılmadı.</td></tr>`;
+      document.getElementById("tri-lcd-val").textContent = "---";
+      document.getElementById("tri-lcd-val").className = "lcd-val";
+      document.getElementById("tri-lcd-probe").textContent = "Ölçüm seçin";
+      document.getElementById("tri-mystery").classList.toggle("show", triState.isMystery);
+      document.getElementById("tri-mystery-fb").textContent = "";
+      updateTriVisuals();
+      setVerdict("tri-verdict", "", "Durum: Test Bekleniyor", "Hem düz (+MT2/-MT1) hem de ters (+MT1/-MT2) polaritede tetikleme yaparak TRIAC'ın sağlamlığını doğrulayın.");
+    }
+
+    function updateTriVisuals() {
+      const t = triState.trueType;
+      const lampOn = (t === "short") || triState.latched;
+      document.getElementById("tri-pol-pill").textContent = triState.pol === 1 ? "Polarite: +MT2 / -MT1" : "Polarite: +MT1 / -MT2";
+      document.getElementById("tri-bat-top").textContent = triState.pol === 1 ? "+12V" : "-0V";
+      document.getElementById("tri-bat-bot").textContent = triState.pol === 1 ? "-0V" : "+12V";
+      document.getElementById("tri-lamp").setAttribute("fill", lampOn ? "#fde047" : "#e2e8f0");
+      document.getElementById("tri-lamp").setAttribute("stroke", lampOn ? "#ca8a04" : "#64748b");
+      document.getElementById("tri-wire-top").setAttribute("stroke", lampOn ? "#0d9488" : "#94a3b8");
+      document.getElementById("tri-wire-bot").setAttribute("stroke", lampOn ? "#0d9488" : "#94a3b8");
+      document.getElementById("tri-svg-st").textContent = lampOn ? "YANIYOR 💡" : "SÖNÜK";
+      document.getElementById("tri-svg-st").setAttribute("fill", lampOn ? "#16a34a" : "#64748b");
+    }
+
+    function triMeasure(pair) {
+      const t = triState.trueType;
+      let val = "OL", short = false;
+      const names = { m1m2: "MT1-MT2", m2m1: "MT2-MT1", m1g: "MT1-G", gm1: "G-MT1", m2g: "MT2-G" };
+      if (pair === "m1m2" || pair === "m2m1") {
+        if (t === "short") { val = "0.002 Ω 🔊"; short = true; } else val = "OL";
+      } else if (pair === "m1g" || pair === "gm1") {
+        if (t === "g_open") val = "OL";
+        else val = pair === "m1g" ? "62 Ω" : "64 Ω";
+      } else {
+        val = "OL";
+      }
+      const lcd = document.getElementById("tri-lcd-val");
+      lcd.textContent = val;
+      lcd.className = "lcd-val" + (short ? " short" : "");
+      document.getElementById("tri-lcd-probe").textContent = `Ölçülen: ${names[pair]}`;
+      appendLog("tri-log", `Multimetre (${names[pair]})`, val, short);
+      if (!triState.isMystery || triState.revealed) updateTriVerdict();
+    }
+
+    function triFlipPolarity() {
+      triState.pol *= -1;
+      triState.latched = false;
+      updateTriVisuals();
+      appendLog("tri-log", "Polarite Değişti", triState.pol === 1 ? "+MT2 / -MT1" : "+MT1 / -MT2", false);
+    }
+
+    function triTrigger() {
+      const t = triState.trueType;
+      const pTxt = triState.pol === 1 ? "(+MT2/-MT1)" : "(+MT1/-MT2)";
+      if (t === "ok") {
+        triState.latched = true;
+        appendLog("tri-log", `Tetikleme ${pTxt}`, "Yandı & Mühürlendi! 💡", false);
+      } else if (t === "short") {
+        appendLog("tri-log", `Tetikleme ${pTxt}`, "Zaten direkt yanıyordu!", true);
+      } else if (t === "oneway") {
+        if (triState.pol === 1) {
+          triState.latched = true;
+          appendLog("tri-log", `Tetikleme ${pTxt}`, "Yandı & Mühürlendi 💡", false);
+        } else {
+          triState.latched = false;
+          appendLog("tri-log", `Tetikleme ${pTxt}`, "BU YÖNDE ÇALIŞMADI! ❌", true);
+        }
+      } else {
+        appendLog("tri-log", `Tetikleme ${pTxt}`, "Lamba hiç yanmadı", false);
+      }
+      updateTriVisuals();
+      if (!triState.isMystery || triState.revealed) updateTriVerdict();
+    }
+
+    function triPowerReset() {
+      triState.latched = false;
+      updateTriVisuals();
+      appendLog("tri-log", "Besleme Kesildi", triState.trueType === "short" ? "Sönmedi (Kısa Devre)" : "Lamba söndü", triState.trueType === "short");
+    }
+
+    function updateTriVerdict() {
+      const t = triState.trueType;
+      if (t === "ok") setVerdict("tri-verdict", "ok", "Teşhis: SAĞLAM TRIAC ✅", "MT1-MT2 yalıtımlı, MT1-G direnci normal ve her iki polaritede de tetiklenip mühürlüyor.");
+      else if (t === "short") setVerdict("tri-verdict", "fault", "Teşhis: ARIZALI — MT1-MT2 Kısa Devre ❌", "Yük sürekli tam güçte kalır (ör. ısıtıcı hiç kapanmaz / motor tam hızda döner).");
+      else if (t === "oneway") setVerdict("tri-verdict", "fault", "Teşhis: ARIZALI — Tek Yönlü Bozuk ❌", "Yalnızca tek polaritede çalışıyor! AC devrede yarı-dalga geçirir, motorda titreme ve lambada kırpışma yapar.");
+      else setVerdict("tri-verdict", "fault", "Teşhis: ARIZALI — Gate Kopuk ❌", "İki yönde de tetiklenmiyor, TRIAC bozuk.");
+    }
+
+    function evalTriacManual() {
+      const q1 = document.getElementById("tri-q1").value;
+      const q2 = document.getElementById("tri-q2").value;
+      const q3 = document.getElementById("tri-q3").value;
+      if (q1 === "short" || q3 === "always") return setVerdict("tri-man-verdict", "fault", "BOZUK — MT1-MT2 Kısa Devre ❌", "Ana uçlar kısa devre, değiştirilmelidir.");
+      if (q2 === "ol" || q3 === "none") return setVerdict("tri-man-verdict", "fault", "BOZUK — Gate Kopuk / Tetiklenmiyor ❌", "TRIAC tetikleme almıyor.");
+      if (q3 === "one") return setVerdict("tri-man-verdict", "fault", "BOZUK — Tek Yönlü (Yarı-Bozuk) TRIAC ❌", "Sadece tek yönde çalışan TRIAC AC devrede arıza yapar, mutlaka değiştirilmelidir.");
+      if (q1 === "ol" && q2 === "ok" && q3 === "both") return setVerdict("tri-man-verdict", "ok", "SAĞLAM TRIAC ✅", "Hem multimetre hem de çift yönlü tetikleme/mühürleme testlerinden başarıyla geçti!");
+    }
+
+    // ------------------------------------------------------------------------
+    // 6. ORTAK YARDIMCILAR (TEŞHİS KUTUSU & GİZLİ MOD TAHMİN)
+    // ------------------------------------------------------------------------
+    function setVerdict(id, cls, title, text) {
+      const el = document.getElementById(id);
+      el.className = "verdict-box" + (cls ? " " + cls : "");
+      el.innerHTML = `<h5>${title}</h5><p>${text}</p>`;
+    }
+
+    function checkMystery(comp) {
+      const map = {
+        mosfet: { st: mosState, g: "mos-guess", fb: "mos-mystery-fb", upd: updateMosVerdict },
+        igbt:   { st: igbtState, g: "igbt-guess", fb: "igbt-mystery-fb", upd: updateIgbtVerdict },
+        scr:    { st: scrState, g: "scr-guess", fb: "scr-mystery-fb", upd: updateScrVerdict },
+        triac:  { st: triState, g: "tri-guess", fb: "tri-mystery-fb", upd: updateTriVerdict }
+      }[comp];
+      const guess = document.getElementById(map.g).value;
+      const fb = document.getElementById(map.fb);
+      if (guess === map.st.trueType) {
+        fb.style.color = "#15803d";
+        fb.textContent = "🎉 Tebrikler! Doğru teşhis koydun!";
+        map.st.revealed = true;
+        map.upd();
+      } else {
+        fb.style.color = "#b91c1c";
+        fb.textContent = "❌ Tam tutmadı! Ölçüm kayıtlarına tekrar bakıp yeniden dene.";
+      }
+    }
+
+    function revealMystery(comp) {
+      const map = {
+        mosfet: { st: mosState, upd: updateMosVerdict },
+        igbt:   { st: igbtState, upd: updateIgbtVerdict },
+        scr:    { st: scrState, upd: updateScrVerdict },
+        triac:  { st: triState, upd: updateTriVerdict }
+      }[comp];
+      map.st.revealed = true;
+      map.upd();
+    }
+
+    // Başlangıç
+    window.onload = function () {
+      initMosfetSim();
+      initIgbtSim();
+      initScrSim();
+      initTriacSim();
+    };
+  </script>
+</body>
+</html>
