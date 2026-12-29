@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Eren | 7. Sınıf İngilizce 2. Yazılı Kampı (Tam Sürüm)</title>
+  <title>Eren | 7. Sınıf İngilizce 2. Yazılı Çalışma Sayfası</title>
   <style>
     :root {
       --bg: #ffffff;
@@ -18,11 +18,11 @@
       --aux: #dc2626;      /* Yardımcı fiil / çatı / kalıp (KIRMIZI) */
       --ed: #0284c7;       /* -ed / -ing / ek (MAVİ) */
       --v1-bg: #fef08a;    /* V1 kök etiketi (SARI) */
-      --tr: #334155;       /* Türkçe karşılık */
+      --tr: #0c4a6e;       /* Dokununca açılan Türkçe karşılık */
     }
     * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); padding: 18px; line-height: 1.55; }
-    .wrap { max-width: 1060px; margin: 0 auto; }
+    .wrap { max-width: 1120px; margin: 0 auto; }
     header, .legend, .timer-bar, .card {
       background: #ffffff; border: 1px solid var(--border); border-radius: 14px;
       padding: 16px 20px; margin-bottom: 14px;
@@ -39,9 +39,8 @@
     .ed { color: var(--ed); font-weight: 700; }
     .v1 {
       background: var(--v1-bg); color: #0f172a; border: 1px solid #eab308;
-      padding: 1px 6px; border-radius: 5px; font-family: monospace; font-size: 0.83rem; font-weight: 700;
+      padding: 1px 6px; border-radius: 5px; font-family: monospace; font-size: 0.82rem; font-weight: 700;
     }
-    .tr { display: block; margin-top: 4px; color: var(--tr); font-size: 0.88rem; font-style: italic; font-weight: 400; }
     .timer-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; background: var(--soft); }
     .timer { font-size: 1.5rem; font-weight: 800; color: var(--primary); font-variant-numeric: tabular-nums; }
     .btn {
@@ -58,45 +57,42 @@
     .panel { display: none; }
     .panel.active { display: block; }
     .card h2 { margin: 0 0 12px; font-size: 1.15rem; color: var(--primary); border-bottom: 2px solid #e2e8f0; padding-bottom: 6px; }
-    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.91rem; }
+    .sub-note { font-size: 0.88rem; color: var(--muted); margin: -4px 0 12px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.9rem; }
     th, td { border: 1px solid var(--border); padding: 9px 11px; text-align: left; vertical-align: top; }
     th { background: #e0f2fe; color: #0c4a6e; }
-    .q-box {
+
+    /* Cümle Kartları (Dokununca Türkçe görünür) */
+    .sentence-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 10px; }
+    .s-card {
       background: var(--soft); border: 1px solid var(--border); border-radius: 12px;
-      padding: 14px; margin-bottom: 12px;
+      padding: 12px 14px; cursor: pointer; transition: border-color 0.15s, background 0.15s;
+      user-select: none;
     }
-    .q-box p { margin: 0 0 10px; font-weight: 700; }
-    .opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px; }
-    .opt {
-      background: #fff; color: var(--text); border: 1px solid #94a3b8;
-      padding: 9px 12px; border-radius: 8px; cursor: pointer; text-align: left; font-size: 0.9rem;
+    .s-card:hover { border-color: var(--primary); }
+    .s-card .top { display: flex; justify-content: space-between; gap: 8px; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; font-weight: 700; }
+    .s-card .en { font-size: 0.96rem; font-weight: 600; color: var(--text); }
+    .s-card .tr-reveal {
+      display: none; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border);
+      color: var(--tr); font-size: 0.9rem; font-weight: 600;
     }
-    .opt.ok { background: #dcfce7; border-color: var(--success); color: #14532d; font-weight: 700; }
-    .opt.no { background: #fee2e2; border-color: var(--danger); color: #7f1d1d; font-weight: 700; }
-    .exp {
-      display: none; margin-top: 9px; padding: 9px 12px; border-radius: 8px;
-      background: #eff6ff; border-left: 4px solid var(--primary); font-size: 0.88rem;
-    }
-    .vocab-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 10px; }
+    .s-card.open { background: #f0f9ff; border-color: var(--primary); }
+    .s-card.open .tr-reveal { display: block; }
+    .s-card.open .hint { color: var(--primary); }
+
+    /* Kelime Kartları */
+    .vocab-toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; align-items: center; }
+    .vocab-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
     .v-card {
       background: var(--soft); border: 1px solid var(--border); border-radius: 10px;
-      padding: 11px 13px; cursor: pointer;
+      padding: 11px 13px; cursor: pointer; user-select: none;
     }
-    .v-card .ans { display: none; margin-top: 5px; color: var(--primary); font-weight: 600; font-size: 0.9rem; }
+    .v-card:hover { border-color: var(--primary); }
+    .v-card .unit-tag { font-size: 0.74rem; color: var(--muted); font-weight: 700; margin-bottom: 2px; }
+    .v-card strong { color: var(--text); font-size: 1rem; display: block; }
+    .v-card .ans { display: none; margin-top: 6px; color: var(--primary); font-weight: 700; font-size: 0.9rem; }
+    .v-card.open { background: #f0f9ff; border-color: var(--primary); }
     .v-card.open .ans { display: block; }
-    .day-check {
-      display: flex; align-items: center; gap: 10px; padding: 10px 12px;
-      background: var(--soft); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 8px; cursor: pointer;
-    }
-    .day-check.done { opacity: 0.7; text-decoration: line-through; background: #dcfce7; }
-    .input-box {
-      width: 100%; padding: 9px 12px; border-radius: 8px; border: 1px solid #94a3b8;
-      background: #fff; color: var(--text); font-size: 0.95rem; margin-bottom: 8px;
-    }
-    @media print {
-      .timer-bar, .tabs, .btn { display: none !important; }
-      .panel { display: block !important; }
-    }
   </style>
 </head>
 <body>
@@ -104,20 +100,17 @@
     <header>
       <div>
         <h1>📘 Eren'in İngilizce 2. Yazılı Çalışma Sayfası</h1>
-        <p>11 Ocak Sınavı • Yoğunluk: <strong>2. ve 3. Ünite</strong> • Theme 2 &amp; Theme 3 Kelime + Gramer</p>
+        <p>11 Ocak Sınavı • <strong>1. Ünite</strong> + Yoğunluk: <strong>2. ve 3. Ünite</strong> • Kartlara dokununca Türkçe görünür</p>
       </div>
-      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <div class="badge" id="cd">Hesaplanıyor...</div>
-        <button class="btn" onclick="window.print()">🖨️ Yazdır / PDF</button>
-      </div>
+      <div class="badge" id="cd">Hesaplanıyor...</div>
     </header>
 
     <div class="legend">
       <strong>Görsel Kodlama:</strong>
-      <span><span class="aux">Kırmızı</span> = Yardımcı fiil / Passive &amp; Causative / Öneri</span>
+      <span><span class="aux">Kırmızı</span> = Yardımcı fiil / Çatı / Kalıp</span>
       <span><span class="ed">Mavi</span> = -ed / -ing / ek</span>
       <span><span class="v1">(V1: kök)</span> = Fiilin yalın hali</span>
-      <span><i>İtalik</i> = Türkçe karşılık</span>
+      <span><strong>Kartlara dokun</strong> = Türkçe anlamı aç/kapat</span>
     </div>
 
     <div class="timer-bar">
@@ -132,141 +125,151 @@
         <button class="btn btn-primary" onclick="togT()" id="tBtn">Başlat</button>
         <button class="btn" onclick="setT(30)">Sıfırla</button>
       </div>
-      <div>Doğru: <b id="scOk">0</b> • Yanlış: <b id="scNo">0</b></div>
+      <div>Açılan Kart: <b id="openedCount">0</b></div>
     </div>
 
     <div class="tabs">
-      <button class="tab active" onclick="openTab('u2',this)">⭐ 2. Ünite (Passive, Causative, Öneri)</button>
-      <button class="tab" onclick="openTab('u3',this)">⭐ 3. Ünite (Past &amp; Habits)</button>
-      <button class="tab" onclick="openTab('vocab',this)">📚 Tüm Kelime Kartları</button>
-      <button class="tab" onclick="openTab('plan',this)">📅 30–60 dk Plan</button>
+      <button class="tab active" onclick="openTab('u1',this)">📌 1. Ünite</button>
+      <button class="tab" onclick="openTab('u2',this)">⭐ 2. Ünite (20 Cümle)</button>
+      <button class="tab" onclick="openTab('u3',this)">⭐ 3. Ünite (20 Cümle)</button>
+      <button class="tab" onclick="openTab('vocab',this)">📚 Kelime Kartları</button>
+    </div>
+
+    <!-- 1. ÜNİTE -->
+    <div id="u1" class="panel active">
+      <div class="card">
+        <h2>1. Ünite: Present Tenses, Time Markers, Habits &amp; Question Tags</h2>
+        <table>
+          <thead>
+            <tr><th>Konu</th><th>Kural &amp; Vurgu</th><th>Örnek &amp; Türkçe</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Present Simple / Cont.</td>
+              <td>Genel: V1 / V1+<span class="ed">s</span> • Şimdi: <span class="aux">am/is/are</span> + V-<span class="ed">ing</span></td>
+              <td>Eren <span class="aux">is</span> revis<span class="ed">ing</span> <span class="v1">(V1: revise)</span> for the exam now.
+                <br><i>Eren şu an sınav için tekrar yapıyor.</i></td>
+            </tr>
+            <tr>
+              <td>Present Perfect</td>
+              <td><span class="aux">have / has</span> + V3 (just, already, yet, for, since, ever, never, so far)</td>
+              <td>We <span class="aux">have</span> already finish<span class="ed">ed</span> <span class="v1">(V1: finish)</span> the worksheet.
+                <br><i>Çalışma kâğıdını çoktan bitirdik.</i></td>
+            </tr>
+            <tr>
+              <td>Present Perfect Cont.</td>
+              <td><span class="aux">have / has been</span> + V-<span class="ed">ing</span></td>
+              <td>She <span class="aux">has been</span> study<span class="ed">ing</span> <span class="v1">(V1: study)</span> since noon.
+                <br><i>Öğleden beri ders çalışıyor.</i></td>
+            </tr>
+            <tr>
+              <td>used to / be / get used to</td>
+              <td>Geçmiş: <span class="aux">used to</span> + V1 • Alışkın/Alışmak: <span class="aux">be/get used to</span> + V-<span class="ed">ing</span></td>
+              <td>I <span class="aux">am getting used to</span> wak<span class="ed">ing</span> <span class="v1">(V1: wake)</span> up early.
+                <br><i>Erken kalkmaya alışıyorum.</i></td>
+            </tr>
+            <tr>
+              <td>Question Tags</td>
+              <td>Olumlu → Olumsuz • Olumsuz → Olumlu • Let's → <span class="aux">shall we</span>?</td>
+              <td>Let's check the answers, <span class="aux">shall we</span>?
+                <br><i>Cevapları kontrol edelim, değil mi?</i></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h2>1. Ünite Cümle Kartları (Dokun → Türkçe Gör)</h2>
+        <div class="sentence-grid" id="sU1"></div>
+      </div>
     </div>
 
     <!-- 2. ÜNİTE -->
-    <div id="u2" class="panel active">
+    <div id="u2" class="panel">
       <div class="card">
-        <h2>2. Ünite: Active–Passive, Causatives &amp; Suggestions</h2>
+        <h2>2. Ünite: Active–Passive, Causatives &amp; Making Suggestions</h2>
         <table>
           <thead>
             <tr><th>Yapı</th><th>Kural &amp; Vurgu</th><th>Örnek &amp; Türkçe</th></tr>
           </thead>
           <tbody>
             <tr>
-              <td>Passive (Present)</td>
-              <td><span class="aux">am / is / are</span> + V3</td>
+              <td>Passive</td>
+              <td><span class="aux">am/is/are</span>, <span class="aux">was/were</span>, <span class="aux">have/has been</span> + V3</td>
               <td>All the dishes <span class="aux">are</span> wash<span class="ed">ed</span> <span class="v1">(V1: wash)</span>.
-                <span class="tr">Bütün bulaşıklar yıkanır.</span></td>
+                <br><i>Bütün bulaşıklar yıkanır.</i></td>
             </tr>
             <tr>
-              <td>Passive (Past / Perf.)</td>
-              <td><span class="aux">was / were</span> + V3 • <span class="aux">have/has been</span> + V3</td>
-              <td>A quiet area <span class="aux">has been</span> set up <span class="v1">(V1: set)</span>.
-                <span class="tr">Sessiz bir alan kuruldu.</span></td>
-            </tr>
-            <tr>
-              <td>Causative (Nesne)</td>
-              <td><span class="aux">have / get</span> + nesne + V3</td>
+              <td>Causatives</td>
+              <td><span class="aux">have/get</span> + nesne + V3 • <span class="aux">have</span> + kişi + V1 • <span class="aux">get</span> + kişi + <span class="aux">to</span> V1</td>
               <td>We <span class="aux">have</span> our worksheets copi<span class="ed">ed</span> <span class="v1">(V1: copy)</span>.
-                <span class="tr">Çalışma kâğıtlarımızı çoğaltırız.</span></td>
-            </tr>
-            <tr>
-              <td>Causative (Kişi)</td>
-              <td><span class="aux">have</span> + kişi + V1 • <span class="aux">get</span> + kişi + <span class="aux">to</span> V1</td>
-              <td>We ask the caretaker <span class="aux">to</span> fix <span class="v1">(V1: fix)</span> the shelf.
-                <span class="tr">Raftaki işi görevliye yaptırırız.</span></td>
+                <br><i>Çalışma kâğıtlarımızı çoğaltırız.</i></td>
             </tr>
             <tr>
               <td>Suggestions</td>
-              <td><span class="aux">Shall we</span> + V1 • <span class="aux">Shall I</span> + V1 • <span class="aux">Why don't we</span> + V1</td>
-              <td><span class="aux">Shall we</span> creat<span class="ed">e</span> <span class="v1">(V1: create)</span> a classroom charter?
-                <span class="tr">Birlikte sınıf kuralları oluşturalım mı?</span></td>
+              <td><span class="aux">Shall we</span> / <span class="aux">Shall I</span> / <span class="aux">Let's</span> / <span class="aux">Why don't we</span></td>
+              <td><span class="aux">Shall we</span> creat<span class="ed">e</span> <span class="v1">(V1: create)</span> a charter?
+                <br><i>Bir kurallar listesi oluşturalım mı?</i></td>
             </tr>
           </tbody>
         </table>
       </div>
       <div class="card">
-        <h2>2. Ünite İnteraktif Testi</h2>
-        <div id="qU2"></div>
-      </div>
-      <div class="card">
-        <h2>✍️ Active → Passive &amp; Causative Dönüştürme</h2>
-        <div id="transBox"></div>
+        <h2>2. Ünite — 20 Cümle Kartı (Dokun → Türkçe Gör)</h2>
+        <p class="sub-note">Active–Passive, Causatives ve Making Suggestions konularına uyumlu 20 cümle.</p>
+        <div class="sentence-grid" id="sU2"></div>
       </div>
     </div>
 
     <!-- 3. ÜNİTE -->
     <div id="u3" class="panel">
       <div class="card">
-        <h2>3. Ünite: Geçmiş Zamanlar (Narrations) &amp; Alışkanlıklar</h2>
+        <h2>3. Ünite: Past Tenses, Time Conjunctions &amp; Past Habits</h2>
         <table>
           <thead>
-            <tr><th>Yapı</th><th>Kural &amp; Vurgu</th><th>Örnek Cümle &amp; Türkçe</th></tr>
+            <tr><th>Yapı</th><th>Kural &amp; Vurgu</th><th>Örnek &amp; Türkçe</th></tr>
           </thead>
           <tbody>
             <tr>
-              <td>Simple Past</td>
-              <td>Olumlu: V<span class="ed">2</span> • Olumsuz: <span class="aux">didn't</span> + V1</td>
-              <td>Ryan look<span class="ed">ed</span> <span class="v1">(V1: look)</span> distracted.
-                <span class="tr">Ryan'ın dikkati dağılmış görünüyordu.</span></td>
-            </tr>
-            <tr>
-              <td>Past Continuous</td>
-              <td><span class="aux">was / were</span> + V-<span class="ed">ing</span></td>
+              <td>Past Tenses</td>
+              <td>V<span class="ed">2</span> / <span class="aux">didn't</span> V1 • <span class="aux">was/were</span> V-<span class="ed">ing</span> • <span class="aux">had</span> V3 • <span class="aux">had been</span> V-<span class="ed">ing</span></td>
               <td>Ryan <span class="aux">was</span> sitt<span class="ed">ing</span> <span class="v1">(V1: sit)</span> on a bench.
-                <span class="tr">Ryan bir bankta oturuyordu.</span></td>
+                <br><i>Ryan bir bankta oturuyordu.</i></td>
             </tr>
             <tr>
-              <td>Past Perfect</td>
-              <td><span class="aux">had</span> + V3</td>
-              <td>I <span class="aux">had</span> also done <span class="v1">(V1: do)</span> athletic sports.
-                <span class="tr">Atletik sporlar da yapmıştım.</span></td>
+              <td>Time Clauses</td>
+              <td>when, while, as soon as, after, before, by the time, until</td>
+              <td><span class="aux">By the time</span> we arrived, the bell <span class="aux">had</span> rung <span class="v1">(V1: ring)</span>.
+                <br><i>Vardığımızda zil çalmıştı.</i></td>
             </tr>
             <tr>
-              <td>Past Perfect Cont.</td>
-              <td><span class="aux">had been</span> + V-<span class="ed">ing</span></td>
-              <td>I <span class="aux">had been</span> try<span class="ed">ing</span> <span class="v1">(V1: try)</span> for weeks.
-                <span class="tr">Haftalardır ayak uydurmaya çalışıyordum.</span></td>
-            </tr>
-            <tr>
-              <td>was/were used to</td>
-              <td><span class="aux">was/were used to</span> + V-<span class="ed">ing</span></td>
-              <td>I <span class="aux">was used to</span> being <span class="v1">(V1: be)</span> online.
-                <span class="tr">Çevrim içi olmaya alışkındım.</span></td>
-            </tr>
-            <tr>
-              <td>got used to</td>
-              <td><span class="aux">got used to</span> + V-<span class="ed">ing</span></td>
+              <td>Past Habits &amp; Used to</td>
+              <td><span class="aux">used to</span> + V1 • <span class="aux">would</span> + V1 • <span class="aux">be/get used to</span> + V-<span class="ed">ing</span></td>
               <td>I <span class="aux">got used to</span> limit<span class="ed">ing</span> <span class="v1">(V1: limit)</span> screen time.
-                <span class="tr">Ekran süresini kısıtlamaya alıştım.</span></td>
-            </tr>
-            <tr>
-              <td>would (Past Habit)</td>
-              <td><span class="aux">would</span> + V1 (sadece eylem fiilleri)</td>
-              <td>He <span class="aux">would</span> walk <span class="v1">(V1: walk)</span> every morning.
-                <span class="tr">Her sabah yürürdü.</span></td>
+                <br><i>Ekran süresini kısıtlamaya alıştım.</i></td>
             </tr>
           </tbody>
         </table>
       </div>
       <div class="card">
-        <h2>3. Ünite İnteraktif Testi</h2>
-        <div id="qU3"></div>
+        <h2>3. Ünite — 20 Cümle Kartı (Dokun → Türkçe Gör)</h2>
+        <p class="sub-note">Simple Past, Past Continuous, Past Perfect, Time Clauses ve Past Habits konularına uyumlu 20 cümle.</p>
+        <div class="sentence-grid" id="sU3"></div>
       </div>
     </div>
 
-    <!-- KELİMELER -->
+    <!-- KELİME KARTLARI -->
     <div id="vocab" class="panel">
       <div class="card">
-        <h2>📚 Theme 2 &amp; Theme 3 Kelime Kartları (Tıkla, Türkçesini Gör)</h2>
+        <h2>📚 Genişletilmiş Kelime Kartları (1., 2. ve 3. Ünite)</h2>
+        <div class="vocab-toolbar">
+          <button class="btn btn-primary" onclick="filterVocab('ALL', this)">Tümü</button>
+          <button class="btn" onclick="filterVocab('1. Ünite', this)">1. Ünite</button>
+          <button class="btn" onclick="filterVocab('2. Ünite', this)">2. Ünite</button>
+          <button class="btn" onclick="filterVocab('3. Ünite', this)">3. Ünite</button>
+          <button class="btn" onclick="toggleAllVocab(true)">Tüm Türkçeleri Aç</button>
+          <button class="btn" onclick="toggleAllVocab(false)">Kapat</button>
+        </div>
         <div class="vocab-grid" id="vocabCards"></div>
-      </div>
-    </div>
-
-    <!-- PLAN -->
-    <div id="plan" class="panel">
-      <div class="card">
-        <h2>📅 Günlük 30–60 Dakikalık Tekrar Listesi</h2>
-        <div id="planBox"></div>
       </div>
     </div>
   </div>
@@ -293,149 +296,180 @@
       else { document.getElementById('tBtn').textContent = 'Duraklat'; iv = setInterval(() => { if (sec > 0) { sec--; rT(); } }, 1000); }
     }
 
-    let sc = JSON.parse(localStorage.getItem('eren_sc_final') || '{"ok":0,"no":0}');
-    const rSc = () => { document.getElementById('scOk').textContent = sc.ok; document.getElementById('scNo').textContent = sc.no; };
-    rSc();
+    let opened = 0;
+    function bumpOpened() {
+      opened++;
+      document.getElementById('openedCount').textContent = opened;
+    }
 
-    const vocabData = [
-      ['Record', 'Kaydetmek'], ['Regulate', 'Düzenlemek'], ['Clean', 'Temizlemek'],
-      ['Examine', 'Muayene etmek'], ['Print', 'Bastırmak'], ['Paint', 'Boyamak'],
-      ['Wash', 'Yıkamak'], ['Cut', 'Kestirmek'], ['Squeeze', 'Sıkmak'],
-      ['Deliver', 'Teslim etmek'], ['Photocopy', 'Fotokopi çekmek'], ['Decorate', 'Süslemek'],
-      ['Assignment', 'Ödev'], ['Assignment deadline', 'Ödev teslim tarihi'], ['Task', 'Görev'],
-      ['Topic', 'Konu'], ['Confidence', 'Özgüven'], ['Overwhelmed', 'Boğulmuş, bunalmış'],
-      ['Conflict', 'Çatışma'], ['Maintain', 'Sürdürmek'], ['Interaction', 'Etkileşim'],
-      ['Engagement', 'Meşguliyet / katılım'], ['Distracted', 'Dikkati dağılmış'], ['Submit', 'Göndermek'],
-      ['Memorise', 'Ezberlemek'], ['Humorous', 'Mizahi'], ['Noisy', 'Gürültülü'],
-      ['Restriction', 'Kısıtlama, sınır'], ['Concentration', 'Konsantrasyon'], ['Scroll', 'Ekran kaydırmak'],
-      ['Stretching', 'Esneme'], ['Monitoring', 'İzleme, takip'], ['Develop', 'Geliştirmek'],
-      ['Habit', 'Alışkanlık'], ['Cycle', 'Döngü'], ['Stay hydrated', 'Yeterince su içmiş olma'],
-      ['Sweat', 'Terlemek'], ['Spread', 'Yaymak / yayılmak'], ['Feedback', 'Dönüt, geri bildirim'],
-      ['Challenge', 'Zorluk'], ['Strengthen', 'Güçlendirmek']
-    ];
-    const vGrid = document.getElementById('vocabCards');
-    vocabData.forEach(([en, tr]) => {
-      const el = document.createElement('div');
-      el.className = 'v-card';
-      el.innerHTML = `<strong>${en}</strong><div class="ans">${tr}</div>`;
-      el.onclick = () => el.classList.toggle('open');
-      vGrid.appendChild(el);
-    });
-
-    const qU2 = [
-      {
-        q: 'Each month, the school <span class="aux">has</span> the laptops ____ by a technician.',
-        tr: 'Her ay okul bilgisayarları bir teknisyene kontrol ettirir.',
-        opts: ['check<span class="ed">ed</span> <span class="v1">(V1: check)</span>', 'check', 'checking'],
-        ans: 0,
-        exp: 'Causative nesne: <span class="aux">has</span> + nesne + V3.'
-      },
-      {
-        q: 'The committee <span class="aux">has</span> the shelves ____ once a term.',
-        tr: 'Kurul dönem başına rafları tamir ettirir.',
-        opts: ['repair<span class="ed">ed</span> <span class="v1">(V1: repair)</span>', 'to repair', 'repairs'],
-        ans: 0,
-        exp: 'Nesne + V3 (repairs/to repair değil).'
-      },
-      {
-        q: '____ we invite the other classes so everyone can see them?',
-        tr: 'Herkesin görmesi için diğer sınıfları da davet edelim mi?',
-        opts: ['<span class="aux">Shall</span>', '<span class="aux">Has</span>', '<span class="aux">Were</span>'],
-        ans: 0,
-        exp: 'Birlikte öneri: <span class="aux">Shall we</span> + V1.'
-      }
-    ];
-
-    const qU3 = [
-      {
-        q: 'While the others <span class="aux">were</span> stretch<span class="ed">ing</span>, Ryan ____ on a bench.',
-        tr: 'Diğerleri esneme yaparken Ryan bir bankta oturuyordu.',
-        opts: ['<span class="aux">was</span> sitt<span class="ed">ing</span> <span class="v1">(V1: sit)</span>', 'sat <span class="v1">(V1: sit)</span>', '<span class="aux">had</span> sat'],
-        ans: 0,
-        exp: 'Aynı anda süren geçmiş eylem: <span class="aux">was</span> + V-<span class="ed">ing</span>.'
-      },
-      {
-        q: 'By the time Emma went to bed, she <span class="aux">had</span> already ____ private info.',
-        tr: 'Emma yattığında çoktan özel bilgi paylaşmış olmuştu.',
-        opts: ['shar<span class="ed">ed</span> <span class="v1">(V1: share)</span>', 'sharing', 'shares'],
-        ans: 0,
-        exp: 'Past Perfect: <span class="aux">had</span> + V3.'
-      },
-      {
-        q: 'Slowly, I <span class="aux">got used to</span> ____ my social media time.',
-        tr: 'Yavaş yavaş sosyal medya süremi kısıtlamaya alıştım.',
-        opts: ['limit<span class="ed">ing</span> <span class="v1">(V1: limit)</span>', 'limit', 'limited'],
-        ans: 0,
-        exp: '<span class="aux">got used to</span> + V-<span class="ed">ing</span>.'
-      }
-    ];
-
-    function mountQ(id, arr) {
-      const box = document.getElementById(id);
-      arr.forEach((item, i) => {
-        const d = document.createElement('div');
-        d.className = 'q-box';
-        d.innerHTML = `<p>${i+1}. ${item.q}<span class="tr">Türkçesi: ${item.tr}</span></p><div class="opts"></div><div class="exp">💡 ${item.exp}</div>`;
-        const opts = d.querySelector('.opts');
-        const exp = d.querySelector('.exp');
-        item.opts.forEach((o, oi) => {
-          const b = document.createElement('button');
-          b.className = 'opt';
-          b.innerHTML = o;
-          b.onclick = () => {
-            if (b.disabled) return;
-            opts.querySelectorAll('.opt').forEach(x => x.disabled = true);
-            if (oi === item.ans) { b.classList.add('ok'); sc.ok++; }
-            else { b.classList.add('no'); opts.children[item.ans].classList.add('ok'); sc.no++; }
-            localStorage.setItem('eren_sc_final', JSON.stringify(sc));
-            rSc();
-            exp.style.display = 'block';
-          };
-          opts.appendChild(b);
-        });
-        box.appendChild(d);
+    function renderSentences(containerId, list) {
+      const box = document.getElementById(containerId);
+      list.forEach((item, idx) => {
+        const card = document.createElement('div');
+        card.className = 's-card';
+        card.innerHTML = `
+          <div class="top"><span>#${idx + 1} • ${item.topic}</span><span class="hint">Dokun</span></div>
+          <div class="en">${item.en}</div>
+          <div class="tr-reveal">${item.tr}</div>
+        `;
+        card.onclick = () => {
+          const wasOpen = card.classList.contains('open');
+          card.classList.toggle('open');
+          if (!wasOpen) bumpOpened();
+          card.querySelector('.hint').textContent = card.classList.contains('open') ? 'Gizle' : 'Dokun';
+        };
+        box.appendChild(card);
       });
     }
-    mountQ('qU2', qU2);
-    mountQ('qU3', qU3);
 
-    const trList = [
-      { a: 'All the dishes are washed by my mother. <span class="v1">(V1: wash)</span>', tr: 'Active çevirisi (Bütün bulaşıklar annem tarafından yıkanır)', ans: 'my mother washes all the dishes' },
-      { a: 'They maintain<span class="ed">ed</span> the system. <span class="v1">(V1: maintain)</span>', tr: 'Passive çevirisi (Sistem sürdürüldü.)', ans: 'the system was maintained' }
+    const sU1Data = [
+      { topic: 'Present Perfect', en: 'I <span class="aux">have</span> just finish<span class="ed">ed</span> <span class="v1">(V1: finish)</span> my notes.', tr: 'Notlarımı henüz bitirdim.' },
+      { topic: 'Present Perfect', en: 'She <span class="aux">has</span> not submitted the form <span class="aux">yet</span>. <span class="v1">(V1: submit)</span>', tr: 'Formu henüz göndermedi.' },
+      { topic: 'Present Perfect Cont.', en: 'Eren <span class="aux">has been</span> practic<span class="ed">ing</span> <span class="v1">(V1: practice)</span> for an hour.', tr: 'Eren bir saattir pratik yapıyor.' },
+      { topic: 'for / since', en: 'We <span class="aux">have</span> known each other <span class="aux">since</span> 2022. <span class="v1">(V1: know)</span>', tr: '2022’den beri birbirimizi tanıyoruz.' },
+      { topic: 'be used to', en: 'They <span class="aux">are used to</span> work<span class="ed">ing</span> <span class="v1">(V1: work)</span> in groups.', tr: 'Gruplar halinde çalışmaya alışkınlar.' },
+      { topic: 'Question Tag', en: 'The trip <span class="aux">was</span> memorable, <span class="aux">wasn't</span> it? <span class="v1">(V1: be)</span>', tr: 'Gezi unutulmazdı, değil mi?' }
     ];
-    const tBox = document.getElementById('transBox');
-    trList.forEach((t, i) => {
-      const d = document.createElement('div');
-      d.className = 'q-box';
-      d.innerHTML = `<p>${i+1}. ${t.a}<span class="tr">Hedef: ${t.tr}</span></p><input class="input-box" placeholder="Cevabı yaz..."><button class="btn btn-primary">Kontrol Et</button><div class="exp"></div>`;
-      const inp = d.querySelector('input'), exp = d.querySelector('.exp');
-      d.querySelector('button').onclick = () => {
-        exp.style.display = 'block';
-        exp.textContent = inp.value.trim().toLowerCase().replace(/\.$/,'') === t.ans ? '✅ Doğru!' : `Örnek: ${t.ans}`;
-      };
-      tBox.appendChild(d);
-    });
 
-    const days = [
-      'Gün 1 (40 dk): 2. Ünite – Passive & Causative tablosu + 2. Ünite testi',
-      'Gün 2 (45 dk): 2. Ünite – Dönüştürme kutusu + Shall we/I öneri kalıpları',
-      'Gün 3 (45 dk): 3. Ünite – Past / Past Cont. / Past Perfect + 3. Ünite testi',
-      'Gün 4 (35 dk): Theme 2 & Theme 3 kelime kartlarını tekrar et',
-      'Gün 5 (30 dk): Hata kontrolü ve yanlış çıkan soruları yeniden çöz'
+    const sU2Data = [
+      { topic: 'Passive (Present)', en: 'English <span class="aux">is</span> spoken <span class="v1">(V1: speak)</span> in many countries.', tr: 'İngilizce birçok ülkede konuşulur.' },
+      { topic: 'Passive (Present)', en: 'All the dishes <span class="aux">are</span> wash<span class="ed">ed</span> <span class="v1">(V1: wash)</span> by my mother.', tr: 'Bütün bulaşıklar annem tarafından yıkanır.' },
+      { topic: 'Passive (Past)', en: 'The classroom <span class="aux">was</span> clean<span class="ed">ed</span> <span class="v1">(V1: clean)</span> yesterday.', tr: 'Sınıf dün temizlendi.' },
+      { topic: 'Passive (Past)', en: 'The letters <span class="aux">were</span> deliver<span class="ed">ed</span> <span class="v1">(V1: deliver)</span> this morning.', tr: 'Mektuplar bu sabah teslim edildi.' },
+      { topic: 'Passive (Perf.)', en: 'A quiet area <span class="aux">has been</span> set up <span class="v1">(V1: set)</span> for students.', tr: 'Öğrenciler için sessiz bir alan kuruldu.' },
+      { topic: 'Passive (Cont.)', en: 'The cake <span class="aux">is being</span> bak<span class="ed">ed</span> <span class="v1">(V1: bake)</span> right now.', tr: 'Pasta şu an pişiriliyor.' },
+      { topic: 'Passive (Modal)', en: 'Rules <span class="aux">must be</span> follow<span class="ed">ed</span> <span class="v1">(V1: follow)</span> in the lab.', tr: 'Laboratuvarda kurallara uyulmalıdır.' },
+      { topic: 'Causative (have)', en: 'I <span class="aux">had</span> my hair cut <span class="v1">(V1: cut)</span> at the barber.', tr: 'Berberde saçımı kestirdim.' },
+      { topic: 'Causative (have)', en: 'We <span class="aux">have</span> our worksheets copi<span class="ed">ed</span> <span class="v1">(V1: copy)</span> every week.', tr: 'Çalışma kâğıtlarımızı her hafta çoğaltırız.' },
+      { topic: 'Causative (have)', en: 'The school <span class="aux">has</span> the laptops check<span class="ed">ed</span> <span class="v1">(V1: check)</span> monthly.', tr: 'Okul bilgisayarları aylık kontrol ettirir.' },
+      { topic: 'Causative (get)', en: 'She <span class="aux">got</span> her car wash<span class="ed">ed</span> <span class="v1">(V1: wash)</span> on Sunday.', tr: 'Pazar günü arabasını yıkattı.' },
+      { topic: 'Causative (person)', en: 'We <span class="aux">had</span> the mechanic fix <span class="v1">(V1: fix)</span> the brakes.', tr: 'Frenleri tamirciye tamir ettirdik.' },
+      { topic: 'Causative (person)', en: 'Mom <span class="aux">got</span> me <span class="aux">to</span> tidy <span class="v1">(V1: tidy)</span> my desk.', tr: 'Annem masamı toplamamı sağladı.' },
+      { topic: 'Causative (make)', en: 'The teacher <span class="aux">made</span> us rewrite <span class="v1">(V1: rewrite)</span> the task.', tr: 'Öğretmen görevi yeniden yazdırmamızı sağladı.' },
+      { topic: 'Suggestion', en: '<span class="aux">Shall we</span> creat<span class="ed">e</span> <span class="v1">(V1: create)</span> a classroom charter?', tr: 'Birlikte sınıf kuralları oluşturalım mı?' },
+      { topic: 'Suggestion', en: '<span class="aux">Shall I</span> help <span class="v1">(V1: help)</span> you with the project?', tr: 'Projede sana yardım edeyim mi?' },
+      { topic: 'Suggestion', en: '<span class="aux">Let's</span> submit <span class="v1">(V1: submit)</span> the assignment early.', tr: 'Ödevi erken gönderelim.' },
+      { topic: 'Suggestion', en: '<span class="aux">Why don't we</span> organize <span class="v1">(V1: organize)</span> a study group?', tr: 'Neden bir çalışma grubu kurmuyoruz?' },
+      { topic: 'Suggestion', en: '<span class="aux">How about</span> revis<span class="ed">ing</span> <span class="v1">(V1: revise)</span> the verbs together?', tr: 'Fiilleri birlikte tekrar etmeye ne dersin?' },
+      { topic: 'Passive + Agent', en: 'The rules <span class="aux">were</span> explain<span class="ed">ed</span> <span class="v1">(V1: explain)</span> by our teacher.', tr: 'Kurallar öğretmenimiz tarafından açıklandı.' }
     ];
-    let done = JSON.parse(localStorage.getItem('eren_days_final') || '[]');
-    const pBox = document.getElementById('planBox');
-    days.forEach((txt, i) => {
-      const l = document.createElement('label');
-      l.className = 'day-check' + (done.includes(i) ? ' done' : '');
-      l.innerHTML = `<input type="checkbox" ${done.includes(i)?'checked':''}> <span>${txt}</span>`;
-      l.querySelector('input').onchange = (e) => {
-        if (e.target.checked) { if (!done.includes(i)) done.push(i); l.classList.add('done'); }
-        else { done = done.filter(x => x !== i); l.classList.remove('done'); }
-        localStorage.setItem('eren_days_final', JSON.stringify(done));
-      };
-      pBox.appendChild(l);
-    });
+
+    const sU3Data = [
+      { topic: 'Simple Past', en: 'Ryan look<span class="ed">ed</span> <span class="v1">(V1: look)</span> distracted during the talk.', tr: 'Ryan konuşma sırasında dalgın görünüyordu.' },
+      { topic: 'Simple Past (-)', en: 'They <span class="aux">didn't</span> attend <span class="v1">(V1: attend)</span> the meeting.', tr: 'Toplantıya katılmadılar.' },
+      { topic: 'Past Continuous', en: 'Ryan <span class="aux">was</span> sitt<span class="ed">ing</span> <span class="v1">(V1: sit)</span> on a bench.', tr: 'Ryan bir bankta oturuyordu.' },
+      { topic: 'Past Continuous', en: 'The students <span class="aux">were</span> tak<span class="ed">ing</span> <span class="v1">(V1: take)</span> notes quietly.', tr: 'Öğrenciler sessizce not alıyordu.' },
+      { topic: 'When + V2', en: '<span class="aux">When</span> the bell rang, we left <span class="v1">(V1: leave)</span> the room.', tr: 'Zil çaldığında odadan çıktık.' },
+      { topic: 'While + V-ing', en: '<span class="aux">While</span> I <span class="aux">was</span> walk<span class="ed">ing</span>, it start<span class="ed">ed</span> to rain. <span class="v1">(V1: start)</span>', tr: 'Ben yürürken yağmur yağmaya başladı.' },
+      { topic: 'Past Perfect', en: 'I <span class="aux">had</span> already finish<span class="ed">ed</span> <span class="v1">(V1: finish)</span> my homework.', tr: 'Ödevimi çoktan bitirmiştim.' },
+      { topic: 'Past Perfect', en: 'Emma <span class="aux">had</span> shar<span class="ed">ed</span> <span class="v1">(V1: share)</span> the file before noon.', tr: 'Emma dosyayı öğleden önce paylaşmıştı.' },
+      { topic: 'Past Perfect Cont.', en: 'I <span class="aux">had been</span> try<span class="ed">ing</span> <span class="v1">(V1: try)</span> for weeks. <span class="v1">(V1: try)</span>', tr: 'Haftalardır deniyordum.' },
+      { topic: 'Past Perfect Cont.', en: 'They <span class="aux">had been</span> wait<span class="ed">ing</span> <span class="v1">(V1: wait)</span> for two hours.', tr: 'İki saattir bekliyorlardı.' },
+      { topic: 'After + Had V3', en: '<span class="aux">After</span> he <span class="aux">had</span> saved <span class="v1">(V1: save)</span> the draft, he closed it.', tr: 'Taslağı kaydettikten sonra kapattı.' },
+      { topic: 'Before + V2', en: 'I <span class="aux">had</span> read <span class="v1">(V1: read)</span> the text <span class="aux">before</span> the quiz started.', tr: 'Quiz başlamadan önce metni okumuştum.' },
+      { topic: 'By the time', en: '<span class="aux">By the time</span> we arrived, the train <span class="aux">had</span> left. <span class="v1">(V1: leave)</span>', tr: 'Vardığımızda tren kalkmıştı.' },
+      { topic: 'As soon as', en: '<span class="aux">As soon as</span> she saw <span class="v1">(V1: see)</span> the error, she fixed it.', tr: 'Hatayı görür görmez düzeltti.' },
+      { topic: 'Until', en: 'We wait<span class="ed">ed</span> <span class="aux">until</span> the teacher arrived. <span class="v1">(V1: arrive)</span>', tr: 'Öğretmen gelene kadar bekledik.' },
+      { topic: 'used to', en: 'I <span class="aux">used to</span> play <span class="v1">(V1: play)</span> chess every evening.', tr: 'Her akşam satranç oynardım.' },
+      { topic: 'would', en: 'He <span class="aux">would</span> walk <span class="v1">(V1: walk)</span> to school in spring.', tr: 'İlkbaharda okula yürüyerek giderdi.' },
+      { topic: 'was/were used to', en: 'I <span class="aux">was used to</span> be<span class="ed">ing</span> <span class="v1">(V1: be)</span> online.', tr: 'Çevrim içi olmaya alışkındım.' },
+      { topic: 'got used to', en: 'I <span class="aux">got used to</span> limit<span class="ed">ing</span> <span class="v1">(V1: limit)</span> screen time.', tr: 'Ekran süresini kısıtlamaya alıştım.' },
+      { topic: 'Narration Mix', en: 'While they <span class="aux">were</span> discuss<span class="ed">ing</span>, the power went out. <span class="v1">(V1: go)</span>', tr: 'Onlar tartışırken elektrik kesildi.' }
+    ];
+
+    renderSentences('sU1', sU1Data);
+    renderSentences('sU2', sU2Data);
+    renderSentences('sU3', sU3Data);
+
+    const vocabData = [
+      // 1. Ünite
+      ['1. Ünite', 'Exhausting', 'Çok yorucu'],
+      ['1. Ünite', 'Disappointed', 'Hayal kırıklığına uğramış'],
+      ['1. Ünite', 'Applicants', 'Başvuranlar'],
+      ['1. Ünite', 'Memorable', 'Unutulmaz'],
+      ['1. Ünite', 'Challenging', 'Zorlayıcı'],
+      ['1. Ünite', 'Fascinated', 'Büyülenmiş'],
+      ['1. Ünite', 'Curious', 'Meraklı'],
+      ['1. Ünite', 'Boarding card', 'Biniş kartı'],
+      ['1. Ünite', 'Banner', 'Afiş / pankart'],
+      ['1. Ünite', 'Sponsor', 'Sponsor / destekçi'],
+      ['1. Ünite', 'Hillwalking', 'Tepe yürüyüşü'],
+      ['1. Ünite', 'Mountain biking', 'Dağ bisikleti'],
+      // 2. Ünite
+      ['2. Ünite', 'Record', 'Kaydetmek'],
+      ['2. Ünite', 'Regulate', 'Düzenlemek'],
+      ['2. Ünite', 'Clean', 'Temizlemek'],
+      ['2. Ünite', 'Examine', 'Muayene etmek'],
+      ['2. Ünite', 'Print', 'Bastırmak'],
+      ['2. Ünite', 'Paint', 'Boyamak'],
+      ['2. Ünite', 'Wash', 'Yıkamak'],
+      ['2. Ünite', 'Cut', 'Kestirmek'],
+      ['2. Ünite', 'Squeeze', 'Sıkmak'],
+      ['2. Ünite', 'Deliver', 'Teslim etmek'],
+      ['2. Ünite', 'Photocopy', 'Fotokopi çekmek'],
+      ['2. Ünite', 'Decorate', 'Süslemek'],
+      ['2. Ünite', 'Assignment', 'Ödev'],
+      ['2. Ünite', 'Assignment deadline', 'Ödev teslim tarihi'],
+      ['2. Ünite', 'Task', 'Görev'],
+      ['2. Ünite', 'Topic', 'Konu'],
+      ['2. Ünite', 'Schedule → Programme', 'Program / çizelge'],
+      ['2. Ünite', 'Funny → Amusing', 'Komik, eğlenceli'],
+      ['2. Ünite', 'Idea → Opinion', 'Fikir, görüş'],
+      ['2. Ünite', 'Difficult → Hard', 'Zor'],
+      // 3. Ünite
+      ['3. Ünite', 'Confidence', 'Özgüven'],
+      ['3. Ünite', 'Overwhelmed', 'Boğulmuş, bunalmış'],
+      ['3. Ünite', 'Conflict', 'Çatışma'],
+      ['3. Ünite', 'Maintain', 'Sürdürmek'],
+      ['3. Ünite', 'Interaction', 'Etkileşim'],
+      ['3. Ünite', 'Engagement', 'Meşguliyet / katılım'],
+      ['3. Ünite', 'Distracted', 'Dikkati dağılmış'],
+      ['3. Ünite', 'Submit', 'Göndermek'],
+      ['3. Ünite', 'Memorise', 'Ezberlemek'],
+      ['3. Ünite', 'Humorous', 'Mizahi'],
+      ['3. Ünite', 'Noisy', 'Gürültülü'],
+      ['3. Ünite', 'Restriction', 'Kısıtlama, sınır'],
+      ['3. Ünite', 'Concentration', 'Konsantrasyon'],
+      ['3. Ünite', 'Scroll', 'Ekran kaydırmak'],
+      ['3. Ünite', 'Stretching', 'Esneme'],
+      ['3. Ünite', 'Monitoring', 'İzleme, takip'],
+      ['3. Ünite', 'Develop', 'Geliştirmek'],
+      ['3. Ünite', 'Habit', 'Alışkanlık'],
+      ['3. Ünite', 'Cycle', 'Döngü'],
+      ['3. Ünite', 'Stay hydrated', 'Yeterince su içmiş olma'],
+      ['3. Ünite', 'Sweat', 'Terlemek'],
+      ['3. Ünite', 'Spread', 'Yaymak / yayılmak'],
+      ['3. Ünite', 'Feedback', 'Dönüt, geri bildirim'],
+      ['3. Ünite', 'Challenge', 'Zorluk'],
+      ['3. Ünite', 'Strengthen', 'Güçlendirmek']
+    ];
+
+    const vGrid = document.getElementById('vocabCards');
+    function renderVocab(filter) {
+      vGrid.innerHTML = '';
+      vocabData
+        .filter(([u]) => filter === 'ALL' || u === filter)
+        .forEach(([u, en, tr]) => {
+          const el = document.createElement('div');
+          el.className = 'v-card';
+          el.innerHTML = `<div class="unit-tag">${u}</div><strong>${en}</strong><div class="ans">${tr}</div>`;
+          el.onclick = () => {
+            const wasOpen = el.classList.contains('open');
+            el.classList.toggle('open');
+            if (!wasOpen) bumpOpened();
+          };
+          vGrid.appendChild(el);
+        });
+    }
+    function filterVocab(filter, btn) {
+      document.querySelectorAll('.vocab-toolbar .btn').forEach(b => b.classList.remove('btn-primary'));
+      btn.classList.add('btn-primary');
+      renderVocab(filter);
+    }
+    function toggleAllVocab(open) {
+      document.querySelectorAll('#vocabCards .v-card').forEach(c => c.classList.toggle('open', open));
+    }
+    renderVocab('ALL');
   </script>
 </body>
 </html>
