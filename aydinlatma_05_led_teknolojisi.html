@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>5. Ünite: LED Teknolojisinin Aydınlatmada Kullanımı | hdeger.com.tr</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-soft: #e0f2fe;
+      --success: #15803d;
+      --success-bg: #f0fdf4;
+      --warn: #b45309;
+      --warn-bg: #fffbeb;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .topbar-inner {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 0.85rem 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .back-link {
+      text-decoration: none;
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 0.95rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .back-link:hover { text-decoration: underline; }
+
+    .unit-badge {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+    }
+
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4rem;
+    }
+
+    header.hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 2rem;
+      margin-bottom: 1.75rem;
+    }
+
+    header.hero h1 {
+      font-size: 1.85rem;
+      margin-bottom: 0.5rem;
+      color: var(--text);
+    }
+
+    header.hero p {
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    .toc {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 1.25rem;
+    }
+
+    .toc a {
+      text-decoration: none;
+      font-size: 0.86rem;
+      font-weight: 500;
+      color: var(--text);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 0.4rem 0.8rem;
+      border-radius: 8px;
+      transition: all 0.15s ease;
+    }
+
+    .toc a:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    section.card h2 {
+      font-size: 1.35rem;
+      color: var(--accent);
+      margin-bottom: 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid var(--surface-soft);
+    }
+
+    section.card h3 {
+      font-size: 1.08rem;
+      margin: 1.25rem 0 0.6rem;
+      color: var(--text);
+    }
+
+    p { margin-bottom: 0.75rem; }
+
+    ul, ol {
+      padding-left: 1.35rem;
+      margin-bottom: 0.85rem;
+    }
+
+    li { margin-bottom: 0.4rem; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+      margin: 1rem 0;
+    }
+
+    .info-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.1rem;
+    }
+
+    .info-box strong {
+      display: block;
+      color: var(--text);
+      margin-bottom: 0.3rem;
+    }
+
+    .formula {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: #0369a1;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      font-size: 0.92rem;
+      margin: 0.25rem 0;
+    }
+
+    .note {
+      background: var(--warn-bg);
+      border-left: 4px solid var(--warn);
+      padding: 0.9rem 1.1rem;
+      border-radius: 8px;
+      margin: 1rem 0;
+      font-size: 0.95rem;
+    }
+
+    /* Görsel Kutuları ve Yakınlaştırma */
+    figure.visual-card {
+      margin: 1.15rem 0;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    figure.visual-card img {
+      width: 100%;
+      height: auto;
+      display: block;
+      cursor: zoom-in;
+      transition: opacity 0.15s ease;
+    }
+
+    figure.visual-card.compact img {
+      height: 230px;
+      object-fit: contain;
+      background: #ffffff;
+      padding: 0.5rem;
+    }
+
+    figure.visual-card img:hover {
+      opacity: 0.94;
+    }
+
+    figure.visual-card figcaption {
+      padding: 0.65rem 1rem;
+      font-size: 0.86rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .zoom-hint {
+      font-size: 0.8rem;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.88);
+      z-index: 200;
+      padding: 1.5rem;
+      align-items: center;
+      justify-content: center;
+      cursor: zoom-out;
+    }
+
+    .lightbox.open {
+      display: flex;
+    }
+
+    .lightbox img {
+      max-width: 96vw;
+      max-height: 92vh;
+      border-radius: 10px;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45);
+      background: #ffffff;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin: 1rem 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      min-width: 560px;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.6rem 0.75rem;
+      text-align: left;
+    }
+
+    th {
+      background: var(--surface-soft);
+      font-weight: 600;
+    }
+
+    /* Etkileşimli Ön Direnç Hesaplayıcı */
+    .sim-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      margin: 1.25rem 0;
+    }
+
+    .sim-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 0.9rem;
+      margin-bottom: 1rem;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 0.3rem;
+      color: var(--text);
+    }
+
+    .input-group input, .input-group select {
+      width: 100%;
+      padding: 0.5rem 0.7rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.92rem;
+    }
+
+    .sim-result {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .sim-result.error {
+      background: var(--danger-bg);
+      border-color: #fecaca;
+      color: var(--danger);
+    }
+
+    .res-val {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    /* Yazılı Sınav Soruları Akordeon */
+    .exam-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .toggle-all-btn {
+      padding: 0.5rem 0.95rem;
+      border-radius: 8px;
+      border: 1px solid var(--accent);
+      background: var(--surface);
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .toggle-all-btn:hover {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .qa-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 0.75rem;
+      overflow: hidden;
+      background: var(--surface);
+    }
+
+    .qa-question {
+      width: 100%;
+      text-align: left;
+      background: var(--surface);
+      border: none;
+      padding: 1rem 1.15rem;
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      transition: background 0.15s ease;
+    }
+
+    .qa-question:hover {
+      background: var(--surface-soft);
+    }
+
+    .qa-icon {
+      color: var(--accent);
+      font-size: 1.1rem;
+      flex-shrink: 0;
+      transition: transform 0.2s ease;
+    }
+
+    .qa-item.open .qa-icon {
+      transform: rotate(180deg);
+    }
+
+    .qa-answer {
+      display: none;
+      padding: 0.95rem 1.15rem;
+      background: var(--success-bg);
+      border-top: 1px solid #bbf7d0;
+      color: #14532d;
+      font-size: 0.95rem;
+    }
+
+    .qa-item.open .qa-answer {
+      display: block;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: 2rem;
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="topbar">
+    <div class="topbar-inner">
+      <a class="back-link" href="index.html">&larr; Ana Sayfaya Dön (hdeger.com.tr)</a>
+      <span class="unit-badge">5. Öğrenme Birimi &bull; Aydınlatma ve Kontrolü (11-12)</span>
+    </div>
+  </nav>
+
+  <div class="container">
+    <header class="hero">
+      <h1>5. Ünite: LED Teknolojisinin Aydınlatmada Kullanımı</h1>
+      <p>LED çeşitleri (SMD, COB, Power LED), ön direnç hesaplaması, LED lamba ve şerit türleri, sabit akım/gerilim modülleri, ısı yönetimi, PCB türleri ve nitelik kontrolleri.</p>
+      <div class="toc">
+        <a href="#bolum-1">5.1 LED Tanımı ve Çeşitleri</a>
+        <a href="#bolum-direnc">Ön Direnç Hesaplayıcı</a>
+        <a href="#bolum-2">5.2 LED Lambalar ve Şeritler</a>
+        <a href="#bolum-3">5.3 Akım – Gerilim İlişkisi</a>
+        <a href="#bolum-4">5.4 – 5.5 Isı Yönetimi</a>
+        <a href="#bolum-6">5.6 – 5.9 PCB, Bağlantı ve Gruplama</a>
+        <a href="#yazili-sorular">Yazılı Sınav Soruları</a>
+      </div>
+    </header>
+
+    <!-- 5.1 LED TANIMI VE ÇEŞİTLERİ -->
+    <section class="card" id="bolum-1">
+      <h2>5.1. LED'lerin Tanımı, Özellikleri ve Çeşitleri</h2>
+      <p><strong>LED (Light Emitting Diode):</strong> Bacaklarına doğru gerilim (DC) uygulandığında, P-N yarı iletken birleşiminden geçen akım sayesinde foton açığa çıkararak ışık yayan diyottur. Uzun bacak <strong>anot (+)</strong>, kısa bacak <strong>katot (-)</strong> ucudur.</p>
+
+      <div class="grid-2">
+        <div class="info-box">
+          <strong>Standart / Çift Renkli / RGB LED</strong>
+          Standart LED'ler 3–5 mm kılıflıdır. RGB LED'ler 4 bacaklıdır (Ortak Anot veya Ortak Katot) ve Kırmızı-Yeşil-Mavi karışımıyla tüm renkleri üretir.
+        </div>
+        <div class="info-box">
+          <strong>SMD LED (Yüzey Montajlı)</strong>
+          Orta güç sınıfındadır (0,1–0,5 W). Kılıf kodları mm ölçüsünü verir; örneğin <strong>SMD 5050</strong> (5,0&times;5,0 mm, 3 çipli) veya <strong>SMD 2835</strong> (2,8&times;3,5 mm).
+        </div>
+        <div class="info-box">
+          <strong>Power LED (Yüksek Güçlü)</strong>
+          1 W, 3 W, 5 W güçlerindedir (350–700 mA). Yüksek akım çektikleri için mutlaka <strong>sabit akımlı sürücü</strong> ve <strong>alüminyum soğutucu</strong> ile çalıştırılır.
+        </div>
+        <div class="info-box">
+          <strong>COB LED (Chip-on-Board)</strong>
+          Çok sayıda LED çipinin tek kılıfta seri/paralel birleştirilmesidir (2–100 W). Küçük alanda çok yüksek ve homojen ışık verir (projektör ve spotlarda yaygın).
+        </div>
+        <div class="info-box">
+          <strong>IR (Kızılötesi) ve UV (Morötesi) LED</strong>
+          İnsan gözünün göremediği ışık yayarlar. IR LED (710 nm–1 mm) kumanda ve gece görüş kameralarında; UV LED (240–400 nm) sterilizasyon ve sahtecilik tespitinde kullanılır.
+        </div>
+        <div class="info-box">
+          <strong>Display (7 Segment LED)</strong>
+          Harf ve rakam göstermek için 7 adet LED (+1 nokta) içeren alfanümerik göstergedir. Ortak anot veya ortak katot üretilir.
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <figure class="visual-card compact" style="margin:0;">
+          <img src="img/led/led_smd.jpg" alt="SMD LED Çip Çeşitleri ve Boyutları" class="zoomable" onerror="this.closest('figure').style.display='none'" />
+          <figcaption>
+            <span><strong>SMD LED Çip Kılıfları</strong> (3528, 5050, 3014, 2835)</span>
+            <span class="zoom-hint">Büyüt</span>
+          </figcaption>
+        </figure>
+        <figure class="visual-card compact" style="margin:0;">
+          <img src="img/led/led_power.webp" alt="Power LED ve Yıldız Alüminyum PCB" class="zoomable" onerror="this.closest('figure').style.display='none'" />
+          <figcaption>
+            <span><strong>Power LED</strong> ve yıldız alüminyum PCB</span>
+            <span class="zoom-hint">Büyüt</span>
+          </figcaption>
+        </figure>
+      </div>
+
+      <h3>Avantajları ve Dezavantajları</h3>
+      <ul>
+        <li><strong>Avantajları:</strong> 50.000–100.000 saat uzun ömür, çok düşük enerji tüketimi, darbe/titreşime dayanıklılık, nanosaniye (ns) tepki hızı, cıva/kurşun içermemesi (çevre dostu).</li>
+        <li><strong>Dezavantajları:</strong> İlk satın alma maliyeti yüksektir, yüksek ortam sıcaklığından olumsuz etkilenir, kalitesiz sürücülerde kamera kayıtlarında titreşim (flicker) yapabilir, aşırı mavi ışık uyku düzenini bozabilir.</li>
+      </ul>
+    </section>
+
+    <!-- 5.1.4 ÖN DİRENÇ HESAPLAMA -->
+    <section class="card" id="bolum-direnc">
+      <h2>5.1.4. LED'lerde Ön Direnç Hesaplama</h2>
+      <p>LED'lerin aşırı akımdan zarar görmemesi için devreye seri ön direnç bağlanır. Ohm kanununa göre seri bağlı <strong>n</strong> adet özdeş LED için ön direnç formülü:</p>
+      <p><span class="formula">R = (U &minus; n &middot; V<sub>L</sub>) / I<sub>L</sub></span> &nbsp; (U: Kaynak gerilimi [V], V<sub>L</sub>: LED çalışma gerilimi [V], I<sub>L</sub>: LED akımı [A])</p>
+
+      <div class="sim-box">
+        <strong style="display:block; margin-bottom:0.75rem; color:var(--accent);">Etkileşimli LED Ön Direnç Hesaplayıcısı</strong>
+        <div class="sim-grid">
+          <div class="input-group">
+            <label for="inpU">Kaynak Gerilimi U (V):</label>
+            <input type="number" id="inpU" value="12" min="1" max="48" step="0.5" />
+          </div>
+          <div class="input-group">
+            <label for="inpVL">LED Çalışma Gerilimi V<sub>L</sub> (V):</label>
+            <input type="number" id="inpVL" value="3.0" min="1" max="12" step="0.1" />
+          </div>
+          <div class="input-group">
+            <label for="inpIL">LED Akımı I<sub>L</sub> (mA):</label>
+            <input type="number" id="inpIL" value="20" min="5" max="1000" step="5" />
+          </div>
+          <div class="input-group">
+            <label for="inpN">Seri LED Sayısı (n):</label>
+            <input type="number" id="inpN" value="3" min="1" max="15" step="1" />
+          </div>
+        </div>
+        <div class="sim-result" id="resBox">
+          <div>
+            <div style="font-size:0.85rem; color:var(--muted);">Gerekli Ön Direnç (R)</div>
+            <div class="res-val" id="resOhm">150 &Omega;</div>
+          </div>
+          <div id="resFormulaText" style="font-size:0.9rem; color:var(--muted);"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5.2 LED LAMBALAR VE ŞERİT LEDLER -->
+    <section class="card" id="bolum-2">
+      <h2>5.2. LED Lambaların Yapısı ve Çeşitleri</h2>
+      <ul>
+        <li><strong>Şerit LED'ler:</strong> Esnek PCB üzerine dizilmiş SMD LED'lerdir (5V, 12V, 24V). Tek renkli, RGB, <strong>ARGB</strong> (adreslenebilir), RGBW, RGBCCT (renk sıcaklığı ayarlı), silikon kaplı <strong>Neon Şerit</strong> ve 220 V <strong>Hortum LED</strong> çeşitleri vardır.</li>
+        <li><strong>LED Ampul (Akkor Tipli):</strong> Alüminyum PCB üzerinde SMD LED'ler, köprü diyot/sürücü devresi ve ışığı homojen yayan <strong>difüzör</strong> kapaktan oluşur (genelde E27).</li>
+        <li><strong>LED Filament (Rustik) Ampul:</strong> Fosfor kaplı LED çubukları sayesinde 360° ışık yayar, difüzöre gerek yoktur.</li>
+        <li><strong>LED Bar, Torch, Mum, Spot, PL, Projektör, Panel, Etanj ve Bant Armatürler:</strong> Kullanım alanına göre farklı güç ve gövde yapılarında üretilirler. Yüksek güçlü LED lambalarda alüminyum gövde soğutucu görevi görür.</li>
+      </ul>
+
+      <figure class="visual-card">
+        <img src="img/led/led_cesitleri2.webp" alt="LED Aydınlatma Çeşitleri Nelerdir?" class="zoomable" onerror="this.closest('figure').style.display='none'" />
+        <figcaption>
+          <span><strong>Görsel:</strong> Kullanım alanına göre en yaygın LED aydınlatma çeşitleri</span>
+          <span class="zoom-hint">Büyütmek için tıklayın</span>
+        </figcaption>
+      </figure>
+
+      <figure class="visual-card">
+        <img src="img/led/led_cesitleri.webp" alt="LED Ürün Ailesi ve Sistem Görünümü" class="zoomable" onerror="this.closest('figure').style.display='none'" />
+        <figcaption>
+          <span><strong>Görsel:</strong> Ampul, şerit LED, panel, spot, sürücü ve alüminyum profillerin bir arada görünümü</span>
+          <span class="zoom-hint">Büyütmek için tıklayın</span>
+        </figcaption>
+      </figure>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>SMD Kılıfı</th>
+              <th>Boyut (mm)</th>
+              <th>Gerilim (V)</th>
+              <th>Akım (mA)</th>
+              <th>Güç (W)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>SMD 3528</strong></td><td>3,5 &times; 2,8</td><td>3,2 V</td><td>25 mA</td><td>0,08 W</td></tr>
+            <tr><td><strong>SMD 2835</strong></td><td>2,8 &times; 3,5</td><td>3,2 V</td><td>60 mA</td><td>0,20 W</td></tr>
+            <tr><td><strong>SMD 5050</strong></td><td>5,0 &times; 5,0</td><td>3,2 V</td><td>75 mA</td><td>0,24 W</td></tr>
+            <tr><td><strong>SMD 5630</strong></td><td>5,6 &times; 3,0</td><td>3,2 V</td><td>170 mA</td><td>0,50 W</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 5.3 AKIM VE GERİLİM İLİŞKİSİ -->
+    <section class="card" id="bolum-3">
+      <h2>5.3. LED'lerde Akım ve Gerilim İlişkisi</h2>
+      <div class="grid-2">
+        <div class="info-box">
+          <strong>Sabit Akım Esasına Göre Modül</strong>
+          Power LED ve seri SMD dizilerinde kullanılır (350 mA, 700 mA vb.). Sürücü üzerindeki gerilim aralığına göre minimum ve maksimum LED sayısı belirlenir. Az LED bağlanırsa LED'ler yanar, fazla bağlanırsa ışık düşer.
+        </div>
+        <div class="info-box">
+          <strong>Sabit Gerilim Esasına Göre Modül</strong>
+          Şerit LED ve paralel modüllerde kullanılır (12 V, 24 V vb.). Gerilim sabittir, her paralel kolda seri LED'ler ve bir ön direnç bulunur. Modül sayısı arttıkça sürücüden çekilen toplam akım artar.
+        </div>
+      </div>
+
+      <figure class="visual-card">
+        <img src="img/led/led_gerekli_parcalar.webp" alt="LED Aydınlatma Sistemi İçin Gerekli Parçalar" class="zoomable" onerror="this.closest('figure').style.display='none'" />
+        <figcaption>
+          <span><strong>Görsel:</strong> Verimli ve güvenli bir LED aydınlatma sistemi için gerekli temel bileşenler</span>
+          <span class="zoom-hint">Büyütmek için tıklayın</span>
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- 5.4 VE 5.5 ISI YÖNETİMİ -->
+    <section class="card" id="bolum-4">
+      <h2>5.4 – 5.5. LED'lerde Isı İlişkisi ve Isı Yönetimi</h2>
+      <p>LED'lere uygulanan enerjinin yaklaşık %20'si ısıya dönüşür. Yarı iletken birleşim yeri sıcaklığına <strong>T<sub>j</sub></strong>, kılıf sıcaklığına <strong>T<sub>c</sub></strong>, ortam sıcaklığına <strong>T<sub>a</sub></strong> denir. Yüksek sıcaklık LED'in ışık akısını azaltır ve çalışma ömrünü (<strong>L<sub>70</sub></strong>) hızla kısaltır.</p>
+      <p>Soğutucu seçiminde toplam termal direnç formülü kullanılır:</p>
+      <p><span class="formula">T<sub>j</sub> &minus; T<sub>a</sub> = P<sub>s</sub> &middot; (R<sub>jc</sub> + R<sub>ch</sub> + R<sub>ha</sub>)</span></p>
+      <ul>
+        <li><strong>Soğutucu Tipleri:</strong> Alüminyum PCB, kare/dairesel alüminyum profiller ve alüminyum armatür kasaları. Yüksek güçlerde (50 W+) fan desteği eklenir.</li>
+        <li><strong>Montaj Kuralı:</strong> LED veya PCB ile soğutucu arasında hava boşluğu kalmaması için mutlaka <strong>termal macun</strong>, termal silikon veya termal epoksi uygulanarak sıkıca sabitlenmelidir.</li>
+      </ul>
+    </section>
+
+    <!-- 5.6 - 5.9 PCB, BAĞLANTI VE GRUPLAMA -->
+    <section class="card" id="bolum-6">
+      <h2>5.6 – 5.9. LED PCB Modülleri, Bağlantılar ve Nitelik Kontrolleri</h2>
+      <div class="grid-2">
+        <div class="info-box">
+          <strong>LED PCB Çeşitleri</strong>
+          <strong>CEM-1 / FR-4:</strong> Düşük güçlü devrelerde.<br>
+          <strong>Alüminyum PCB:</strong> Isı iletimi yüksek, Power/COB LED'lerde.<br>
+          <strong>Esnek PCB:</strong> Şerit LED'lerde kullanılır.
+        </div>
+        <div class="info-box">
+          <strong>Nitelik Kontrolleri (Gruplama / Binning)</strong>
+          Aynı armatürde ton ve parlaklık farkı olmaması için LED'ler üretim sonrası <strong>renk, ışık akısı, gerilim ve sıcaklık</strong> gruplarına ayrılır.
+        </div>
+      </div>
+      <div class="note">
+        <strong>Gerilim Düşümü Uyarısı:</strong> Uzun şerit LED hatlarında (özellikle 5 metreden uzun 12 V şeritlerde) kablo ve bakır yol direnci nedeniyle hat sonunda gerilim düşümü ve parlaklık azalması oluşur. Bunu önlemek için uygun kesitli kablo seçilmeli ve şerit her 5 metrede bir sürücüden paralel beslenmelidir.
+      </div>
+    </section>
+
+    <!-- YAZILI SINAV SORULARI -->
+    <section class="card" id="yazili-sorular">
+      <div class="exam-header">
+        <h2 style="margin-bottom:0; border:none; padding:0;">Yazılı Sınavda Kullanılabilecek Sorular</h2>
+        <button class="toggle-all-btn" id="toggleAllBtn">Tüm Cevapları Göster</button>
+      </div>
+      <p style="color:var(--muted); margin-bottom:1rem;">Doğru cevabı görmek için ilgili sorunun üzerine tıklayın.</p>
+      <div id="qaList"></div>
+    </section>
+
+    <footer>
+      <p>&copy; 2026 hdeger.com.tr &bull; Elektrik-Elektronik Teknolojisi Alanı</p>
+    </footer>
+  </div>
+
+  <!-- Tam Ekran Görsel Yakınlaştırma (Lightbox) -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Büyütülmüş görsel">
+    <img id="lightboxImg" src="" alt="" />
+  </div>
+
+  <script>
+    // Görsel yakınlaştırma (Lightbox)
+    const lightbox = document.getElementById("lightbox");
+    const lightboxImg = document.getElementById("lightboxImg");
+
+    document.querySelectorAll("img.zoomable").forEach(img => {
+      img.addEventListener("click", () => {
+        lightboxImg.src = img.src;
+        lightboxImg.alt = img.alt;
+        lightbox.classList.add("open");
+      });
+    });
+
+    lightbox.addEventListener("click", () => {
+      lightbox.classList.remove("open");
+    });
+
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") lightbox.classList.remove("open");
+    });
+
+    // Etkileşimli Ön Direnç Hesaplayıcı
+    const inpU = document.getElementById("inpU");
+    const inpVL = document.getElementById("inpVL");
+    const inpIL = document.getElementById("inpIL");
+    const inpN = document.getElementById("inpN");
+    const resBox = document.getElementById("resBox");
+    const resOhm = document.getElementById("resOhm");
+    const resFormulaText = document.getElementById("resFormulaText");
+
+    function hesaplaDirenc() {
+      const U = parseFloat(inpU.value) || 0;
+      const VL = parseFloat(inpVL.value) || 0;
+      const IL_mA = parseFloat(inpIL.value) || 0;
+      const n = parseInt(inpN.value, 10) || 1;
+      const toplamVL = n * VL;
+
+      if (IL_mA <= 0 || U <= toplamVL) {
+        resBox.classList.add("error");
+        resOhm.textContent = "Yetersiz Gerilim!";
+        resOhm.style.color = "#b91c1c";
+        resFormulaText.textContent = `Toplam LED gerilimi (${toplamVL.toFixed(1)} V), kaynak geriliminden (${U} V) küçük olmalıdır.`;
+        return;
+      }
+
+      resBox.classList.remove("error");
+      resOhm.style.color = "var(--accent)";
+      const I_A = IL_mA / 1000;
+      const R = (U - toplamVL) / I_A;
+      const P = (U - toplamVL) * I_A;
+
+      resOhm.textContent = `${R.toFixed(1)} Ω`;
+      resFormulaText.innerHTML = `R = (${U} &minus; ${n}&times;${VL}) / ${I_A} A<br>Direnç Gücü: <strong>${P.toFixed(2)} W</strong>`;
+    }
+
+    [inpU, inpVL, inpIL, inpN].forEach(el => el.addEventListener("input", hesaplaDirenc));
+    hesaplaDirenc();
+
+    // Yazılı sınav soruları
+    const sorular = [
+      {
+        s: "1. LED nedir? Uzun ve kısa bacakları hangi kutupları temsil eder?",
+        c: "Bacaklarına DC gerilim uygulandığında ışık yayan özel katkı maddeli P-N yarı iletken diyottur. Uzun bacak <strong>anot (+)</strong>, kısa bacak <strong>katot (-)</strong> ucudur."
+      },
+      {
+        s: "2. SMD LED kılıf kodlarındaki rakamlar (örneğin SMD 5050 ve SMD 2835) neyi ifade eder?",
+        c: "İlk iki rakam LED kılıfının uzunluğunu, son iki rakam ise genişliğini (mm cinsinden) belirtir. Örneğin <strong>5050</strong>: 5,0 &times; 5,0 mm; <strong>2835</strong>: 2,8 &times; 3,5 mm boyutundadır."
+      },
+      {
+        s: "3. COB LED'in yapısı nasıldır ve neden tercih edilir?",
+        c: "Çok sayıda LED çipinin tek bir kılıf içerisinde seri-paralel birleştirilmesiyle üretilir. Küçük bir alanda yüksek güç ve homojen ışık dağılımı sağladığı için projektör ve spotlarda tercih edilir."
+      },
+      {
+        s: "4. Kızılötesi (IR) ve Ultraviyole (UV) LED'ler nerelerde kullanılır?",
+        c: "<strong>IR LED:</strong> Uzaktan kumandalar ve gece görüşlü güvenlik kameralarında.<br><strong>UV LED:</strong> Sterilizasyon, sahte para/sahtecilik tespiti ve adli analizlerde kullanılır."
+      },
+      {
+        s: "5. LED'lerin diğer ışık kaynaklarına göre 4 temel avantajını yazınız.",
+        c: "1) Çok uzun ömürlüdür (50.000–100.000 saat).<br>2) Enerji tüketimi çok düşüktür, yüksek verimlidir.<br>3) Darbelere ve titreşime dayanıklıdır.<br>4) Cıva ve kurşun gibi ağır metaller içermez, çevre dostudur."
+      },
+      {
+        s: "6. 12 V güç kaynağı ile çalıştırılacak, çalışma gerilimi 3 V ve çalışma akımı 60 mA olan 1 adet SMD 2835 LED için ön direnç değerini hesaplayınız.",
+        c: "R = (U &minus; V<sub>L</sub>) / I<sub>L</sub> = (12 &minus; 3) / 0,06 = 9 / 0,06 = <strong>150 &Omega;</strong>"
+      },
+      {
+        s: "7. 9 V güç kaynağına seri bağlanacak, her biri 2 V ve 20 mA ile çalışan 3 adet kırmızı LED için ön direnç değerini hesaplayınız.",
+        c: "R = (9 &minus; 2 &minus; 2 &minus; 2) / 0,02 = 3 / 0,02 = <strong>150 &Omega;</strong>"
+      },
+      {
+        s: "8. LED ampullerde difüzör ne işe yarar? LED filament ampullerde neden difüzör kullanılmaz?",
+        c: "Difüzör, SMD LED'lerden çıkan ışığın gözü kamaştırmadan ortama yumuşak ve homojen dağılmasını sağlar. <strong>LED filament ampuller</strong> ışığı zaten 360° açıyla yayabildiği için difüzöre ihtiyaç duymaz."
+      },
+      {
+        s: "9. Sabit akımlı LED sürücüye etiketinde belirtilen minimum sayıdan daha az veya maksimum sayıdan daha fazla LED bağlanırsa ne olur?",
+        c: "Minimum sayıdan <strong>az</strong> LED bağlanırsa her LED'e fazla gerilim düşer ve LED'ler bozulur. Maksimum sayıdan <strong>fazla</strong> LED bağlanırsa gerilim yetersiz kalır ve LED'lerden yeterli ışık alınamaz."
+      },
+      {
+        s: "10. 32–40 V çıkış gerilimli ve 60 mA sabit akımlı bir LED sürücüye, 3,2 V gerilimli SMD LED'lerden en az ve en fazla kaç adet seri bağlanabilir?",
+        c: "En az: 32 / 3,2 = <strong>10 adet</strong><br>En fazla: 40 / 3,2 = 12,5 &rarr; tam sayı olarak <strong>12 adet</strong> bağlanabilir."
+      },
+      {
+        s: "11. LED'lerde Tj, Tc ve Ta sıcaklık sembolleri neyi ifade eder?",
+        c: "<strong>T<sub>j</sub>:</strong> Yarı iletken birleşim yeri (junction) sıcaklığı.<br><strong>T<sub>c</sub>:</strong> LED kılıf (case) sıcaklığı.<br><strong>T<sub>a</sub>:</strong> Dış ortam (ambient) sıcaklığı."
+      },
+      {
+        s: "12. Yüksek sıcaklık LED'lerin çalışmasını ve ömrünü nasıl etkiler?",
+        c: "Yüksek sıcaklık LED'in ışık akısını (parlaklığını) düşürür, çipin hasar görmesine yol açar ve <strong>L<sub>70</sub></strong> çalışma ömrünü ciddi şekilde kısaltır."
+      },
+      {
+        s: "13. Power LED veya COB LED soğutucuya monte edilirken neden termal macun kullanılır?",
+        c: "LED kılıfı (veya alüminyum PCB) ile soğutucu yüzey arasında mikroskobik hava boşlukları kalmasını önleyerek ısının soğutucuya maksimum verimle aktarılmasını sağlamak için kullanılır."
+      },
+      {
+        s: "14. LED aydınlatmada kullanılan PCB çeşitlerinden 3 tanesini yazınız. Yüksek güçlü LED'lerde hangisi tercih edilir?",
+        c: "CEM-1, FR-4, <strong>Alüminyum PCB</strong> ve Esnek PCB. Yüksek güçlü Power ve COB LED'lerde ısıyı hızlı dağıttığı için <strong>Alüminyum PCB</strong> tercih edilir."
+      },
+      {
+        s: "15. LED modüllerinde nitelik kontrolü (gruplama / binning) neden yapılır?",
+        c: "Aynı armatür veya mekânda kullanılan LED'ler arasında renk tonu, parlaklık (ışık akısı) ve çalışma gerilimi farkı oluşmaması için LED'ler renk, ışık akısı, gerilim ve sıcaklık gruplarına ayrılır."
+      }
+    ];
+
+    const qaList = document.getElementById("qaList");
+    qaList.innerHTML = sorular.map((item, idx) => `
+      <div class="qa-item" id="qa-${idx}">
+        <button class="qa-question" type="button" aria-expanded="false">
+          <span>${item.s}</span>
+          <span class="qa-icon">&#9662;</span>
+        </button>
+        <div class="qa-answer">${item.c}</div>
+      </div>
+    `).join("");
+
+    qaList.querySelectorAll(".qa-question").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const parent = btn.parentElement;
+        const isOpen = parent.classList.toggle("open");
+        btn.setAttribute("aria-expanded", isOpen);
+      });
+    });
+
+    const toggleAllBtn = document.getElementById("toggleAllBtn");
+    let hepsiAcik = false;
+    toggleAllBtn.addEventListener("click", () => {
+      hepsiAcik = !hepsiAcik;
+      qaList.querySelectorAll(".qa-item").forEach(item => {
+        item.classList.toggle("open", hepsiAcik);
+        item.querySelector(".qa-question").setAttribute("aria-expanded", hepsiAcik);
+      });
+      toggleAllBtn.textContent = hepsiAcik ? "Tüm Cevapları Gizle" : "Tüm Cevapları Göster";
+    });
+  </script>
+</body>
+</html>
