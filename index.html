@@ -12,6 +12,7 @@
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #38bdf8;
+      --ready: #34d399;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -27,7 +28,7 @@
     }
     header {
       text-align: center;
-      margin-bottom: 2.5rem;
+      margin-bottom: 2rem;
       padding-bottom: 1.5rem;
       border-bottom: 1px solid var(--border);
     }
@@ -38,6 +39,33 @@
     header p {
       color: var(--muted);
       font-size: 1.05rem;
+    }
+    .tabs {
+      display: flex;
+      justify-content: center;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      padding: 0.65rem 1.25rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--muted);
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .tab-btn:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
     }
     .search-box {
       width: 100%;
@@ -70,9 +98,21 @@
       color: inherit;
       transition: transform 0.2s ease, border-color 0.2s ease;
     }
-    .card:hover {
+    a.card:hover {
       transform: translateY(-4px);
       border-color: var(--accent);
+    }
+    .card.locked {
+      opacity: 0.55;
+      cursor: not-allowed;
+      border-style: dashed;
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.75rem;
+      gap: 0.5rem;
     }
     .tag {
       display: inline-block;
@@ -82,16 +122,31 @@
       background: rgba(56, 189, 248, 0.12);
       padding: 0.2rem 0.6rem;
       border-radius: 999px;
-      margin-bottom: 0.75rem;
+    }
+    .badge-ready {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--ready);
+      background: rgba(52, 211, 153, 0.12);
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+    }
+    .badge-soon {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+      background: rgba(148, 163, 184, 0.12);
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
     }
     .card h2 {
-      font-size: 1.15rem;
-      margin-bottom: 0.4rem;
+      font-size: 1.12rem;
+      margin-bottom: 0.45rem;
       word-break: break-word;
     }
     .card p {
       color: var(--muted);
-      font-size: 0.9rem;
+      font-size: 0.88rem;
     }
     .status {
       text-align: center;
@@ -114,7 +169,12 @@
       <p>Elektrik-Elektronik Simülasyonları ve Etkileşimli Eğitim Materyalleri</p>
     </header>
 
-    <input type="text" id="searchInput" class="search-box" placeholder="Simülasyon veya konu ara..." />
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="aydinlatma">Aydınlatma ve Kontrolü (11-12)</button>
+      <button class="tab-btn" data-tab="diger">Diğer Simülasyonlar</button>
+    </div>
+
+    <input type="text" id="searchInput" class="search-box" placeholder="Ünite, simülasyon veya konu ara..." />
 
     <main class="grid" id="cardGrid">
       <div class="status">Sayfalar GitHub'dan yükleniyor...</div>
@@ -130,9 +190,71 @@
     const DEPO = "hdeger.com.tr";
     const API_URL = `https://api.github.com/repos/${KULLANICI}/${DEPO}/contents/`;
 
+    // Aydınlatma ve Kontrolü dersi sabit ünite sırası
+    // Yeni ünite eklemek veya başlık değiştirmek için sadece bu listeyi güncelleyin.
+    const AYDINLATMA_UNITELERI = [
+      {
+        no: 1,
+        dosya: "aydinlatma_01_tanim_ve_turler.html",
+        baslik: "Aydınlatmanın Tanımı, Amacı ve Türleri",
+        aciklama: "Temel kavramlar, aydınlatma türleri, renk sıcaklığı, ışık kirliliği ve insan sağlığına etkileri."
+      },
+      {
+        no: 2,
+        dosya: "aydinlatma_02_isik_ve_gorme.html",
+        baslik: "Işık ve Görme Olayı",
+        aciklama: "Elektromanyetik spektrum, fotometrik büyüklükler (lümen, lüks, kandela), yasalar ve ölçü aletleri."
+      },
+      {
+        no: 3,
+        dosya: "aydinlatma_03_lambalar.html",
+        baslik: "Lambalar",
+        aciklama: "Akkor, floresan, halojen, gaz deşarjlı lambalar, ekonomik ömür, ışık rengi ve duy çeşitleri."
+      },
+      {
+        no: 4,
+        dosya: "aydinlatma_04_armaturler.html",
+        baslik: "Aydınlatma Armatürleri",
+        aciklama: "Armatür bileşenleri, elektriksel sınıflar (Class 0-3), IP/IK koruma dereceleri ve onay testleri."
+      },
+      {
+        no: 5,
+        dosya: "aydinlatma_05_led_teknolojisi.html",
+        baslik: "LED Teknolojisinin Aydınlatmada Kullanımı",
+        aciklama: "SMD, COB ve Power LED'ler, ön direnç hesabı, ısı yönetimi, PCB modülleri ve bağlantı şekilleri."
+      },
+      {
+        no: 6,
+        dosya: "aydinlatma_06_led_suruculer.html",
+        baslik: "LED Sürücüler",
+        aciklama: "Sürücü seçimi, güç faktörü, dim edilebilirlik, sabit gerilim ve sabit akım sürücüleri."
+      },
+      {
+        no: 7,
+        dosya: "aydinlatma_07_led_verimlilik.html",
+        baslik: "LED'lerde Verimlilik",
+        aciklama: "LED çipi, modülü, sürücüsü ve armatürlerde verimlilik hesaplamaları ve etkileyen faktörler."
+      },
+      {
+        no: 8,
+        dosya: "aydinlatma_08_aydinlatmada_kontrol.html",
+        baslik: "Aydınlatmada Kontrol",
+        aciklama: "Sensörler, dimmerler, RGB ve mikrodenetleyici kontrolü, DALI, DMX ve KNX akıllı sistemler."
+      }
+    ];
+
     const grid = document.getElementById("cardGrid");
     const searchInput = document.getElementById("searchInput");
-    let tumSayfalar = [];
+    const tabButtons = document.querySelectorAll(".tab-btn");
+
+    let aktifSekme = "aydinlatma";
+    let githubDosyalari = [];
+    let mevcutDosyaAdlari = new Set();
+    let apiBasarili = false;
+
+    const aydinlatmaDosyaSeti = new Set(
+      AYDINLATMA_UNITELERI.map(u => u.dosya.toLowerCase())
+    );
 
     function baslikDuzenle(dosyaAdi) {
       return dosyaAdi
@@ -141,19 +263,88 @@
         .replace(/\b\w/g, harf => harf.toLocaleUpperCase("tr-TR"));
     }
 
-    function kartlariGoster(liste) {
-      if (liste.length === 0) {
-        grid.innerHTML = `<div class="status">Aramaya uygun sayfa bulunamadı.</div>`;
-        return;
+    function ekraniGuncelle() {
+      const aranan = searchInput.value.toLocaleLowerCase("tr-TR").trim();
+
+      if (aktifSekme === "aydinlatma") {
+        const filtrelenen = AYDINLATMA_UNITELERI.filter(u =>
+          u.baslik.toLocaleLowerCase("tr-TR").includes(aranan) ||
+          u.aciklama.toLocaleLowerCase("tr-TR").includes(aranan) ||
+          `ünite ${u.no}`.includes(aranan)
+        );
+
+        if (filtrelenen.length === 0) {
+          grid.innerHTML = `<div class="status">Aramaya uygun ünite bulunamadı.</div>`;
+          return;
+        }
+
+        grid.innerHTML = filtrelenen.map(u => {
+          // API yanıt vermediyse (ör. limit aşımı) linkleri yine de tıklanabilir bırak
+          const hazir = !apiBasarili || mevcutDosyaAdlari.has(u.dosya.toLowerCase());
+
+          if (hazir) {
+            return `
+              <a class="card" href="${u.dosya}">
+                <div class="card-top">
+                  <span class="tag">${u.no}. Öğrenme Birimi</span>
+                  ${apiBasarili ? `<span class="badge-ready">Hazır</span>` : ""}
+                </div>
+                <h2>${u.baslik}</h2>
+                <p>${u.aciklama}</p>
+              </a>
+            `;
+          } else {
+            return `
+              <div class="card locked" title="Bu ünite yakında eklenecek">
+                <div class="card-top">
+                  <span class="tag">${u.no}. Öğrenme Birimi</span>
+                  <span class="badge-soon">Hazırlanıyor</span>
+                </div>
+                <h2>${u.baslik}</h2>
+                <p>${u.aciklama}</p>
+              </div>
+            `;
+          }
+        }).join("");
+      } else {
+        // Diğer Simülasyonlar sekmesi
+        const digerleri = githubDosyalari.filter(d =>
+          !aydinlatmaDosyaSeti.has(d.name.toLowerCase()) &&
+          baslikDuzenle(d.name).toLocaleLowerCase("tr-TR").includes(aranan)
+        );
+
+        if (!apiBasarili) {
+          grid.innerHTML = `<div class="status">Diğer simülasyon listesi şu an GitHub'dan alınamadı. Lütfen biraz sonra tekrar deneyin.</div>`;
+          return;
+        }
+
+        if (digerleri.length === 0) {
+          grid.innerHTML = `<div class="status">Aramaya uygun simülasyon bulunamadı.</div>`;
+          return;
+        }
+
+        grid.innerHTML = digerleri.map(dosya => `
+          <a class="card" href="${dosya.name}">
+            <div class="card-top">
+              <span class="tag">Simülasyon</span>
+            </div>
+            <h2>${baslikDuzenle(dosya.name)}</h2>
+            <p>Etkileşimli sayfayı açmak için tıklayın.</p>
+          </a>
+        `).join("");
       }
-      grid.innerHTML = liste.map(dosya => `
-        <a class="card" href="${dosya.name}">
-          <span class="tag">Simülasyon</span>
-          <h2>${baslikDuzenle(dosya.name)}</h2>
-          <p>Etkileşimli sayfayı açmak için tıklayın.</p>
-        </a>
-      `).join("");
     }
+
+    tabButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        tabButtons.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        aktifSekme = btn.dataset.tab;
+        ekraniGuncelle();
+      });
+    });
+
+    searchInput.addEventListener("input", ekraniGuncelle);
 
     fetch(API_URL)
       .then(res => {
@@ -161,24 +352,19 @@
         return res.json();
       })
       .then(dosyalar => {
-        tumSayfalar = dosyalar.filter(d =>
+        apiBasarili = true;
+        githubDosyalari = dosyalar.filter(d =>
           d.type === "file" &&
           d.name.toLowerCase().endsWith(".html") &&
           d.name.toLowerCase() !== "index.html"
         );
-        kartlariGoster(tumSayfalar);
+        mevcutDosyaAdlari = new Set(githubDosyalari.map(d => d.name.toLowerCase()));
+        ekraniGuncelle();
       })
       .catch(() => {
-        grid.innerHTML = `<div class="status">Sayfa listesi şu an yüklenemedi. Lütfen biraz sonra tekrar deneyin.</div>`;
+        apiBasarili = false;
+        ekraniGuncelle();
       });
-
-    searchInput.addEventListener("input", () => {
-      const aranan = searchInput.value.toLocaleLowerCase("tr-TR").trim();
-      const filtrelenen = tumSayfalar.filter(d =>
-        baslikDuzenle(d.name).toLocaleLowerCase("tr-TR").includes(aranan)
-      );
-      kartlariGoster(filtrelenen);
-    });
   </script>
 </body>
 </html>
