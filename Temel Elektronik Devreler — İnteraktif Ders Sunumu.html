@@ -1,0 +1,3258 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Temel Elektronik Devreler — İnteraktif Ders Sunumu</title>
+  <style>
+    :root {
+      --bg-main: #0f172a;
+      --bg-card: #1e293b;
+      --bg-card-alt: #162032;
+      --bg-input: #0b1120;
+      --border: #334155;
+      --border-light: #475569;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --cyan: #38bdf8;
+      --cyan-dim: rgba(56, 189, 248, 0.15);
+      --emerald: #10b981;
+      --emerald-dim: rgba(16, 185, 129, 0.15);
+      --amber: #f59e0b;
+      --amber-dim: rgba(245, 158, 11, 0.15);
+      --crimson: #ef4444;
+      --crimson-dim: rgba(239, 68, 68, 0.15);
+      --purple: #a855f7;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --sidebar-w: 300px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg-main);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-main);
+      letter-spacing: -0.01em;
+    }
+
+    .brand-title span {
+      color: var(--cyan);
+    }
+
+    .topbar-center {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+      max-width: 420px;
+      min-width: 180px;
+    }
+
+    .progress-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .progress-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .progress-bar {
+      height: 6px;
+      background: var(--bg-card);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--cyan), var(--emerald));
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      user-select: none;
+    }
+
+    .btn:hover:not(:disabled) {
+      border-color: var(--cyan);
+      background: #26354d;
+    }
+
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--cyan);
+      color: #082f49;
+      border-color: var(--cyan);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #7dd3fc;
+      border-color: #7dd3fc;
+    }
+
+    .btn-emerald {
+      background: var(--emerald);
+      color: #022c22;
+      border-color: var(--emerald);
+    }
+
+    .btn-emerald:hover:not(:disabled) {
+      background: #34d399;
+    }
+
+    .btn-amber {
+      background: var(--amber);
+      color: #451a03;
+      border-color: var(--amber);
+    }
+
+    .btn-crimson {
+      background: var(--crimson);
+      color: #fff;
+      border-color: var(--crimson);
+    }
+
+    .btn-crimson:hover:not(:disabled) {
+      background: #f87171;
+    }
+
+    .btn-active {
+      background: var(--cyan-dim);
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.82rem;
+    }
+
+    /* Motto Banner */
+    .motto-banner {
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.08), rgba(16, 185, 129, 0.08));
+      border-bottom: 1px solid var(--border);
+      padding: 6px 16px;
+      text-align: center;
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      font-style: italic;
+    }
+
+    .motto-banner strong {
+      color: var(--cyan);
+      font-style: normal;
+    }
+
+    /* Main App Layout */
+    .app-shell {
+      display: flex;
+      min-height: calc(100vh - 90px);
+      position: relative;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: var(--sidebar-w);
+      flex-shrink: 0;
+      background: #0b1120;
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      max-height: calc(100vh - 90px);
+      position: sticky;
+      top: 90px;
+      padding: 12px 10px 24px;
+      transition: transform 0.25s ease, width 0.25s ease;
+    }
+
+    .app-shell.presentation-mode .sidebar {
+      display: none;
+    }
+
+    .sidebar-group {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--cyan);
+      font-weight: 700;
+      padding: 12px 10px 6px;
+      border-bottom: 1px solid rgba(51, 65, 85, 0.5);
+      margin-bottom: 4px;
+    }
+
+    .nav-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      margin-bottom: 2px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      text-align: left;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .nav-item:hover {
+      background: rgba(30, 41, 59, 0.8);
+      color: var(--text-main);
+    }
+
+    .nav-item.active {
+      background: var(--cyan-dim);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    .nav-time {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--cyan);
+      background: rgba(15, 23, 42, 0.8);
+      padding: 2px 6px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    .nav-title {
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .nav-check {
+      color: var(--emerald);
+      font-weight: 700;
+      font-size: 0.85rem;
+      opacity: 0;
+    }
+
+    .nav-item.visited .nav-check {
+      opacity: 1;
+    }
+
+    /* Main Stage */
+    .stage {
+      flex: 1;
+      padding: 20px 24px 36px;
+      max-width: 1600px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .chapter-grid {
+      display: grid;
+      grid-template-columns: minmax(320px, 0.92fr) minmax(380px, 1.28fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .app-shell.presentation-mode .chapter-grid {
+      grid-template-columns: minmax(340px, 0.85fr) minmax(460px, 1.4fr);
+      gap: 24px;
+    }
+
+    /* Cards */
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+    }
+
+    .chapter-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .time-badge {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--cyan-dim);
+      color: var(--cyan);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .group-badge {
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.12);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .chapter-title {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 14px;
+      line-height: 1.25;
+    }
+
+    .bullet-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .bullet-list li {
+      position: relative;
+      padding-left: 20px;
+      font-size: 0.98rem;
+      color: #e2e8f0;
+    }
+
+    .bullet-list li::before {
+      content: "▸";
+      position: absolute;
+      left: 0;
+      color: var(--cyan);
+      font-weight: 700;
+    }
+
+    .formula-box {
+      background: var(--bg-input);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-left: 4px solid var(--cyan);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    .formula-code {
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--cyan);
+    }
+
+    .formula-desc {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .info-card {
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      font-size: 0.92rem;
+    }
+
+    .info-card.analogy {
+      background: var(--emerald-dim);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .info-card.warning {
+      background: var(--amber-dim);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .info-card-title {
+      font-weight: 700;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .info-card.analogy .info-card-title { color: #34d399; }
+    .info-card.warning .info-card-title { color: #fbbf24; }
+
+    .uses-section {
+      margin-top: 14px;
+    }
+
+    .uses-label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    .pill-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill {
+      font-size: 0.82rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.1);
+      color: #bae6fd;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+
+    /* Simulation Panel */
+    .sim-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .sim-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--cyan);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .live-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+      display: inline-block;
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    .canvas-box {
+      width: 100%;
+      background: #070d19;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      position: relative;
+      margin-bottom: 14px;
+    }
+
+    .canvas-box canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .control-item {
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .control-val {
+      font-family: var(--font-mono);
+      color: var(--cyan);
+      font-weight: 700;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--cyan);
+      cursor: pointer;
+      height: 6px;
+    }
+
+    .readout-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .readout-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      text-align: center;
+    }
+
+    .readout-label {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .readout-num {
+      font-family: var(--font-mono);
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--cyan);
+      margin-top: 2px;
+    }
+
+    .readout-num.emerald { color: var(--emerald); }
+    .readout-num.amber { color: var(--amber); }
+    .readout-num.crimson { color: var(--crimson); }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .status-banner {
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-banner.info {
+      background: var(--cyan-dim);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: #bae6fd;
+    }
+
+    .status-banner.ok {
+      background: var(--emerald-dim);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #6ee7b7;
+    }
+
+    .status-banner.warn {
+      background: var(--amber-dim);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: #fcd34d;
+    }
+
+    .status-banner.danger {
+      background: var(--crimson-dim);
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      color: #fca5a5;
+    }
+
+    /* Truth table & custom widgets */
+    .truth-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      margin-top: 8px;
+    }
+
+    .truth-table th, .truth-table td {
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      text-align: center;
+    }
+
+    .truth-table th {
+      background: var(--bg-input);
+      color: var(--cyan);
+    }
+
+    .truth-table tr.active-row {
+      background: rgba(16, 185, 129, 0.25);
+      color: #fff;
+      font-weight: 700;
+    }
+
+    /* Mobile Sidebar Drawer */
+    .mobile-menu-btn {
+      display: none;
+    }
+
+    @media (max-width: 1024px) {
+      .chapter-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 860px) {
+      .mobile-menu-btn {
+        display: inline-flex;
+      }
+      .sidebar {
+        position: fixed;
+        top: 56px;
+        left: 0;
+        bottom: 0;
+        z-index: 50;
+        transform: translateX(-100%);
+        max-height: calc(100vh - 56px);
+        box-shadow: 10px 0 30px rgba(0,0,0,0.6);
+      }
+      .sidebar.open {
+        transform: translateX(0);
+      }
+      .stage {
+        padding: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation Bar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="btn btn-sm mobile-menu-btn" id="btnMobileMenu" title="Bölüm Menüsü">☰ Bölümler</button>
+      <div class="brand-title">⚡ <span>Temel Elektronik Devreler</span> — İnteraktif Ders Sunumu</div>
+    </div>
+
+    <div class="topbar-center">
+      <div class="progress-wrap">
+        <div class="progress-label">
+          <span id="progressText">Bölüm 1 / 19</span>
+          <span id="progressPercent">%5</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill" style="width: 5%"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <button class="btn btn-sm" id="btnPrev">← Önceki</button>
+      <button class="btn btn-sm btn-primary" id="btnNext">Sonraki →</button>
+      <button class="btn btn-sm" id="btnPresMode" title="Kenar çubuğunu gizleyip sahneyi büyüt">🖥️ Sunum Modu</button>
+    </div>
+  </header>
+
+  <!-- Subtle Motto Banner -->
+  <div class="motto-banner">
+    <strong>Ana İlke:</strong> "Bileşen parçadır. Devre ise o parça grubunun yaptığı iştir."
+  </div>
+
+  <!-- Main Workspace -->
+  <div class="app-shell" id="appShell">
+    <!-- Collapsible Left Sidebar -->
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <!-- Main Content Stage -->
+    <main class="stage">
+      <div class="chapter-grid" id="chapterGrid">
+        <!-- Left Column: Teaching Notes -->
+        <section class="panel" id="notesPanel"></section>
+
+        <!-- Right Column: Live Interactive Simulation -->
+        <section class="panel" id="simPanel"></section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    /* =========================================================================
+       UTILITY & CANVAS HELPERS
+       ========================================================================= */
+    let activeCleanups = [];
+
+    function runCleanups() {
+      while (activeCleanups.length > 0) {
+        const fn = activeCleanups.pop();
+        try { fn(); } catch (e) { console.error(e); }
+      }
+    }
+
+    function registerCleanup(fn) {
+      activeCleanups.push(fn);
+    }
+
+    function setupCanvas(canvas, heightPx = 280) {
+      const parent = canvas.parentElement;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rectW = Math.max(300, parent ? parent.clientWidth : 560);
+      canvas.style.width = "100%";
+      canvas.style.height = heightPx + "px";
+      canvas.width = Math.floor(rectW * dpr);
+      canvas.height = Math.floor(heightPx * dpr);
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, w: rectW, h: heightPx };
+    }
+
+    function drawScopeGrid(ctx, w, h, step = 28) {
+      ctx.fillStyle = "#070d19";
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.08)";
+      ctx.lineWidth = 1;
+      for (let x = 0; x < w; x += step) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+      }
+      for (let y = 0; y < h; y += step) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+      }
+    }
+
+    function drawResistor(ctx, x, y, w, h, label, color = "#94a3b8") {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.5;
+      ctx.fillStyle = "#1e293b";
+      ctx.fillRect(x, y, w, h);
+      ctx.strokeRect(x, y, w, h);
+      if (label) {
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "bold 12px ui-monospace, monospace";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(label, x + w / 2, y + h / 2);
+      }
+      ctx.restore();
+    }
+
+    function drawDiode(ctx, x, y, angleRad, active = false) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angleRad);
+      ctx.strokeStyle = active ? "#10b981" : "#64748b";
+      ctx.fillStyle = active ? "rgba(16, 185, 129, 0.35)" : "rgba(100, 116, 139, 0.15)";
+      ctx.lineWidth = active ? 3 : 2;
+      ctx.beginPath();
+      ctx.moveTo(-10, -9);
+      ctx.lineTo(10, 0);
+      ctx.lineTo(-10, 9);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(10, -9);
+      ctx.lineTo(10, 9);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    /* =========================================================================
+       19 CHAPTERS DATA & INTERACTIVE SIMULATIONS
+       ========================================================================= */
+    const CHAPTERS = [
+      /* 1. GERİLİM BÖLÜCÜ */
+      {
+        time: "00:00",
+        group: "Güç & Dönüşüm",
+        title: "Gerilim Bölücü",
+        bullets: [
+          "İki seri direnç (R1 ve R2) kullanarak yüksek bir giriş geriliminden (örn. 12V) daha düşük bir ara gerilim elde edilir.",
+          "Dirençlerin oranı çıkış gerilimini belirler: R1 ve R2 eşitse çıkış tam yarıya (6V) düşer.",
+          "Sensör direnci (LDR veya termistör) R2 yerine konduğunda ışık/sıcaklık değişimi doğrudan voltaja dönüşür."
+        ],
+        formula: {
+          code: "Vçıkış = Vgiriş × R2 / (R1 + R2)",
+          desc: "Çıkış gerilimi yalnızca R2'nin toplam dirence oranına bağlıdır."
+        },
+        analogy: {
+          title: "Benzetme: İki Sahanlıklı Merdiven",
+          text: "12 basamaklı bir merdivenin tam ortasındaki sahanlık 6. basamaktadır. Direnç değerlerini değiştirmek sahanlığın yüksekliğini ayarlamak gibidir."
+        },
+        warning: {
+          title: "Dikkat / Kritik Kural",
+          text: "Gerilim bölücü büyük yükler için güç kaynağı DEĞİLDİR! Çıkışa düşük dirençli bir yük bağlarsanız R2'ye paralel 3. bir direnç gibi davranır ve çıkış gerilimini anında çökertir."
+        },
+        uses: ["12V Akü → 3.3V MCU Ölçekleme", "LDR Sokak Lambası", "Termistör Sıcaklık Ölçümü", "Nem Sensörü"],
+        simInit(container) {
+          container.innerHTML = `
+            <div class="sim-header">
+              <div class="sim-title"><span class="live-dot"></span> Canlı Gerilim Bölücü & LDR Laboratuvarı</div>
+            </div>
+            <div class="canvas-box"><canvas id="c1"></canvas></div>
+            <div class="readout-row">
+              <div class="readout-card"><div class="readout-label">Vgiriş</div><div class="readout-num" id="r1_vin">12.0 V</div></div>
+              <div class="readout-card"><div class="readout-label">Vçıkış (Multimetre)</div><div class="readout-num emerald" id="r1_vout">6.00 V</div></div>
+              <div class="readout-card"><div class="readout-label">Toplam Akım</div><div class="readout-num amber" id="r1_i">0.60 mA</div></div>
+            </div>
+            <div id="r1_alert" class="status-banner danger" style="display:none;">
+              ⚠️ AĞIR YÜK BAĞLANDI (1 kΩ)! Yük, R2'ye paralel bağlandığı için çıkış gerilimi çöktü!
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-sm" id="b1_load">⚡ Ağır Yük Bağla (1 kΩ)</button>
+              <button class="btn btn-sm" id="b1_ldr">🌙 LDR (Gece/Gündüz) Modu</button>
+            </div>
+            <div class="controls-grid">
+              <div class="control-item">
+                <div class="control-label"><span>Vgiriş</span><span class="control-val" id="v1_vin">12 V</span></div>
+                <input type="range" id="s1_vin" min="3" max="24" step="0.5" value="12">
+              </div>
+              <div class="control-item">
+                <div class="control-label"><span>R1 Direnci</span><span class="control-val" id="v1_r1">10 kΩ</span></div>
+                <input type="range" id="s1_r1" min="1" max="50" step="1" value="10">
+              </div>
+              <div class="control-item" id="box1_r2">
+                <div class="control-label"><span>R2 Direnci</span><span class="control-val" id="v1_r2">10 kΩ</span></div>
+                <input type="range" id="s1_r2" min="1" max="50" step="1" value="10">
+              </div>
+              <div class="control-item" id="box1_sun" style="display:none;">
+                <div class="control-label"><span>☀️ Gündüz → 🌙 Gece</span><span class="control-val" id="v1_sun">Gündüz</span></div>
+                <input type="range" id="s1_sun" min="0" max="100" step="1" value="15">
+              </div>
+            </div>
+          `;
+
+          const canvas = container.querySelector("#c1");
+          let { ctx, w, h } = setupCanvas(canvas, 270);
+          let vin = 12, r1 = 10, r2 = 10, heavyLoad = false, ldrMode = false, darkness = 15;
+          let phase = 0, rafId = 0;
+
+          const sVin = container.querySelector("#s1_vin");
+          const sR1 = container.querySelector("#s1_r1");
+          const sR2 = container.querySelector("#s1_r2");
+          const sSun = container.querySelector("#s1_sun");
+          const bLoad = container.querySelector("#b1_load");
+          const bLdr = container.querySelector("#b1_ldr");
+
+          function updateControls() {
+            vin = parseFloat(sVin.value);
+            r1 = parseFloat(sR1.value);
+            if (ldrMode) {
+              darkness = parseFloat(sSun.value);
+              r2 = Math.round((1 + (darkness / 100) * 49) * 10) / 10;
+              container.querySelector("#v1_sun").textContent = darkness > 60 ? "🌙 Gece (" + r2 + " kΩ)" : "☀️ Gündüz (" + r2 + " kΩ)";
+            } else {
+              r2 = parseFloat(sR2.value);
+            }
+            container.querySelector("#v1_vin").textContent = vin.toFixed(1) + " V";
+            container.querySelector("#v1_r1").textContent = r1 + " kΩ";
+            container.querySelector("#v1_r2").textContent = r2 + " kΩ";
+          }
+
+          [sVin, sR1, sR2, sSun].forEach(el => el.addEventListener("input", updateControls));
+          bLoad.addEventListener("click", () => {
+            heavyLoad = !heavyLoad;
+            bLoad.classList.toggle("btn-crimson", heavyLoad);
+            container.querySelector("#r1_alert").style.display = heavyLoad ? "flex" : "none";
+          });
+          bLdr.addEventListener("click", () => {
+            ldrMode = !ldrMode;
+            bLdr.classList.toggle("btn-amber", ldrMode);
+            container.querySelector("#box1_r2").style.display = ldrMode ? "none" : "block";
+            container.querySelector("#box1_sun").style.display = ldrMode ? "block" : "none";
+            updateControls();
+          });
+
+          function draw() {
+            ({ ctx, w, h } = setupCanvas(canvas, 270));
+            drawScopeGrid(ctx, w, h);
+
+            const r2Eff = heavyLoad ? (r2 * 1) / (r2 + 1) : r2;
+            const vout = vin * (r2Eff / (r1 + r2Eff));
+            const iMa = vin / (r1 + r2Eff);
+
+            container.querySelector("#r1_vin").textContent = vin.toFixed(1) + " V";
+            const voutEl = container.querySelector("#r1_vout");
+            voutEl.textContent = vout.toFixed(2) + " V";
+            voutEl.className = "readout-num " + (heavyLoad ? "crimson" : "emerald");
+            container.querySelector("#r1_i").textContent = iMa.toFixed(2) + " mA";
+
+            // Circuit coordinates
+            const cx = w * 0.34;
+            const topY = 38, midY = 138, botY = 232;
+
+            // Main vertical rails
+            ctx.strokeStyle = "#38bdf8";
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(cx, topY); ctx.lineTo(cx, midY);
+            ctx.stroke();
+
+            ctx.strokeStyle = "#10b981";
+            ctx.beginPath();
+            ctx.moveTo(cx, midY); ctx.lineTo(cx, botY);
+            ctx.stroke();
+
+            // Output tap wire
+            ctx.strokeStyle = heavyLoad ? "#ef4444" : "#10b981";
+            ctx.beginPath();
+            ctx.moveTo(cx, midY); ctx.lineTo(cx + 120, midY);
+            ctx.stroke();
+
+            // Vin & GND labels
+            ctx.fillStyle = "#38bdf8";
+            ctx.font = "bold 13px ui-monospace, monospace";
+            ctx.textAlign = "center";
+            ctx.fillText(`+${vin.toFixed(1)}V (Vgiriş)`, cx, topY - 14);
+            ctx.fillStyle = "#94a3b8";
+            ctx.fillText("GND (0V)", cx, botY + 18);
+
+            // R1 & R2 boxes
+            drawResistor(ctx, cx - 28, topY + 24, 56, 48, `R1\n${r1}k`, "#38bdf8");
+            drawResistor(ctx, cx - 28, midY + 22, 56, 48, ldrMode ? "LDR" : `R2 ${r2}k`, ldrMode ? "#f59e0b" : "#10b981");
+
+            // Animated current dots
+            phase = (phase + Math.min(2.5, 0.4 + iMa * 0.35)) % 40;
+            ctx.fillStyle = "#fef08a";
+            for (let y = topY + (phase % 20); y < botY; y += 22) {
+              ctx.beginPath(); ctx.arc(cx, y, 3.2, 0, Math.PI * 2); ctx.fill();
+            }
+
+            // Heavy Load branch
+            if (heavyLoad) {
+              const lx = cx + 80;
+              ctx.strokeStyle = "#ef4444";
+              ctx.lineWidth = 2.5;
+              ctx.beginPath();
+              ctx.moveTo(lx, midY); ctx.lineTo(lx, botY);
+              ctx.lineTo(cx, botY);
+              ctx.stroke();
+              drawResistor(ctx, lx - 24, midY + 24, 48, 46, "Yük 1k", "#ef4444");
+            }
+
+            // Live Multimeter box on right
+            const mx = Math.max(cx + 130, w * 0.62);
+            ctx.fillStyle = "#0f172a";
+            ctx.strokeStyle = heavyLoad ? "#ef4444" : "#38bdf8";
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.roundRect(mx, 54, 150, 95, 10); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = "#94a3b8";
+            ctx.font = "bold 11px sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText("MULTİMETRE (Vçıkış)", mx + 75, 74);
+            ctx.fillStyle = heavyLoad ? "#ef4444" : "#10b981";
+            ctx.font = "bold 26px ui-monospace, monospace";
+            ctx.fillText(vout.toFixed(2) + " V", mx + 75, 112);
+
+            // Streetlamp indicator in LDR mode
+            if (ldrMode) {
+              const lampOn = vout >= vin * 0.6;
+              const sx = mx + 75, sy = 200;
+              ctx.fillStyle = lampOn ? "rgba(250, 204, 21, 0.28)" : "rgba(100, 116, 139, 0.1)";
+              ctx.beginPath(); ctx.arc(sx, sy, 34, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = lampOn ? "#facc15" : "#475569";
+              ctx.beginPath(); ctx.arc(sx, sy, 16, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = "#f8fafc";
+              ctx.font = "bold 12px sans-serif";
+              ctx.fillText(lampOn ? "💡 Sokak Lambası YANDI" : "🌑 Lamba Kapalı (Gündüz)", sx, sy + 44);
+            }
+
+            rafId = requestAnimationFrame(draw);
+          }
+          updateControls();
+          rafId = requestAnimationFrame(draw);
+          registerCleanup(() => cancelAnimationFrame(rafId));
+        }
+      },
+
+      /* 2. DOĞRULTUCU DEVRE */
+      {
+        time: "02:44",
+        group: "Güç & Dönüşüm",
+        title: "Doğrultucu Devre (Graetz Köprüsü)",
+        bullets: [
+          "Şebeke elektriği AC'dir (50 Hz — akımın yönü saniyede 50 kez tersine döner). Elektronik devreler ise tek yönlü DC ister.",
+          "Diyot tek yönlü valf gibidir; akımı yalnızca bir yönde geçirir.",
+          "4 diyotlu Graetz köprüsünde her yarı periyotta çapraz 2 diyot iletime geçer ve negatif yarı dalgayı yukarı çevirir (100 Hz tepecikler)."
+        ],
+        formula: {
+          code: "Vtepe_çıkış ≈ Vtepe_giriş − 1.4V  (2 × 0.7V diyot düşümü)",
+          desc: "Tam dalga doğrultmada çıkış darbe frekansı şebekenin 2 katıdır (100 Hz)."
+        },
+        analogy: {
+          title: "Benzetme: Tek Yönlü Yollar",
+          text: "Zıt yönlerden gelen araçları (AC akım) tek yönlü kavşaklarla her zaman aynı çıkış caddesine (yük) yönlendirmek gibidir."
+        },
+        warning: {
+          title: "Dikkat / Kritik Kural",
+          text: "Her diyotta yaklaşık 0.7V (toplam ~1.4V) gerilim düşer. Ayrıca çıkış henüz düz bir DC çizgi değil, 0'a inip çıkan tepeli bir dalgadır."
+        },
+        uses: ["Telefon Şarj Adaptörleri", "Bilgisayar Güç Kaynakları", "LED Sürücüler", "Ses Amfileri"],
+        simInit(container) {
+          container.innerHTML = `
+            <div class="sim-header">
+              <div class="sim-title"><span class="live-dot"></span> Graetz Köprü Doğrultucu & Osiloskop</div>
+            </div>
+            <div class="canvas-box"><canvas id="c2"></canvas></div>
+            <div class="btn-row">
+              <button class="btn btn-sm btn-primary" id="b2_play">⏸ Duraklat</button>
+              <div class="control-item" style="flex:1; min-width:180px; padding:6px 12px;">
+                <div class="control-label" style="margin-bottom:2px;"><span>Animasyon Hızı</span><span class="control-val" id="v2_spd">1.0x</span></div>
+                <input type="range" id="s2_spd" min="0.1" max="2.5" step="0.1" value="1">
+              </div>
+            </div>
+            <div class="readout-row">
+              <div class="readout-card"><div class="readout-label">AC Yarı Periyot</div><div class="readout-num" id="r2_half">Pozitif (+)</div></div>
+              <div class="readout-card"><div class="readout-label">İletimdeki Diyotlar</div><div class="readout-num emerald" id="r2_diodes">D1 & D4</div></div>
+              <div class="readout-card"><div class="readout-label">Diyot Düşümü</div><div class="readout-num amber">~1.4 V</div></div>
+            </div>
+          `;
+          const canvas = container.querySelector("#c2");
+          let t = 0, playing = true, speed = 1, rafId = 0;
+
+          container.querySelector("#b2_play").addEventListener("click", (e) => {
+            playing = !playing;
+            e.target.textContent = playing ? "⏸ Duraklat" : "▶ Devam Et";
+          });
+          container.querySelector("#s2_spd").addEventListener("input", (e) => {
+            speed = parseFloat(e.target.value);
+            container.querySelector("#v2_spd").textContent = speed.toFixed(1) + "x";
+          });
+
+          function draw() {
+            const { ctx, w, h } = setupCanvas(canvas, 290);
+            drawScopeGrid(ctx, w, h);
+            if (playing) t += 0.035 * speed;
+
+            const sVal = Math.sin(t);
+            const pos = sVal >= 0;
+            container.querySelector("#r2_half").textContent = pos ? "Pozitif (+)" : "Negatif (−)";
+            container.querySelector("#r2_half").className = "readout-num " + (pos ? "cyan" : "amber");
+            container.querySelector("#r2_diodes").textContent = pos ? "D1 & D4" : "D2 & D3";
+
+            // Left: Graetz Diamond
+            const cx = w * 0.27, cy = h * 0.5, R = 64;
+            const top = { x: cx, y: cy - R };
+            const bot = { x: cx, y: cy + R };
+            const lft = { x: cx - R, y: cy };
+            const rgt = { x: cx + R, y: cy };
+
+            // Wires
+            ctx.strokeStyle = "#475569"; ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(top.x, top.y); ctx.lineTo(rgt.x, rgt.y);
+            ctx.lineTo(bot.x, bot.y); ctx.lineTo(lft.x, lft.y); ctx.closePath();
+            ctx.stroke();
+
+            // 4 Diodes
+            drawDiode(ctx, (lft.x + top.x) / 2, (lft.y + top.y) / 2, -Math.PI / 4, pos);  // D1
+            drawDiode(ctx, (top.x + rgt.x) / 2, (top.y + rgt.y) / 2, Math.PI / 4, !pos); // D2
+            drawDiode(ctx, (lft.x + bot.x) / 2, (lft.y + bot.y) / 2, Math.PI / 4, !pos); // D3
+            drawDiode(ctx, (bot.x + rgt.x) / 2, (bot.y + rgt.y) / 2, -Math.PI / 4, pos); // D4
+
+            ctx.fillStyle = "#cbd5e1"; ctx.font = "bold 11px ui-monospace"; ctx.textAlign = "center";
+            ctx.fillText("D1", cx - 44, cy - 38);
+            ctx.fillText("D2", cx + 44, cy - 38);
+            ctx.fillText("D3", cx - 44, cy + 46);
+            ctx.fillText("D4", cx + 44, cy + 46);
+            ctx.fillStyle = "#38bdf8";
+            ctx.fillText("AC ~", cx - R - 26, cy + 4);
+            ctx.fillStyle = "#10b981";
+            ctx.fillText("+ DC Çıkış →", cx + R + 42, cy - 18);
+            ctx.fillText("− DC (Hep Aynı Yön)", cx + R + 54, cy + 26);
+
+            // Right: Dual-trace Oscilloscope
+            const sx = w * 0.54, sw = w * 0.43;
+            const yAc = h * 0.30, yDc = h * 0.78, amp = 44;
+
+            ctx.strokeStyle = "rgba(148,163,184,0.3)"; ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.moveTo(sx, yAc); ctx.lineTo(sx + sw, yAc); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(sx, yDc); ctx.lineTo(sx + sw, yDc); ctx.stroke();
+
+            // AC Sine
+            ctx.strokeStyle = "#f59e0b"; ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            for (let i = 0; i <= sw; i += 2) {
+              const ang = t - (sw - i) * 0.045;
+              const y = yAc - Math.sin(ang) * amp;
+              if (i === 0) ctx.moveTo(sx + i, y); else ctx.lineTo(sx + i, y);
+            }
+            ctx.stroke();
+
+            // Pulsating DC (with 1.4V drop)
+            ctx.strokeStyle = "#10b981"; ctx.lineWidth = 2.8;
+            ctx.beginPath();
+            for (let i = 0; i <= sw; i += 2) {
+              const ang = t - (sw - i) * 0.045;
+              const mag = Math.max(0, Math.abs(Math.sin(ang)) * amp - 6);
+              const y = yDc - mag;
+              if (i === 0) ctx.moveTo(sx + i, y); else ctx.lineTo(sx + i, y);
+            }
+            ctx.stroke();
+
+            ctx.fillStyle = "#f59e0b"; ctx.font = "bold 11px sans-serif"; ctx.textAlign = "left";
+            ctx.fillText("Giriş: AC Sinüs (50 Hz)", sx + 6, 20);
+            ctx.fillStyle = "#10b981";
+            ctx.fillText("Çıkış: Tepeli DC (100 Hz, -1.4V)", sx + 6, h * 0.56);
+
+            rafId = requestAnimationFrame(draw);
+          }
+          rafId = requestAnimationFrame(draw);
+          registerCleanup(() => cancelAnimationFrame(rafId));
+        }
+      },
+
+      /* 3. KONDANSATÖRLÜ FİLTRE */
+      {
+        time: "04:34",
+        group: "Güç & Dönüşüm",
+        title: "Kondansatörlü Filtre",
+        bullets: [
+          "Doğrultucu çıkışına paralel büyük bir elektrolitik kondansatör bağlanır.",
+          "Gerilim yükselirken kondansatör şarj olur; gerilim düşerken depoladığı enerjiyi yüke vererek boşlukları doldurur.",
+          "Çıkışta kalan küçük testere dişi dalgalanmaya Ripple (Dalgalanma) denir. Kapasite (C) büyüdükçe ripple küçülür, yük akımı arttıkça ripple büyür."
+        ],
+        formula: {
+          code: "V_ripple ≈ I_yük / (f_darbe × C)",
+          desc: "Tam dalga doğrultucuda f_darbe = 100 Hz'dir. Daha büyük C = daha düz DC."
+        },
+        analogy: {
+          title: "Benzetme: Çatıdaki Su Deposu",
+          text: "Su kesik kesik gelse bile çatıdaki depo dolup boşalarak musluktan kesintisiz ve sabit basınçta su akmasını sağlar."
+        },
+        warning: {
+          title: "Dikkat / Kritik Kural",
+          text: "Elektrolitik kondansatörler kutupludur (+ / −). Ters bağlanırlarsa şişer ve patlayabilirler!"
+        },
+        uses: ["Doğrultucu Çıkışları", "Güç Kaynağı Besleme Hatları", "Ses Amfisi Beslemesi"],
+        simInit(container) {
+          container.innerHTML = `
+            <div class="sim-header">
+              <div class="sim-title"><span class="live-dot"></span> Kondansatörlü Filtre & Ripple (Dalgalanma)</div>
+            </div>
+            <div class="canvas-box"><canvas id="c3"></canvas></div>
+            <div class="readout-row">
+              <div class="readout-card"><div class="readout-label">Kapasite (C)</div><div class="readout-num" id="r3_c">470 µF</div></div>
+              <div class="readout-card"><div class="readout-label">Yük Akımı</div><div class="readout-num amber" id="r3_i">150 mA</div></div>
+              <div class="readout-card"><div class="readout-label">Ripple (Dalgalanma)</div><div class="readout-num emerald" id="r3_rip">3.19 Vpp</div></div>
+            </div>
+            <div class="controls-grid">
+              <div class="control-item">
+                <div class="control-label"><span>Kondansatör (C)</span><span class="control-val" id="v3_c">470 µF</span></div>
+                <input type="range" id="s3_c" min="0" max="2200" step="20" value="470">
+              </div>
+              <div class="control-item">
+                <div class="control-label"><span>Yük Akımı (I_yük)</span><span class="control-val" id="v3_i">150 mA</span></div>
+                <input type="range" id="s3_i" min="10" max="500" step="10" value="150">
+              </div>
+            </div>
+          `;
+          const canvas = container.querySelector("#c3");
+          let cap = 470, loadI = 150, t = 0, rafId = 0;
+
+          container.querySelector("#s3_c").addEventListener("input", e => { cap = parseFloat(e.target.value); });
+          container.querySelector("#s3_i").addEventListener("input", e => { loadI = parseFloat(e.target.value); });
+
+          function draw() {
+            const { ctx, w, h } = setupCanvas(canvas, 270);
+            drawScopeGrid(ctx, w, h);
+            t += 0.04;
+
+            const vPeak = 12;
+            const vRipple = cap < 10 ? vPeak : Math.min(vPeak, (loadI / 1000) / (100 * (cap / 1e6)));
+            container.querySelector("#v3_c").textContent = cap + " µF";
+            container.querySelector("#v3_i").textContent = loadI + " mA";
+            container.querySelector("#r3_c").textContent = cap + " µF";
+            container.querySelector("#r3_i").textContent = loadI + " mA";
+            const ripEl = container.querySelector("#r3_rip");
+            ripEl.textContent = vRipple.toFixed(2) + " Vpp";
+            ripEl.className = "readout-num " + (vRipple < 1.2 ? "emerald" : vRipple < 4 ? "amber" : "crimson");
+
+            // Left: Oscilloscope
+            const sw = w * 0.72, baseY = h - 36, scaleY = (h - 70) / vPeak;
+
+            // Raw rectified humps (dashed)
+            ctx.save();
+            ctx.setLineDash([5, 5]);
+            ctx.strokeStyle = "rgba(245, 158, 11, 0.55)";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            for (let x = 16; x < sw; x += 2) {
+              const ph = t + x * 0.032;
+              const v = Math.abs(Math.sin(ph)) * vPeak;
+              const y = baseY - v * scaleY;
+              if (x === 16) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+            ctx.restore();
+
+            // Smoothed DC output (solid cyan)
+            ctx.strokeStyle = "#38bdf8";
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            let lastV = vPeak;
+            const decayPerPx = cap < 10 ? 99 : (vRipple / 95);
+            for (let x = 16; x < sw; x += 2) {
+              const ph = t + x * 0.032;
+              const rawV = Math.abs(Math.sin(ph)) * vPeak;
+              lastV = Math.max(rawV, lastV - decayPerPx * 2);
+              if (cap < 10) lastV = rawV;
+              const y = baseY - lastV * scaleY;
+              if (x === 16) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+
+            ctx.fillStyle = "#38bdf8"; ctx.font = "bold 12px sans-serif";
+            ctx.fillText("Filtrelenmiş DC Çıkış", 20, 22);
+            ctx.fillStyle = "#f59e0b";
+            ctx.fillText("Ham Doğrultulmuş (Kesikli)", 180, 22);
+
+            // Right: Water Tank / Capacitor Charge Gauge
+            const tx = w * 0.77, ty = 44, tw = w * 0.18, th = h - 86;
+            ctx.strokeStyle = "#475569"; ctx.lineWidth = 2;
+            ctx.strokeRect(tx, ty, tw, th);
+            const fillRatio = Math.max(0.05, Math.min(1, lastV / vPeak));
+            const fh = th * fillRatio;
+            ctx.fillStyle = "rgba(56, 189, 248, 0.35)";
+            ctx.fillRect(tx + 2, ty + th - fh, tw - 4, fh - 2);
+            ctx.fillStyle = "#f8fafc"; ctx.font = "bold 11px sans-serif"; ctx.textAlign = "center";
+            ctx.fillText("Kondansatör", tx + tw / 2, ty - 10);
+            ctx.fillText("Şarj Deposu", tx + tw / 2, ty + th + 18);
+
+            rafId = requestAnimationFrame(draw);
+          }
+          rafId = requestAnimationFrame(draw);
+          registerCleanup(() => cancelAnimationFrame(rafId));
+        }
+      },
+
+      /* 4. FREKANS FİLTRELERİ */
+      {
+        time: "06:04",
+        group: "Güç & Dönüşüm",
+        title: "Frekans Filtreleri (LPF / HPF / BPF)",
+        bullets: [
+          "Sinyalleri frekanslarına (değişim hızlarına) göre ayırır: Alçak Geçiren (LPF), Yüksek Geçiren (HPF) ve Bant Geçiren (BPF).",
+          "Kondansatör yavaş/DC sinyallere direnir, hızlı (yüksek frekanslı) sinyalleri kolayca geçirir; bobin ise tam tersi davranır.",
+          "Basit bir RC alçak geçiren filtrede yüksek frekanslı gürültüler kondansatör üzerinden toprağa aktarılır."
+        ],
+        formula: {
+          code: "fc = 1 / (2π × R × C)",
+          desc: "Kesim frekansında (fc) sinyal genliği yaklaşık %70.7'ye (-3 dB) düşer."
+        },
+        analogy: {
+          title: "Benzetme: Değişim Hızına Göre Ayıran Elek",
+          text: "İnce taneleri geçirip iri taşları tutan bir elek gibi; frekans filtresi de istenen ses/sinyal bandını geçirip diğerlerini süzer."
+        },
+        warning: {
+          title: "Dikkat / Kritik Kural",
+          text: "Filtreler kesim frekansında bıçak gibi kesmez; eğimli bir geçiş bölgesi vardır. Daha dik kesim için çok kademeli filtreler kullanılır."
+        },
+        uses: ["Hoparlör Crossover (Bas/Tiz)", "Radyo İstasyon Ayarı", "Sensör Gürültü Temizleme", "Ekolayzır"],
+        simInit(container) {
+          container.innerHTML = `
+            <div class="sim-header">
+              <div class="sim-title"><span class="live-dot"></span> Bode Eğrisi & Canlı Frekans Filtresi</div>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-sm btn-primary" data-ft="lpf">Alçak Geçiren (LPF)</button>
+              <button class="btn btn-sm" data-ft="hpf">Yüksek Geçiren (HPF)</button>
+              <button class="btn btn-sm" data-ft="bpf">Bant Geçiren (BPF)</button>
+              <button class="btn btn-sm" id="b4_mix">🎵 Karışık Sinyal (Bas + Tiz Gürültü)</button>
+            </div>
+            <div class="canvas-box"><canvas id="c4"></canvas></div>
+            <div class="controls-grid">
+              <div class="control-item">
+                <div class="control-label"><span>Giriş Frekansı (f)</span><span class="control-val" id="v4_f">400 Hz</span></div>
+                <input type="range" id="s4_f" min="50" max="2000" step="10" value="400">
+              </div>
+              <div class="control-item">
+                <div class="control-label"><span>Kesim Frekansı (fc)</span><span class="control-val" id="v4_fc">600 Hz</span></div>
+                <input type="range" id="s4_fc" min="150" max="1600" step="10" value="600">
+              </div>
+            </div>
+          `;
+          const canvas = container.querySelector("#c4");
+          let mode = "lpf", f = 400, fc = 600, mixMode = false, t = 0, rafId = 0;
+
+          container.querySelectorAll("[data-ft]").forEach(btn => {
+            btn.addEventListener("click", () => {
+              mode = btn.dataset.ft;
+              container.querySelectorAll("[data-ft]").forEach(b => b.classList.toggle("btn-primary", b === btn));
+            });
+          });
+          container.querySelector("#b4_mix").addEventListener("click", e => {
+            mixMode = !mixMode;
+            e.target.classList.toggle("btn-amber", mixMode);
+          });
+          container.querySelector("#s4_f").addEventListener("input", e => { f = parseFloat(e.target.value); container.querySelector("#v4_f").textContent = f + " Hz"; });
+          container.querySelector("#s4_fc").addEventListener("input", e => { fc = parseFloat(e.target.value); container.querySelector("#v4_fc").textContent = fc + " Hz"; });
+
+          function gainAt(freq) {
+            const r = freq / fc;
+            if (mode === "lpf") return 1 / Math.sqrt(1 + r * r);
+            if (mode === "hpf") return r / Math.sqrt(1 + r * r);
+            return 1 / Math.sqrt(1 + Math.pow((r - 1 / r) * 1.8, 2));
+          }
+
+          function draw() {
+            const { ctx, w, h } = setupCanvas(canvas, 280);
+            drawScopeGrid(ctx, w, h);
+            t += 0.05;
+
+            // Left: Bode Plot
+            const bx = 24, by = 30, bw = w * 0.42, bh = h - 60;
+            ctx.strokeStyle = "#475569"; ctx.lineWidth = 1.5;
+            ctx.strokeRect(bx, by, bw, bh);
+
+            ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            for (let i = 0; i <= bw; i += 2) {
+              const freq = 50 + (i / bw) * 1950;
+              const g = gainAt(freq);
+              const y = by + bh - g * (bh - 12) - 4;
+              if (i === 0) ctx.moveTo(bx + i, y); else ctx.lineTo(bx + i, y);
+            }
+            ctx.stroke();
+
+            // Cursor at f
+            const curX = bx + ((f - 50) / 1950) * bw;
+            const curG = gainAt(f);
+            const curY = by + bh - curG * (bh - 12) - 4;
+            ctx.fillStyle = "#f59e0b";
+            ctx.beginPath(); ctx.arc(curX, curY, 6, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#f8fafc"; ctx.font = "bold 11px sans-serif";
+            ctx.fillText(`Bode Eğrisi (Kazanç: %${Math.round(curG * 100)})`, bx, 18);
+
+            // Right: Input vs Output Waveforms
+            const ox = w * 0.50, ow = w * 0.46;
+            const yIn = h * 0.30, yOut = h * 0.74, amp = 36;
+
+            ctx.strokeStyle = "#f59e0b"; ctx.lineWidth = 2;
+            ctx.beginPath();
+            for (let i = 0; i <= ow; i += 2) {
+              const ph = t + i * 0.05;
+              const val = mixMode
+                ? (Math.sin(ph * 0.7) * 0.65 + Math.sin(ph * 4.5) * 0.35)
+                : Math.sin(ph * (f / 300));
+              const y = yIn - val * amp;
+              if (i === 0) ctx.moveTo(ox + i, y); else ctx.lineTo(ox + i, y);
+            }
+            ctx.stroke();
+
+            ctx.strokeStyle = "#10b981"; ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            const gLow = gainAt(180), gHigh = gainAt(1600);
+            for (let i = 0; i <= ow; i += 2) {
+              const ph = t + i * 0.05;
+              const val = mixMode
+                ? (Math.sin(ph * 0.7) * 0.65 * gLow + Math.sin(ph * 4.5) * 0.35 * gHigh)
+                : Math.sin(ph * (f / 300)) * curG;
+              const y = yOut - val * amp;
+              if (i === 0) ctx.moveTo(ox + i, y); else ctx.lineTo(ox + i, y);
+            }
+            ctx.stroke();
+
+            ctx.fillStyle = "#f59e0b"; ctx.fillText("Giriş Sinyali", ox, 20);
+            ctx.fillStyle = "#10b981"; ctx.fillText("Filtrelenmiş Çıkış", ox, h * 0.54);
+
+            rafId = requestAnimationFrame(draw);
+          }
+          rafId = requestAnimationFrame(draw);
+          registerCleanup(() => cancelAnimationFrame(rafId));
+        }
+      },
+
+      /* 5. DOĞRUSAL REGÜLATÖR */
+      {
+        time: "08:03",
+        group: "Güç & Dönüşüm",
+        title: "Doğrusal Regülatör (7805)",
+        bullets: [
+          "Giriş gerilimi dalgalansa bile (örn. 9V–15V arası) iç iletimini anlık ayarlayarak çıkışı tam 5.0V'ta sabit tutar.",
+          "Ucuz, basit ve çıkış gerilimi son derece temiz (düşük gürültülü) olduğu için hassas analog devrelerde sevilir.",
+          "Ancak aradaki gerilim farkını doğrudan ısıya dönüştürerek harcar; bu yüzden yüksek akımda büyük alüminyum soğutucu gerekir."
+        ],
+        formula: {
+          code: "P_ısı = (Vgiriş − Vçıkış) × I_yük",
+          desc: "Örn: 12V → 5V @ 1A'de 7W ısı kaybı olur, verimlilik yalnızca %42'dir."
+        },
+        analogy: {
+          title: "Benzetme: Musluğu Kısıp Açan El",
+          text: "Şebeke su basıncı değiştikçe bardağa hep aynı hızda su akması için musluğu sürekli kısıp açan bir el gibidir."
+        },
+        warning: {
+          title: "Dikkat / Kritik Kural (Dropout)",
+          text: "7805'in kararlı 5V verebilmesi için giriş gerilimi çıkıştan en az ~2V yüksek (minimum 7V) olmalıdır."
+        },
+        uses: ["Sensör Beslemeleri", "Ses Devreleri", "Arduino 5V Hattı", "Düşük Akımlı Referanslar"],
+        simInit(container) {
+          container.innerHTML = `
+            <div class="sim-header">
+              <div class="sim-title"><span class="live-dot"></span> 7805 Doğrusal Regülatör & Isı Simülasyonu</div>
+            </div>
+            <div class="canvas-box"><canvas id="c5"></canvas></div>
+            <div id="r5_warn" class="status-banner warn" style="display:none;"></div>
+            <div class="readout-row">
+              <div class="readout-card"><div class="readout-label">Vçıkış</div><div class="readout-num emerald" id="r5_vout">5.00 V</div></div>
+              <div class="readout-card"><div class="readout-label">Yüke Giden Güç</div><div class="readout-num" id="r5_pload">5.0 W</div></div>
+              <div class="readout-card"><div class="readout-label">Isıya Giden Kayıp</div><div class="readout-num crimson" id="r5_pheat">7.0 W</div></div>
+              <div class="readout-card"><div class="readout-label">Verimlilik</div><div class="readout-num amber" id="r5_eff">%42</div></div>
+            </div>
+            <div class="controls-grid">
+              <div class="control-item">
+                <div class="control-label"><span>Vgiriş</span><span class="control-val" id="v5_vin">12.0 V</span></div>
+                <input type="range" id="s5_vin" min="4" max="20" step="0.5" value="12">
+              </div>
+              <div class="control-item">
+                <div class="control-label"><span>Yük Akımı (I)</span><span class="control-val" id="v5_i">1.0 A</span></div>
+                <input type="range" id="s5_i" min="0.1" max="2.0" step="0.1" value="1.0">
+              </div>
+            </div>
+          `;
+          const canvas = container.querySelector("#c5");
+          let vin = 12, curr = 1.0, t = 0, rafId = 0;
+          container.querySelector("#s5_vin").addEventListener("input", e => { vin = parseFloat(e.target.value); });
+          container.querySelector("#s5_i").addEventListener("input", e => { curr = parseFloat(e.target.value); });
+
+          function draw() {
+            const { ctx, w, h } = setupCanvas(canvas, 250);
+            drawScopeGrid(ctx, w, h);
+            t += 0.05;
+
+            const dropout = vin < 7.0;
+            const vout = dropout ? Math.max(0, vin - 2.0) : 5.0;
+            const pLoad = vout * curr;
+            const pHeat = Math.max(0, (vin - vout) * curr);
+            const eff = vin > 0 ? Math.round((pLoad / (vin * curr)) * 100) : 0;
+
+            container.querySelector("#v5_vin").textContent = vin.toFixed(1) + " V";
+            container.querySelector("#v5_i").textContent = curr.toFixed(1) + " A";
+            container.querySelector("#r5_vout").textContent = vout.toFixed(2) + " V";
+            container.querySelector("#r5_vout").className = "readout-num " + (dropout ? "crimson" : "emerald");
+            container.querySelector("#r5_pload").textContent = pLoad.toFixed(1) + " W";
+            container.querySelector("#r5_pheat").textContent = pHeat.toFixed(1) + " W";
+            container.querySelector("#r5_eff").textContent = "%" + eff;
+
+            const warnEl = container.querySelector("#r5_warn");
+            if (dropout) {
+              warnEl.style.display = "flex";
+              warnEl.className = "status-banner danger";
+              warnEl.textContent = "⚠️ DROPOUT! Giriş gerilimi 7V'un altında, 7805 çıkışı 5V'ta tutamıyor!";
+            } else if (pHeat > 8) {
+              warnEl.style.display = "flex";
+              warnEl.className = "status-banner warn";
+              warnEl.textContent = "🔥 AŞIRI ISINMA! " + pHeat.toFixed(1) + "W ısı açığa çıkıyor — büyük alüminyum soğutucu şart!";
+            } else {
+              warnEl.style.display = "none";
+            }
+
+            // Draw Finned Aluminum Heatsink + TO-220 7805
+            const cx = w / 2, cy = h / 2 + 10;
+            const heatNorm = Math.min(1, pHeat / 15);
+            const rCol = Math.round(100 + heatNorm * 155);
+            const gCol = Math.round(116 + (heatNorm < 0.5 ? heatNorm * 80 : (1 - heatNorm) * 160));
+            const bCol = Math.round(139 * (1 - heatNorm));
+
+            // Heat waves
+            if (pHeat > 2.5) {
+              ctx.strokeStyle = `rgba(239, 68, 68, ${Math.min(0.7, heatNorm)})`;
+              ctx.lineWidth = 2;
+              for (let k = -2; k <= 2; k++) {
+                const wx = cx + k * 24;
+                ctx.beginPath();
+                for (let wy = 0; wy < 36; wy += 4) {
+                  const xOff = Math.sin(t * 2 + wy * 0.25 + k) * 4;
+                  if (wy === 0) ctx.moveTo(wx + xOff, cy - 55 - wy);
+                  else ctx.lineTo(wx + xOff, cy - 55 - wy);
+                }
+                ctx.stroke();
+              }
+            }
+
+            // Heatsink fins
+            ctx.fillStyle = `rgb(${rCol},${gCol},${bCol})`;
+            for (let f = -3; f <= 3; f++) {
+              ctx.fillRect(cx + f * 20 - 6, cy - 52, 12, 84);
+            }
+            ctx.fillRect(cx - 72, cy + 16, 144, 18);
+
+            // 7805 Black Package
+            ctx.fillStyle = "#0f172a";
+            ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 2;
+            ctx.fillRect(cx - 38, cy - 18, 76, 54);
+            ctx.strokeRect(cx - 38, cy - 18, 76, 54);
+            ctx.fillStyle = "#f8fafc"; ctx.font = "bold 16px ui-monospace"; ctx.textAlign = "center";
+            ctx.fillText("7805", cx, cy + 14);
+
+            // 3 Pins
+            ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 4;
+            [-20, 0, 20].forEach(dx => {
+              ctx.beginPath(); ctx.moveTo(cx + dx, cy + 36); ctx.lineTo(cx + dx, cy + 72); ctx.stroke();
+            });
+            ctx.fillStyle = "#38bdf8"; ctx.font = "bold 11px ui-monospace";
+            ctx.fillText("IN", cx - 20, cy + 88);
+            ctx.fillStyle = "#94a3b8"; ctx.fillText("GND", cx, cy + 88);
+            ctx.fillStyle = "#10b981"; ctx.fillText("OUT", cx + 20, cy + 88);
+
+            rafId = requestAnimationFrame(draw);
+          }
+          rafId = requestAnimationFrame(draw);
+          registerCleanup(() => cancelAnimationFrame(rafId));
+        }
+      },
+
+      /* 6. BUCK DÖNÜŞTÜRÜCÜ */
+      {
+        time: "09:28",
+        group: "Güç & Dönüşüm",
+        title: "Buck (Düşürücü) Dönüştürücü",
+        bullets: [
+          "Gerilimi ısıya yakmadan yüksek verimlilikle (%90+) düşürür.",
+          "Transistör anahtarı saniyede binlerce kez açılıp kapanır (PWM). Bobin akım değişimine direnir, kondansatör çıkışı düzleştirir.",
+          "Anahtar açıkken (OFF) bobindeki akım geri dönüş diyodu üzerinden yüke akmaya devam eder."
+        ],
+        formula: {
+          code: "Vçıkış ≈ D × Vgiriş   (D = Görev Döngüsü / Duty Cycle)",
+          desc: "12V girişten 5V elde etmek için Duty Cycle yaklaşık %42 ayarlanır."
+        },
+        analogy: {
+          title: "Benzetme: Ağır Volan (Çark)",
+          text: "Bobin ağır bir volan gibidir; aralıklı itmeler (PWM darbeleri) alsa bile kendi ataletiyle kesintisiz ve pürüzsüz dönmeye devam eder."
+        },
+        warning: {
+          title: "Dikkat / Kritik Kural",
+          text: "Yüksek frekanslı anahtarlama yaptığı için doğrusal regülatöre göre biraz daha fazla elektriksel gürültü üretir, ama ısı kaybı çok düşüktür."
+        },
+        uses: ["Bilgisayar Anakartları", "İşlemci Beslemesi", "Hızlı Şarj Cihazları", "Televizyonlar"],
+        simInit(container) {
+          container.innerHTML = `
+            <div class="sim-header">
+              <div class="sim-title"><span class="live-dot"></span> Buck Dönüştürücü & PWM Faz Animasyonu</div>
+            </div>
+            <div class="canvas-box"><canvas id="c6"></canvas></div>
+            <div class="readout-row">
+              <div class="readout-card"><div class="readout-label">Vçıkış (12V Giriş)</div><div class="readout-num emerald" id="r6_vout">5.04 V</div></div>
+              <div class="readout-card"><div class="readout-label">Buck Verimi</div><div class="readout-num emerald">~%92</div></div>
+              <div class="readout-card"><div class="readout-label">7805 Verimi (Kıyas)</div><div class="readout-num crimson" id="r6_lin">%42</div></div>
+            </div>
+            <div class="control-item">
+              <div class="control-label"><span>Görev Döngüsü (Duty Cycle)</span><span class="control-val" id="v6_d">%42</span></div>
+              <input type="range" id="s6_d" min="10" max="90" step="1" value="42">
+            </div>
+          `;
+          const canvas = container.querySelector("#c6");
+          let duty = 42, t = 0, rafId = 0;
+          container.querySelector("#s6_d").addEventListener("input", e => { duty = parseFloat(e.target.value); });
+
+          function draw() {
+            const { ctx, w, h } = setupCanvas(canvas, 260);
+            drawScopeGrid(ctx, w, h);
+            t = (t + 1.4) % 100;
+
+            const vout = 12 * (duty / 100);
+            const swOn = t < duty;
+            container.querySelector("#v6_d").textContent = "%" + duty;
+            container.querySelector("#r6_vout").textContent = vout.toFixed(2) + " V";
+            container.querySelector("#r6_lin").textContent = "%" + duty;
+
+            // Top: Schematic
+            const yTop = 58, yBot = 134;
+            ctx.strokeStyle = "#475569"; ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(30, yTop); ctx.lineTo(w - 30, yTop);
+            ctx.moveTo(30, yBot); ctx.lineTo(w - 30, yBot);
+            ctx.moveTo(w * 0.36, yTop); ctx.lineTo(w * 0.36, yBot);
+            ctx.stroke();
+
+            // Switch
+            ctx.fillStyle = swOn ? "#10b981" : "#ef4444";
+            ctx.fillRect(w * 0.16, yTop - 14, 54, 28);
+            ctx.fillStyle = "#0f172a"; ctx.font = "bold 11px ui-monospace"; ctx.textAlign = "center";
+            ctx.fillText(swOn ? "SW ON" : "SW OFF", w * 0.16 + 27, yTop + 4);
+
+            // Freewheeling Diode
+            drawDiode(ctx, w * 0.36, (yTop + yBot) / 2, -Math.PI / 2, !swOn);
+
+            // Inductor coils
+            ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 3;
+            const lx = w * 0.48;
+            ctx.beginPath();
+            for (let i = 0; i < 4; i++) {
+              ctx.arc(lx + i * 16, yTop, 8, Math.PI, 0);
+            }
+            ctx.stroke();
+            ctx.fillStyle = "#38bdf8"; ctx.fillText("Bobin (L)", lx + 24, yTop - 18);
+
+            // Output Cap & Load
+            ctx.fillStyle = "#1e293b"; ctx.strokeStyle = "#10b981"; ctx.lineWidth = 2;
+            ctx.fillRect(w * 0.78, yTop + 18, 48, 40); ctx.strokeRect(w * 0.78, yTop + 18, 48, 40);
+            ctx.fillStyle = "#10b981"; ctx.fillText("YÜK", w * 0.78 + 24, yTop + 42);
+
+            // Phase Label
+            ctx.fillStyle = swOn ? "#10b981" : "#f59e0b";
+            ctx.font = "bold 12px sans-serif"; ctx.textAlign = "left";
+            ctx.fillText(swOn ? "FAZ 1: Anahtar KAPALI → Kaynaktan Bobin ve Yüke Akım" : "FAZ 2: Anahtar AÇIK → Diyot Üzerinden Bobin Enerjisi Yüke", 24, 24);
+
+            // Bottom: PWM & Smoothed Output
+            const py = 225, ph = 56;
+            ctx.strokeStyle = "#f59e0b"; ctx.lineWidth = 2;
+            ctx.beginPath();
+            for (let x = 24; x < w - 24; x += 2) {
+              const cyc = ((x - 24) % 80) / 80 * 100;
+              const y = cyc < duty ? py - ph : py;
+              if (x === 24) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+
+            // Smoothed DC line
+            const dcY = py - (duty / 100) * ph;
+            ctx.strokeStyle = "#10b981"; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(24, dcY); ctx.lineTo(w - 24, dcY); ctx.stroke();
+
+            ctx.fillStyle = "#f59e0b"; ctx.font = "bold 11px sans-serif";
+            ctx.fillText("PWM Anahtarlama", 24, py - ph - 8);
+            ctx.fillStyle = "#10b981";
+            ctx.fillText(`Ortalama Çıkış: ${vout.toFixed(1)}V`, w - 165, dcY - 8);
+
+            rafId = requestAnimationFrame(draw);
+          }
+          rafId = requestAnimationFrame(draw);
+          registerCleanup(() => cancelAnimationFrame(rafId));
+        }
+      },
+
+      /* 7. BOOST DÖNÜŞTÜRÜCÜ */
+      {
+        time: "11:03",
+        group: "Güç & Dönüşüm",
+        title: "Boost (Yükseltici) Dönüştürücü",
+        bullets: [
+          "3.7V lityum pilden 5V, 9V veya 12V gibi daha yüksek gerilimler üretir.",
+          "Anahtar kapalıyken (ON) bobin manyetik alanda enerji depolar. Anahtar açılınca (OFF) manyetik alan çöker ve bobinin ürettiği gerilim pil gerilimine eklenir.",
+          "Bu yüksek gerilim diyot üzerinden çıkış kondansatörüne aktarılır."
+        ],
+        formula: {
+          code: "Vçıkış ≈ Vgiriş / (1 − D)",
+          desc: "Örn: 3.7V giriş ve %59 Duty Cycle ile yaklaşık 9V çıkış elde edilir."
+        },
+        analogy: {
+          title: "Benzetme: Salıncağı İtmek",
+          text: "Doğru zamanda yapılan küçük itmelerle salıncağı başlangıç yüksekliğinden çok daha yükseğe çıkarmak gibidir."
+        },
+        warning: {
+          title: "Enerji Korunumu Kuralı",
+          text: "Boost devresi yoktan enerji yaratmaz! Gerilim artarken akım düşer: 5V 1A çıkış için 3.7V pilden yaklaşık 1.5A çekilir."
+        },
+        uses: ["Powerbank (3.7V → 5V)", "LED El Feneri", "Kamera Flaşı", "Taşınabilir Hoparlör"],
+        simInit(container) {
+          container.innerHTML = `
+            <div class="sim-header">
+              <div class="sim-title"><span class="live-dot"></span> Boost Yükseltici & Enerji Korunumu</div>
+            </div>
+            <div class="canvas-box"><canvas id="c7"></canvas></div>
+            <div class="readout-row">
+              <div class="readout-card"><div class="readout-label">Vçıkış</div><div class="readout-num emerald" id="r7_vout">9.02 V</div></div>
+              <div class="readout-card"><div class="readout-label">Pil Akımı (1A Çıkış)</div><div class="readout-num amber" id="r7_iin">2.65 A</div></div>
+              <div class="readout-card"><div class="readout-label">Güç Dengesi</div><div class="readout-num" id="r7_p">P_in ≥ P_out</div></div>
+            </div>
+            <div class="controls-grid">
+              <div class="control-item">
+                <div class="control-label"><span>Pil Gerilimi (Vgiriş)</span><span class="control-val" id="v7_vin">3.7 V</span></div>
+                <input type="range" id="s7_vin" min="2.5" max="6.0" step="0.1" value="3.7">
+              </div>
+              <div class="control-item">
+                <div class="control-label"><span>Duty Cycle (D)</span><span class="control-val" id="v7_d">%59</span></div>
+                <input type="range" id="s7_d" min="10" max="75" step="1" value="59">
+              </div>
+            </div>
+          `;
+          const canvas = container.querySelector("#c7");
+          let vin = 3.7, duty = 59, t = 0, rafId = 0;
+          container.querySelector("#s7_vin").addEventListener("input", e => { vin = parseFloat(e.target.value); });
+          container.querySelector("#s7_d").addEventListener("input", e => { duty = parseFloat(e.target.value); });
+
+          function draw() {
+            const { ctx, w, h } = setupCanvas(canvas, 250);
+            drawScopeGrid(ctx, w, h);
+            t = (t + 1.5) % 100;
+
+            const vout = vin / (1 - duty / 100);
+            const iOut = 1.0;
+            const pOut = vout * iOut;
+            const pIn = pOut / 0.92;
+            const iIn = pIn / vin;
+            const swOn = t < duty;
+
+            container.querySelector("#v7_vin").textContent = vin.toFixed(1) + " V";
+            container.querySelector("#v7_d").textContent = "%" + duty;
+            container.querySelector("#r7_vout").textContent = vout.toFixed(2) + " V";
+            container.querySelector("#r7_iin").textContent = iIn.toFixed(2) + " A";
+            container.querySelector("#r7_p").textContent = `${pIn.toFixed(1)}W → ${pOut.toFixed(1)}W`;
+
+            const yTop = 84, yBot = 178;
+            ctx.strokeStyle = "#475569"; ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(40, yTop); ctx.lineTo(w - 40, yTop);
+            ctx.moveTo(40, yBot); ctx.lineTo(w - 40, yBot);
+            ctx.moveTo(w * 0.45, yTop); ctx.lineTo(w * 0.45, yBot);
+            ctx.stroke();
+
+            // Magnetic field rings around inductor
+            const lx = w * 0.25;
+            if (swOn) {
+              const rRing = 16 + (t / duty) * 24;
+              ctx.strokeStyle = "rgba(56, 189, 248, 0.55)";
+              ctx.lineWidth = 2;
+              ctx.beginPath(); ctx.ellipse(lx + 24, yTop, rRing + 18, rRing, 0, 0, Math.PI * 2); ctx.stroke();
+            }
+
+            // Inductor
+            ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 3;
+            ctx.beginPath();
+            for (let i = 0; i < 4; i++) ctx.arc(lx + i * 16, yTop, 8, Math.PI, 0);
+            ctx.stroke();
+
+            // Switch to GND
+            ctx.fillStyle = swOn ? "#10b981" : "#64748b";
+            ctx.fillRect(w * 0.45 - 24, yTop + 34, 48, 28);
+            ctx.fillStyle = "#0f172a"; ctx.font = "bold 11px ui-monospace"; ctx.textAlign = "center";
+            ctx.fillText(swOn ? "ON" : "OFF", w * 0.45, yTop + 52);
+
+            // Output Diode
+            drawDiode(ctx, w * 0.64, yTop, 0, !swOn);
+
+            // Load
+            ctx.fillStyle = "#1e293b"; ctx.strokeStyle = "#10b981"; ctx.lineWidth = 2;
+            ctx.fillRect(w * 0.78, yTop + 22, 64, 48); ctx.strokeRect(w * 0.78, yTop + 22, 64, 48);
+            ctx.fillStyle = "#10b981"; ctx.fillText(vout.toFixed(1) + "V", w * 0.78 + 32, yTop + 50);
+
+            ctx.fillStyle = swOn ? "#38bdf8" : "#10b981";
+            ctx.font = "bold 12px sans-serif"; ctx.textAlign = "left";
+            ctx.fillText(swOn ? "FAZ 1 (ON): Bobin Manyetik Alanda Enerji Depoluyor" : "FAZ 2 (OFF): Bobin + Pil Gerilimi Diyottan Çıkışa Aktarılıyor!", 24, 26);
+
+            // Energy balance bar
+            ctx.fillStyle = "#94a3b8"; ctx.font = "11px sans-serif";
+            ctx.fillText(`Giriş: ${vin.toFixed(1)}V × ${iIn.toFixed(2)}A = ${pIn.toFixed(1)}W  |  Çıkış: ${vout.toFixed(1)}V × 1.0A = ${pOut.toFixed(1)}W`, 24, h - 18);
+
+            rafId = requestAnimationFrame(draw);
+          }
+          rafId = requestAnimationFrame(draw);
+          registerCleanup(() => cancelAnimationFrame(rafId));
+        }
+      },
+
+      /* 8. YÜKSELTEÇ */
+      {
+        time: "12:32",
+        group: "Sinyal & Zamanlama",
+        title: "Yükselteç (Amplifikatör)",
+        bullets: [
+          "Mikrofon veya sensörden gelen birkaç milivoltluk çok zayıf sinyalleri işlenebilir seviyelere büyütür.",
+          "Yükselteç enerjiyi küçük sinyalden değil, kendi DC güç kaynağından alır; küçük sinyal yalnızca kumanda görevi görür.",
+          "Büyütme oranına Kazanç (Gain) denir."
+        ],
+        formula: {
+          code: "Vçıkış = Kazanç × Vgiriş",
+          desc: "Çıkış hiçbir zaman besleme gerilimi sınırlarını (±V_besleme) aşamaz."
+        },
+        analogy: {
+          title: "Benzetme: Hidrolik Direksiyon / Büyük Su Vanası",
+          text: "Küçük bir parmak hareketiyle dev bir su vanasını açmak veya direksiyonu kolayca çevirmek gibidir."
+        },
+        warning: {
+          title: "Dikkat: Kırpılma (Clipping / Distorsiyon)",
+          text: "Kazanç çok açılırsa çıkış dalgası besleme sınırına çarpar ve tepeleri düzleşerek kesilir; seste cızırtı ve bozulma oluşur."
+        },
+        uses: ["Ses Sistemleri", "Mikrofon Ön Yükselteci", "Sensör Okuma", "Radyo Alıcıları"],
+        simInit(container) {
+          container.innerHTML = `
+            <div class="sim-header">
+              <div class="sim-title"><span class="live-dot"></span> Yükselteç & Kırpılma (Distorsiyon) Osiloskobu</div>
+            </div>
+            <div class="canvas-box"><canvas id="c8"></canvas></div>
+            <div id="r8_clip" class="status-banner danger" style="display:none;">
+              🚨 KIRPILMA / DİSTORSİYON! Çıkış sinyali besleme gerilimi sınırını aştı, tepeler kesiliyor!
+            </div>
+            <div class="controls-grid">
+              <div class="control-item">
+                <div class="control-label"><span>Giriş Sinyali</span><span class="control-val" id="v8_in">0.8 V</span></div>
+                <input type="range" id="s8_in" min="0.1" max="2.0" step="0.1" value="0.8">
+              </div>
+              <div class="control-item">
+                <div class="control-label"><span>Kazanç (Gain)</span><span class="control-val" id="v8_g">10x</span></div>
+                <input type="range" id="s8_g" min="1" max="20" step="1" value="10">
+              </div>
+              <div class="control-item">
+                <div class="control-label"><span>Besleme Gerilimi</span><span class="control-val" id="v8_sup">±10 V</span></div>
+                <input type="range" id="s8_sup" min="5" max="15" step="1" value="10">
+              </div>
+            </div>
+          `;
+          const canvas = container.querySelector("#c8");
+          let vin = 0.8, gain = 10, sup = 10, t = 0, rafId = 0;
+          container.querySelector("#s8_in").addEventListener("input", e => { vin = parseFloat(e.target.value); });
+          container.querySelector("#s8_g").addEventListener("input", e => { gain = parseFloat(e.target.value); });
+          container.querySelector("#s8_sup").addEventListener("input", e => { sup = parseFloat(e.target.value); });
+
+          function draw() {
+            const { ctx, w, h } = setupCanvas(canvas, 260);
+            drawScopeGrid(ctx, w, h);
+            t += 0.05;
+
+            container.querySelector("#v8_in").textContent = vin.toFixed(1) + " V";
+            container.querySelector("#v8_g").textContent = gain + "x";
+            container.querySelector("#v8_sup").textContent = "±" + sup + " V";
+
+            const clipping = (vin * gain) > sup;
+            container.querySelector("#r8_clip").style.display = clipping ? "flex" : "none";
+
+            const midY = h / 2, scaleY = (h / 2 - 22) / 16;
+
+            // Supply rails
+            ctx.save();
+            ctx.setLineDash([6, 6]);
+            ctx.strokeStyle = "#ef4444"; ctx.lineWidth = 1.5;
+            const rTop = midY - sup * scaleY, rBot = midY + sup * scaleY;
+            ctx.beginPath(); ctx.moveTo(0, rTop); ctx.lineTo(w, rTop); ctx.moveTo(0, rBot); ctx.lineTo(w, rBot); ctx.stroke();
+            ctx.restore();
+
+            // Input wave (amber)
+            ctx.strokeStyle = "#f59e0b"; ctx.lineWidth = 2;
+            ctx.beginPath();
+            for (let x = 0; x < w; x += 2) {
+              const v = Math.sin(t + x * 0.035) * vin;
+              const y = midY - v * scaleY;
+              if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+
+            // Output wave (cyan or red when clipped)
+            ctx.lineWidth = 3;
+            for (let x = 2; x < w; x += 2) {
+              const raw1 = Math.sin(t + (x - 2) * 0.035) * vin * gain;
+              const raw2 = Math.sin(t + x * 0.035) * vin * gain;
+              const isClip = Math.abs(raw2) > sup;
+              const v1 = Math.max(-sup, Math.min(sup, raw1));
+              const v2 = Math.max(-sup, Math.min(sup, raw2));
+              ctx.strokeStyle = isClip ? "#ef4444" : "#38bdf8";
+              ctx.beginPath();
+              ctx.moveTo(x - 2, midY - v1 * scaleY);
+              ctx.lineTo(x, midY - v2 * scaleY);
+              ctx.stroke();
+            }
+
+            ctx.fillStyle = "#f59e0b"; ctx.font = "bold 11px sans-serif";
+            ctx.fillText("Giriş Sinyali", 12, 18);
+            ctx.fillStyle = "#38bdf8"; ctx.fillText("Yükseltilmiş Çıkış", 110, 18);
+            ctx.fillStyle = "#ef4444"; ctx.fillText(`Besleme Sınırı (±${sup}V)`, w - 140, rTop - 6);
+
+            rafId = requestAnimationFrame(draw);
+          }
+          rafId = requestAnimationFrame(draw);
+          registerCleanup(() => cancelAnimationFrame(rafId));
+        }
+      },
+
+      /* 9. KARŞILAŞTIRICI */
+      {
+        time: "14:02",
+        group: "Sinyal & Zamanlama",
+        title: "Karşılaştırıcı (Komparatör) & Histerezis",
+        bullets: [
+          "İki gerilimi (sensör ve referans) kıyaslayarak analog değişimi tek bir dijital karara (0 veya 1) dönüştürür.",
+          "Örneğin sıcaklık 50°C'yi geçtiğinde soğutma fanını otomatik olarak çalıştırır.",
+          "Sensör gürültüsü varsa eşik civarında fan saniyede defalarca açılıp kapanır (titreme). Bunu önlemek için Histerezis (örn. 50°C'de aç, 47°C'de kapa) kullanılır."
+        ],
+        analogy: {
+          title: "Benzetme: Elektronik Kapı Görevlisi",
+          text: "Belirlenen eşiği geçenlere 'GİR (1)', altında kalanlara 'DUR (0)' diyen kesin kararlı bir kapı görevlisi gibidir."
+        },
+        warning: {
+          title: "Kritik Teknik: Histerezis",
+          text: "Histerezis olmadan röle veya fan eşik noktasında sürekli tıkırdar ve hızla bozulur. Ev termostatlarının hepsi histerezisle çalışır."
+        },
+        uses: ["Otomatik Soğutma Fanı", "Ev Termostatı", "Pil Düşük Uyarısı", "Aşırı Akım Algılama"],
+        simInit(container) {
+          container.innerHTML = `
+            <div class="sim-header">
+              <div class="sim-title"><span class="live-dot"></span> Sıcaklık Fanı & Histerezis Laboratuvarı</div>
+            </div>
+            <div class="canvas-box"><canvas id="c9"></canvas></div>
+            <div class="btn-row">
+              <button class="btn btn-sm btn-amber" id="b9_noise">〰️ Sinyal Gürültüsü (±2°C): AÇIK</button>
+              <button class="btn btn-sm btn-emerald" id="b9_hyst">🛡️ Histerezis (50°C/47°C): AÇIK</button>
+            </div>
+            <div class="control-item">
+              <div class="control-label"><span>Ortam Sıcaklığı (49.5°C'de deneyin!)</span><span class="control-val" id="v9_t">49.5 °C</span></div>
+              <input type="range" id="s9_t" min="20" max="80" step="0.5" value="49.5">
+            </div>
+          `;
+          const canvas = container.querySelector("#c9");
+          let baseTemp = 49.5, noiseOn = true, hystOn = true, fanOn = false, fanAng = 0, rafId = 0;
+          const histTemp = [], histOut = [];
+
+          container.querySelector("#s9_t").addEventListener("input", e => {
+            baseTemp = parseFloat(e.target.value);
+            container.querySelector("#v9_t").textContent = baseTemp.toFixed(1) + " °C";
+          });
+          container.querySelector("#b9_noise").addEventListener("click", e => {
+            noiseOn = !noiseOn;
+            e.target.textContent = "〰️ Sinyal Gürültüsü (±2°C): " + (noiseOn ? "AÇIK" : "KAPALI");
+            e.target.classList.toggle("btn-amber", noiseOn);
+          });
+          container.querySelector("#b9_hyst").addEventListener("click", e => {
+            hystOn = !hystOn;
+            e.target.textContent = "🛡️ Histerezis (50°C/47°C): " + (hystOn ? "AÇIK" : "KAPALI");
+            e.target.classList.toggle("btn-emerald", hystOn);
+          });
+
+          function draw() {
+            const { ctx, w, h } = setupCanvas(canvas, 250);
+            drawScopeGrid(ctx, w, h);
+
+            const curTemp = baseTemp + (noiseOn ? (Math.random() - 0.5) * 4.2 : 0);
+            if (hystOn) {
+              if (curTemp >= 50) fanOn = true;
+              else if (curTemp <= 47) fanOn = false;
+            } else {
+              fanOn = curTemp >= 50;
+            }
+
+            histTemp.push(curTemp); histOut.push(fanOn ? 1 : 0);
+            if (histTemp.length > 160) { histTemp.shift(); histOut.shift(); }
+
+            // Left: Scrolling chart
+            const cw = w * 0.68;
+            const y50 = h - ((50 - 20) / 60) * (h - 40) - 20;
+            const y47 = h - ((47 - 20) / 60) * (h - 40) - 20;
+
+            ctx.strokeStyle = "rgba(239, 68, 68, 0.5)"; ctx.setLineDash([4, 4]);
+            ctx.beginPath(); ctx.moveTo(10, y50); ctx.lineTo(cw, y50); ctx.stroke();
+            if (hystOn) {
+              ctx.strokeStyle = "rgba(56, 189, 248, 0.5)";
+              ctx.beginPath(); ctx.moveTo(10, y47); ctx.lineTo(cw, y47); ctx.stroke();
+            }
+            ctx.setLineDash([]);
+
+            // Temp line
+            ctx.strokeStyle = "#f59e0b"; ctx.lineWidth = 2;
+            ctx.beginPath();
+            histTemp.forEach((v, i) => {
+              const x = 10 + (i / 160) * (cw - 10);
+              const y = h - ((v - 20) / 60) * (h - 40) - 20;
+              if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            });
+            ctx.stroke();
+
+            // Output digital trace at bottom
+            ctx.strokeStyle = "#10b981"; ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            histOut.forEach((v, i) => {
+              const x = 10 + (i / 160) * (cw - 10);
+              const y = v ? h - 42 : h - 14;
+              if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            });
+            ctx.stroke();
+
+            ctx.fillStyle = "#f59e0b"; ctx.font = "bold 11px sans-serif";
+            ctx.fillText(`Sensör: ${curTemp.toFixed(1)}°C`, 14, 18);
+            ctx.fillStyle = "#10b981";
+            ctx.fillText("Çıkış (Fan 0/1)", 14, h - 48);
+
+            // Right: Spinning Fan
+            const fx = w * 0.84, fy = h / 2;
+            if (fanOn) fanAng += 0.28;
+            ctx.save();
+            ctx.translate(fx, fy);
+            ctx.strokeStyle = fanOn ? "#10b981" : "#475569"; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.arc(0, 0, 48, 0, Math.PI * 2); ctx.stroke();
+            ctx.rotate(fanAng);
+            ctx.fillStyle = fanOn ? "#38bdf8" : "#64748b";
+            for (let b = 0; b < 4; b++) {
+              ctx.rotate(Math.PI / 2);
+              ctx.beginPath(); ctx.ellipse(20, 0, 18, 8, 0, 0, Math.PI * 2); ctx.fill();
+            }
+            ctx.restore();
+            ctx.fillStyle = fanOn ? "#10b981" : "#94a3b8";
+            ctx.font = "bold 13px sans-serif"; ctx.textAlign = "center";
+            ctx.fillText(fanOn ? "FAN ÇALIŞIYOR" : "FAN DURDU", fx, fy + 68);
+
+            rafId = requestAnimationFrame(draw);
+          }
+          rafId = requestAnimationFrame(draw);
+          registerCleanup(() => cancelAnimationFrame(rafId));
+        }
+      },
+
+      /* 10. OSİLATÖR */
+      {
+        time: "15:27",
+        group: "Sinyal & Zamanlama",
+        title: "Osilatör (Saat Sinyali Üretici)",
+        bullets: [
+          "Dışarıdan bir sinyal beklemeden kendi kendine sürekli tekrarlayan dalga (kare veya sinüs) üretir.",
+          "Dijital devrelere ve işlemcilere çalışma ritmi (Clock) verir. 3 GHz işlemci saniyede 3 milyar saat darbesi alır.",
+          "Basit RC gevşeme osilatörleri şarj → tetikle → deşarj döngüsüyle çalışır; yüksek hassasiyet için Kuvars Kristali kullanılır."
+        ],
+        formula: {
+          code: "32.768 Hz = 2¹⁵ Hz  (Dijital Kol Saatleri)",
+          desc: "Kuvars kristali 15 kez ikiye bölünerek tam 1 saniyelik hassas darbe üretir."
+        },
+        analogy: {
+          title: "Benzetme: Müzisyenler İçin Metronom",
+          text: "Orkestradaki tüm çalgıların aynı anda uyumlu çalmasını sağlayan metronom gibi, işlemcideki milyarlarca transistöre ritim verir."
+        },
+        warning: {
+          title: "Dikkat / Kritik Kural",
+          text: "Saat sinyali (Clock) durursa dijital sistemler donar; mikrodenetleyici hiçbir komutu işleyemez."
+        },
+        uses: ["İşlemci Saat Sinyali", "Kol Saatleri (32.768 Hz)", "Radyo Vericileri", "Ses Sentezleyici"],
+        simInit(container) {
+          container.innerHTML = `
+            <div class="sim-header">
+              <div class="sim-title"><span class="live-dot"></span> RC Osilatör & Saat Metronomu</div>
+            </div>
+            <div class="canvas-box"><canvas id="c10"></canvas></div>
+            <div class="btn-row">
+              <button class="btn btn-sm btn-primary" id="b10_slow">🐢 Yavaş Eğitim Hızı</button>
+              <button class="btn btn-sm" id="b10_fast">⚡ Hızlı Saat</button>
+              <button class="btn btn-sm" id="b10_qtz">💎 32.768 Hz Kuvars Bilgisi</button>
+            </div>
+            <div id="r10_info" class="status-banner info" style="display:none;">
+              💎 Kuvars kristali mekanik titreşimle saniyede 32.768 kez salınır; sıcaklık değişiminden neredeyse hiç etkilenmez!
+            </div>
+            <div class="control-item">
+              <div class="control-label"><span>Osilatör Frekansı (RC Hızı)</span><span class="control-val" id="v10_f">1.5 Hz</span></div>
+              <input type="range" id="s10_f" min="0.4" max="6.0" step="0.2" value="1.5">
+            </div>
+          `;
+          const canvas = container.querySelector("#c10");
+          let freq = 1.5, capV = 0.35, charging = true, rafId = 0;
+          const histC = [], histClk = [];
+
+          const sF = container.querySelector("#s10_f");
+          sF.addEventListener("input", () => { freq = parseFloat(sF.value); container.querySelector("#v10_f").textContent = freq.toFixed(1) + " Hz"; });
+          container.querySelector("#b10_slow").addEventListener("click", () => { freq = 0.8; sF.value = 0.8; container.querySelector("#v10_f").textContent = "0.8 Hz"; });
+          container.querySelector("#b10_fast").addEventListener("click", () => { freq = 4.6; sF.value = 4.6; container.querySelector("#v10_f").textContent = "4.6 Hz"; });
+          container.querySelector("#b10_qtz").addEventListener("click", () => {
+            const el = container.querySelector("#r10_info");
+            el.style.display = el.style.display === "none" ? "flex" : "none";
+          });
+
+          function draw() {
+            const { ctx, w, h } = setupCanvas(canvas, 250);
+            drawScopeGrid(ctx, w, h);
+
+            const step = 0.008 * freq;
+            if (charging) {
+              capV += step;
+              if (capV >= 0.72) charging = false;
+            } else {
+              capV -= step;
+              if (capV <= 0.28) charging = true;
+            }
+            const clk = charging ? 1 : 0;
+            histC.push(capV); histClk.push(clk);
+            if (histC.length > 180) { histC.shift(); histClk.shift(); }
+
+            const cw = w * 0.76;
+            // Capacitor curve (top)
+            ctx.strokeStyle = "#f59e0b"; ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            histC.forEach((v, i) => {
+              const x = 14 + (i / 180) * (cw - 20);
+              const y = 115 - v * 90;
+              if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            });
+            ctx.stroke();
+
+            // Clock square wave (bottom)
+            ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2.8;
+            ctx.beginPath();
+            histClk.forEach((v, i) => {
+              const x = 14 + (i / 180) * (cw - 20);
+              const y = v ? 155 : 215;
+              if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            });
+            ctx.stroke();
+
+            ctx.fillStyle = "#f59e0b"; ctx.font = "bold 11px sans-serif";
+            ctx.fillText("Kondansatör Şarj / Deşarj", 14, 20);
+            ctx.fillStyle = "#38bdf8";
+            ctx.fillText("Saat Çıkışı (Kare Dalga Clock)", 14, 144);
+
+            // Right: Metronome LED
+            const lx = w * 0.88, ly = h / 2;
+            ctx.fillStyle = clk ? "rgba(56, 189, 248, 0.3)" : "rgba(100,116,139,0.1)";
+            ctx.beginPath(); ctx.arc(lx, ly, 34, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = clk ? "#38bdf8" : "#334155";
+            ctx.beginPath(); ctx.arc(lx, ly, 16, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#f8fafc"; ctx.textAlign = "center"; ctx.font = "bold 12px ui-monospace";
+            ctx.fillText(clk ? "1 (HIGH)" : "0 (LOW)", lx, ly + 52);
+
+            rafId = requestAnimationFrame(draw);
+          }
+          rafId = requestAnimationFrame(draw);
+          registerCleanup(() => cancelAnimationFrame(rafId));
+        }
+      },
+
+      /* 11. 555 ZAMANLAYICI */
+      {
+        time: "16:57",
+        group: "Sinyal & Zamanlama",
+        title: "555 Zamanlayıcı Entegresi",
+        bullets: [
+          "1971 yılında tasarlanan ve hâlâ dünyanın en çok üretilen efsanevi zamanlayıcı entegresidir.",
+          "İçinde iki karşılaştırıcı ve bir flip-flop bulunur; dışarıdan bağlanan direnç (R) ve kondansatörün (C) şarj süresiyle zaman aralığı belirler.",
+          "Tek Darbe (Monostable) modunda apartman merdiven otomatiği, Sürekli (Astable) modunda ise LED flaşör olarak çalışır."
+        ],
+        formula: {
+          code: "T ≈ 1.1 × R × C   (100 kΩ × 10 µF ≈ 1.1 saniye)",
+          desc: "R veya C büyüdükçe zamanlama süresi doğru orantılı olarak uzar."
+        },
+        analogy: {
+          title: "Benzetme: Muslukla Kova Doldurmak",
+          text: "Kova ne kadar büyükse (C) veya musluk ne kadar kısıksa (R), kovanın dolup taşma süresi (T) o kadar uzar."
+        },
+        warning: {
+          title: "Dikkat / Kritik Kural",
+          text: "555 çıkışı kondansatör besleme geriliminin tam 2/3'üne ulaştığında durum değiştirir."
+        },
+        uses: ["Apartman Merdiven Otomatiği", "LED Flaşör", "Ses / Siren Üreteci", "PWM Motor Kontrolü"],
+        simInit(container) {
+          container.innerHTML = `
+            <div class="sim-header">
+              <div class="sim-title"><span class="live-dot"></span> 555 Zamanlayıcı Laboratuvarı</div>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-sm btn-primary" id="b11_mono">🏢 Tek Darbe (Merdiven Otomatiği)</button>
+              <button class="btn btn-sm" id="b11_ast">💡 Sürekli (LED Flaşör)</button>
+              <button class="btn btn-sm btn-emerald" id="b11_trig">🔘 Butona Bas (Tetikle)</button>
+            </div>
+            <div class="canvas-box"><canvas id="c11"></canvas></div>
+            <div class="readout-row">
+              <div class="readout-card"><div class="readout-label">Hesaplanan Süre (T)</div><div class="readout-num" id="r11_t">1.10 sn</div></div>
+              <div class="readout-card"><div class="readout-label">Çıkış Durumu</div><div class="readout-num emerald" id="r11_out">BEKLİYOR</div></div>
+            </div>
+            <div class="controls-grid">
+              <div class="control-item">
+                <div class="control-label"><span>Direnç (R - Musluk)</span><span class="control-val" id="v11_r">100 kΩ</span></div>
+                <input type="range" id="s11_r" min="20" max="300" step="10" value="100">
+              </div>
+              <div class="control-item">
+                <div class="control-label"><span>Kondansatör (C - Kova)</span><span class="control-val" id="v11_c">10 µF</span></div>
+                <input type="range" id="s11_c" min="5" max="50" step="5" value="10">
+              </div>
+            </div>
+          `;
+          const canvas = container.querySelector("#c11");
+          let mode = "mono", R = 100, C = 10, active = false, level = 0, rafId = 0;
+
+          const bMono = container.querySelector("#b11_mono");
+          const bAst = container.querySelector("#b11_ast");
+          const bTrig = container.querySelector("#b11_trig");
+
+          bMono.addEventListener("click", () => { mode = "mono"; bMono.classList.add("btn-primary"); bAst.classList.remove("btn-primary"); bTrig.style.display = "inline-flex"; active = false; level = 0; });
+          bAst.addEventListener("click", () => { mode = "ast"; bAst.classList.add("btn-primary"); bMono.classList.remove("btn-primary"); bTrig.style.display = "none"; active = true; });
+          bTrig.addEventListener("click", () => { active = true; level = 0; });
+
+          container.querySelector("#s11_r").addEventListener("input", e => { R = parseFloat(e.target.value); });
+          container.querySelector("#s11_c").addEventListener("input", e => { C = parseFloat(e.target.value); });
+
+          function draw() {
+            const { ctx, w, h } = setupCanvas(canvas, 230);
+            drawScopeGrid(ctx, w, h);
+
+            const T = 1.1 * (R * 1e3) * (C * 1e-6);
+            container.querySelector("#v11_r").textContent = R + " kΩ";
+            container.querySelector("#v11_c").textContent = C + " µF";
+            container.querySelector("#r11_t").textContent = T.toFixed(2) + " sn";
+
+            const dt = 1 / 60;
+            if (mode === "mono") {
+              if (active) {
+                level += dt / T;
+                if (level >= 1) { level = 0; active = false; }
+              }
+            } else {
+              level += dt / (T * 0.7);
+              if (level >= 1) { level = 0; active = !active; }
+            }
+
+            const outEl = container.querySelector("#r11_out");
+            outEl.textContent = active ? "LAMBA AÇIK (HIGH)" : "KAPALI (LOW)";
+            outEl.className = "readout-num " + (active ? "emerald" : "amber");
+
+            // Bucket / Capacitor Charge Bar
+            const bx = 50, by = 40, bw = 110, bh = 150;
+            ctx.strokeStyle = "#475569"; ctx.lineWidth = 2;
+            ctx.strokeRect(bx, by, bw, bh);
+            const fillH = bh * Math.min(1, level);
+            ctx.fillStyle = "rgba(56, 189, 248, 0.45)";
+            ctx.fillRect(bx + 2, by + bh - fillH, bw - 4, fillH);
+            ctx.strokeStyle = "#f59e0b"; ctx.setLineDash([4, 4]);
+            ctx.beginPath(); ctx.moveTo(bx - 10, by + 4); ctx.lineTo(bx + bw + 10, by + 4); ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.fillStyle = "#f8fafc"; ctx.font = "bold 11px sans-serif"; ctx.textAlign = "center";
+            ctx.fillText("2/3 Vcc Eşiği", bx + bw / 2, by - 10);
+            ctx.fillText("Kova / Kondansatör", bx + bw / 2, by + bh + 20);
+
+            // Lamp visual on right
+            const lx = w * 0.68, ly = h / 2;
+            ctx.fillStyle = active ? "rgba(250, 204, 21, 0.3)" : "rgba(100,116,139,0.1)";
+            ctx.beginPath(); ctx.arc(lx, ly, 48, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = active ? "#facc15" : "#334155";
+            ctx.beginPath(); ctx.arc(lx, ly, 24, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#f8fafc"; ctx.font = "bold 13px sans-serif";
+            ctx.fillText(active ? "💡 ÇIKIŞ AKTİF" : "🌑 ÇIKIŞ KAPALI", lx, ly + 68);
+
+            rafId = requestAnimationFrame(draw);
+          }
+          rafId = requestAnimationFrame(draw);
+          registerCleanup(() => cancelAnimationFrame(rafId));
+        }
+      },
+
+      /* 12. ANAHTAR OLARAK TRANSİSTÖR */
+      {
+        time: "18:24",
+        group: "Kontrol & Mantık",
+        title: "Anahtar Olarak Transistör (MOSFET)",
+        bullets: [
+          "Mikrodenetleyici pinleri yalnızca birkaç miliamper verir; motor, röle veya güçlü lambaları doğrudan süremez.",
+          "Transistör / MOSFET küçük bir Gate sinyaliyle büyük Drain–Source akımını açıp kapatan elektronik bir butondur.",
+          "Bobinli yükler (motor/röle) aniden kapatıldığında ters yönde çok yüksek voltaj darbesi (indüktif pik) oluşturur."
+        ],
+        analogy: {
+          title: "Benzetme: Elektronik Röle / Buton",
+          text: "Parmak ucuyla dokunulan minik bir düğmenin dev bir fabrika motorunun şalterini açıp kapatması gibidir."
+        },
+        warning: {
+          title: "Hayati Kural: Geri Dönüş (Flyback) Diyodu",
+          text: "Bobinli yüklere mutlaka ters paralel bir Flyback diyodu bağlanmalıdır; aksi halde oluşan yüksek voltaj piki MOSFET'i anında yakar!"
+        },
+        uses: ["Motor Sürme", "Röle Kontrolü", "Güçlü LED Şeritler", "Isıtıcı Kontrolü"],
+        simInit(container) {
+          container.innerHTML = `
+            <div class="sim-header">
+              <div class="sim-title"><span class="live-dot"></span> MOSFET Anahtarlama & Flyback Diyot Testi</div>
+            </div>
+            <div class="canvas-box"><canvas id="c12"></canvas></div>
+            <div id="r12_msg" class="status-banner info">
+              ℹ️ Motoru AÇIP sonra KAPATARAK Flyback diyodunun önemini canlı görün!
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-primary" id="b12_sw">⚡ Çıkışı AÇ (Motoru Çalıştır)</button>
+              <button class="btn btn-emerald" id="b12_dio">🛡️ Geri Dönüş (Flyback) Diyodu: TAKILI</button>
+            </div>
+          `;
+          const canvas = container.querySelector("#c12");
+          let swOn = false, diodeOn = true, spike = 0, motorAng = 0, rafId = 0;
+
+          const bSw = container.querySelector("#b12_sw");
+          const bDio = container.querySelector("#b12_dio");
+          const msg = container.querySelector("#r12_msg");
+
+          bSw.addEventListener("click", () => {
+            if (swOn) {
+              swOn = false;
+              bSw.textContent = "⚡ Çıkışı AÇ (Motoru Çalıştır)";
+              bSw.classList.remove("btn-amber");
+              if (!diodeOn) {
+                spike = 1.0;
+                msg.className = "status-banner danger";
+                msg.textContent = "💥 İNDÜKTİF PİK (+180V)! Flyback diyodu olmadığı için MOSFET yanabilir!";
+              } else {
+                msg.className = "status-banner ok";
+                msg.textContent = "✅ GÜVENLİ KAPATMA! Bobin enerjisi Flyback diyodu üzerinden güvenle sönümlendi.";
+              }
+            } else {
+              swOn = true;
+              bSw.textContent = "⏹️ Çıkışı KAPAT (İndüktif Piki Gör)";
+              bSw.classList.add("btn-amber");
+              msg.className = "status-banner info";
+              msg.textContent = "🔄 MCU (3.3V, 1mA) → MOSFET İletimde → 12V Motor Dönüyor!";
+            }
+          });
+
+          bDio.addEventListener("click", () => {
+            diodeOn = !diodeOn;
+            bDio.textContent = "🛡️ Geri Dönüş (Flyback) Diyodu: " + (diodeOn ? "TAKILI" : "SÖKÜLÜ (TEHLİKELİ)");
+            bDio.classList.toggle("btn-emerald", diodeOn);
+            bDio.classList.toggle("btn-crimson", !diodeOn);
+          });
+
+          function draw() {
+            const { ctx, w, h } = setupCanvas(canvas, 250);
+            drawScopeGrid(ctx, w, h);
+
+            if (swOn) motorAng += 0.22;
+            if (spike > 0) spike = Math.max(0, spike - 0.025);
+
+            // MCU Box
+            ctx.fillStyle = "#1e293b"; ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2;
+            ctx.fillRect(26, 130, 96, 60); ctx.strokeRect(26, 130, 96, 60);
+            ctx.fillStyle = "#f8fafc"; ctx.font = "bold 12px ui-monospace"; ctx.textAlign = "center";
+            ctx.fillText("MCU", 74, 156);
+            ctx.fillStyle = "#94a3b8"; ctx.font = "11px ui-monospace";
+            ctx.fillText("3.3V / 1mA", 74, 174);
+
+            // Gate wire
+            ctx.strokeStyle = swOn ? "#10b981" : "#64748b"; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(122, 160); ctx.lineTo(w * 0.45, 160); ctx.stroke();
+
+            // MOSFET Box
+            const mx = w * 0.45;
+            ctx.fillStyle = spike > 0.2 ? "#7f1d1d" : "#0f172a";
+            ctx.strokeStyle = spike > 0.2 ? "#ef4444" : (swOn ? "#10b981" : "#64748b");
+            ctx.fillRect(mx, 132, 84, 56); ctx.strokeRect(mx, 132, 84, 56);
+            ctx.fillStyle = "#f8fafc"; ctx.font = "bold 12px ui-monospace";
+            ctx.fillText("MOSFET", mx + 42, 164);
+
+            // Motor (12V)
+            const motX = mx + 42, motY = 66;
+            ctx.strokeStyle = swOn ? "#38bdf8" : "#475569"; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(motX, 18); ctx.lineTo(motX, 132); ctx.stroke();
+
+            ctx.save();
+            ctx.translate(motX, motY);
+            ctx.fillStyle = "#1e293b"; ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.arc(0, 0, 28, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.rotate(motorAng);
+            ctx.strokeStyle = "#f59e0b"; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(-18, 0); ctx.lineTo(18, 0); ctx.moveTo(0, -18); ctx.lineTo(0, 18); ctx.stroke();
+            ctx.restore();
+
+            // Flyback Diode parallel to Motor
+            if (diodeOn) {
+              ctx.strokeStyle = "#10b981"; ctx.lineWidth = 2;
+              ctx.beginPath();
+              ctx.moveTo(motX, 26); ctx.lineTo(motX + 68, 26);
+              ctx.lineTo(motX + 68, 106); ctx.lineTo(motX, 106);
+              ctx.stroke();
+              drawDiode(ctx, motX + 68, 66, -Math.PI / 2, !swOn);
+              ctx.fillStyle = "#10b981"; ctx.font = "bold 11px sans-serif";
+              ctx.fillText("Flyback", motX + 104, 70);
+            }
+
+            // Spike spark animation
+            if (spike > 0.05) {
+              ctx.fillStyle = `rgba(239, 68, 68, ${spike})`;
+              ctx.font = "bold 20px ui-monospace";
+              ctx.fillText("⚡ +180V PİK!", mx + 42, 122);
+            }
+
+            rafId = requestAnimationFrame(draw);
+          }
+          rafId = requestAnimationFrame(draw);
+          registerCleanup(() => cancelAnimationFrame(rafId));
+        }
+      },
+
+      /* 13. H KÖPRÜSÜ */
+      {
+        time: "19:45",
+        group: "Kontrol & Mantık",
+        title: "H Köprüsü (Motor Yön Kontrolü)",
+        bullets: [
+          "DC motorun yönünü kabloları sökmeden tersine çeviren, H harfi biçiminde 4 anahtarlı (S1, S2, S3, S4) devredir.",
+          "Çapraz anahtarlar (S1+S4 ileri, S2+S3 geri) kapatıldığında motordan geçen akımın yönü tersine döner.",
+          "Anahtarlara PWM uygulanarak motorun dönüş hızı da hassas biçimde ayarlanabilir."
+        ],
+        warning: {
+          title: "ALTIN KURAL: Kısa Devre Tehlikesi!",
+          text: "Aynı koldaki iki anahtar (S1+S2 veya S3+S4) ASLA aynı anda açılmamalıdır; doğrudan güç kaynağını kısa devre eder! Bu yüzden ölü zaman (dead-time) bırakılır."
+        },
+        analogy: {
+          title: "Benzetme: Akım Yönü Değiştiren Kavşak",
+          text: "Ortadaki tek köprüden (motor) trafiği bazen soldan sağa, bazen sağdan sola aktaran 4 kapılı akıllı kavşak gibidir."
+        },
+        uses: ["Robot Tekerlekleri", "RC Arabalar", "Otomatik Kapılar", "CNC & Otomasyon"],
+        simInit(container) {
+          container.innerHTML = `
+            <div class="sim-header">
+              <div class="sim-title"><span class="live-dot"></span> İnteraktif H Köprüsü & Motor Kontrolü</div>
+            </div>
+            <div class="canvas-box"><canvas id="c13"></canvas></div>
+            <div id="r13_short" class="status-banner danger" style="display:none;">
+              💥 KISA DEVRE TEHLİKESİ! Aynı koldaki iki anahtar (S1+S2 veya S3+S4) aynı anda kapalı!
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-sm btn-emerald" id="b13_fwd">▶ İleri (S1+S4)</button>
+              <button class="btn btn-sm btn-primary" id="b13_rev">◀ Geri (S2+S3)</button>
+              <button class="btn btn-sm btn-amber" id="b13_brk">🛑 Fren (S2+S4)</button>
+              <button class="btn btn-sm" id="b13_stp">⏹ Dur</button>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-sm" id="b13_s1">S1: AÇIK</button>
+              <button class="btn btn-sm" id="b13_s2">S2: AÇIK</button>
+              <button class="btn btn-sm" id="b13_s3">S3: AÇIK</button>
+              <button class="btn btn-sm" id="b13_s4">S4: AÇIK</button>
+            </div>
+            <div class="control-item">
+              <div class="control-label"><span>PWM Hız Kontrolü</span><span class="control-val" id="v13_pwm">%75</span></div>
+              <input type="range" id="s13_pwm" min="0" max="100" step="5" value="75">
+            </div>
+          `;
+          const canvas = container.querySelector("#c13");
+          let s = { 1: true, 2: false, 3: false, 4: true };
+          let pwm = 75, ang = 0, rafId = 0;
+
+          function syncBtns() {
+            [1, 2, 3, 4].forEach(k => {
+              const b = container.querySelector("#b13_s" + k);
+              b.textContent = `S${k}: ${s[k] ? "KAPALI (ON)" : "AÇIK"}`;
+              b.classList.toggle("btn-active", s[k]);
+            });
+          }
+
+          container.querySelector("#b13_fwd").addEventListener("click", () => { s = { 1: true, 2: false, 3: false, 4: true }; syncBtns(); });
+          container.querySelector("#b13_rev").addEventListener("click", () => { s = { 1: false, 2: true, 3: true, 4: false }; syncBtns(); });
+          container.querySelector("#b13_brk").addEventListener("click", () => { s = { 1: false, 2: true, 3: false, 4: true }; syncBtns(); });
+          container.querySelector("#b13_stp").addEventListener("click", () => { s = { 1: false, 2: false, 3: false, 4: false }; syncBtns(); });
+          [1, 2, 3, 4].forEach(k => {
+            container.querySelector("#b13_s" + k).addEventListener("click", () => { s[k] = !s[k]; syncBtns(); });
+          });
+          container.querySelector("#s13_pwm").addEventListener("input", e => {
+            pwm = parseFloat(e.target.value);
+            container.querySelector("#v13_pwm").textContent = "%" + pwm;
+          });
+          syncBtns();
+
+          function draw() {
+            const { ctx, w, h } = setupCanvas(canvas, 240);
+            drawScopeGrid(ctx, w, h);
+
+            const isShort = (s[1] && s[2]) || (s[3] && s[4]);
+            container.querySelector("#r13_short").style.display = isShort ? "flex" : "none";
+
+            let dir = 0;
+            if (!isShort) {
+              if (s[1] && s[4]) dir = 1;
+              else if (s[2] && s[3]) dir = -1;
+            }
+            ang += dir * (pwm / 100) * 0.25;
+
+            const lx = w * 0.28, rx = w * 0.72, topY = 34, midY = 120, botY = 206;
+
+            // H-Bridge rails
+            ctx.strokeStyle = isShort ? "#ef4444" : "#475569"; ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(lx, topY); ctx.lineTo(rx, topY);
+            ctx.moveTo(lx, botY); ctx.lineTo(rx, botY);
+            ctx.moveTo(lx, topY); ctx.lineTo(lx, botY);
+            ctx.moveTo(rx, topY); ctx.lineTo(rx, botY);
+            ctx.moveTo(lx, midY); ctx.lineTo(rx, midY);
+            ctx.stroke();
+
+            // 4 Switches
+            const swPos = [
+              { k: 1, x: lx, y: 74 }, { k: 2, x: lx, y: 164 },
+              { k: 3, x: rx, y: 74 }, { k: 4, x: rx, y: 164 }
+            ];
+            swPos.forEach(p => {
+              ctx.fillStyle = s[p.k] ? (isShort ? "#ef4444" : "#10b981") : "#1e293b";
+              ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 2;
+              ctx.fillRect(p.x - 24, p.y - 14, 48, 28); ctx.strokeRect(p.x - 24, p.y - 14, 48, 28);
+              ctx.fillStyle = s[p.k] ? "#0f172a" : "#f8fafc";
+              ctx.font = "bold 12px ui-monospace"; ctx.textAlign = "center";
+              ctx.fillText("S" + p.k, p.x, p.y + 4);
+            });
+
+            // Center Motor
+            const mx = w / 2;
+            ctx.save();
+            ctx.translate(mx, midY);
+            ctx.fillStyle = "#0f172a"; ctx.strokeStyle = dir !== 0 ? "#38bdf8" : "#64748b"; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.arc(0, 0, 32, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.rotate(ang);
+            ctx.strokeStyle = "#f59e0b"; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(-20, 0); ctx.lineTo(20, 0); ctx.moveTo(0, -20); ctx.lineTo(0, 20); ctx.stroke();
+            ctx.restore();
+
+            ctx.fillStyle = "#f8fafc"; ctx.font = "bold 12px sans-serif"; ctx.textAlign = "center";
+            ctx.fillText(isShort ? "⚡ KISA DEVRE!" : dir === 1 ? "İLERİ →" : dir === -1 ? "← GERİ" : "DUR / FREN", mx, midY + 52);
+
+            rafId = requestAnimationFrame(draw);
+          }
+          rafId = requestAnimationFrame(draw);
+          registerCleanup(() => cancelAnimationFrame(rafId));
+        }
+      },
+
+      /* 14. MANTIK DEVRELERİ */
+      {
+        time: "21:16",
+        group: "Kontrol & Mantık",
+        title: "Mantık Devreleri (AND / OR / NOT / NAND)",
+        bullets: [
+          "Dijital dünyada her şey 0 (LOW) ve 1 (HIGH) ile ifade edilir; bu kararları transistörlerle kurulan mantık kapıları verir.",
+          "AND (VE): Her iki giriş de 1 ise çıkış 1 olur. OR (VEYA): Girişlerden en az biri 1 ise çıkış 1 olur. NOT (DEĞİL): Girişi tersler.",
+          "NAND (VE-DEĞİL) evrensel kapıdır — yalnızca NAND kapıları kullanarak tüm bir bilgisayar işlemcisi kurulabilir!"
+        ],
+        analogy: {
+          title: "Benzetme: Günlük Hayat Kuralları",
+          text: "Çamaşır makinesi = Kapak kapalı VE Başlat basılı (AND). Ev zili = Apartman VEYA Bahçe kapısı zili (OR)."
+        },
+        warning: {
+          title: "Biliyor muydunuz?",
+          text: "Modern işlemcilerde virüsten bile küçük milyarlarca transistör bir araya gelerek bu basit mantık kapılarını oluşturur."
+        },
+        uses: ["Bilgisayar İşlemcileri", "Güvenlik Kilitleri", "Otomasyon Sistemleri", "Bellek Çipleri"],
+        simInit(container) {
+          container.innerHTML = `
+            <div class="sim-header">
+              <div class="sim-title"><span class="live-dot"></span> İnteraktif Mantık Kapısı Laboratuvarı</div>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-sm btn-primary" data-g="AND">AND (VE)</button>
+              <button class="btn btn-sm" data-g="OR">OR (VEYA)</button>
+              <button class="btn btn-sm" data-g="NOT">NOT (DEĞİL)</button>
+              <button class="btn btn-sm" data-g="NAND">NAND (Evrensel)</button>
+            </div>
+            <div class="btn-row">
+              <button class="btn" id="b14_a">Giriş A: 0</button>
+              <button class="btn" id="b14_b">Giriş B: 0</button>
+            </div>
+            <div class="canvas-box"><canvas id="c14"></canvas></div>
+            <div id="r14_real" class="status-banner info"></div>
+            <table class="truth-table" id="t14"></table>
+          `;
+          const canvas = container.querySelector("#c14");
+          let gate = "AND", A = 0, B = 0;
+
+          function evalGate(g, a, b) {
+            if (g === "AND") return (a && b) ? 1 : 0;
+            if (g === "OR") return (a || b) ? 1 : 0;
+            if (g === "NOT") return a ? 0 : 1;
+            return (a && b) ? 0 : 1;
+          }
+
+          function render() {
+            const out = evalGate(gate, A, B);
+            const bA = container.querySelector("#b14_a");
+            const bB = container.querySelector("#b14_b");
+            bA.textContent = "Giriş A: " + A; bA.classList.toggle("btn-emerald", A === 1);
+            bB.textContent = "Giriş B: " + B; bB.classList.toggle("btn-emerald", B === 1);
+            bB.style.display = gate === "NOT" ? "none" : "inline-flex";
+
+            // Real world analogy text
+            const rw = container.querySelector("#r14_real");
+            if (gate === "AND") rw.textContent = out ? "🧺 Çamaşır Makinesi ÇALIŞTI (Kapak Kapalı VE Başlat Basılı)" : "🧺 Makine Bekliyor (Hem Kapak Kapalı hem Başlat Basılı olmalı)";
+            else if (gate === "OR") rw.textContent = out ? "🔔 Zil ÇALIYOR (Apartman VEYA Bahçe butonuna basıldı)" : "🔕 Zil Sessiz";
+            else if (gate === "NOT") rw.textContent = out ? "💡 Gece Lambası YANDI (Gündüz Sensörü = 0 → Terslendi = 1)" : "🌑 Lamba Kapalı (Gündüz Sensörü = 1 → Terslendi = 0)";
+            else rw.textContent = out ? "✅ NAND Çıkışı = 1 (Evrensel Kapı)" : "🔴 NAND Çıkışı = 0 (Her iki giriş de 1)";
+
+            // Truth Table
+            const tbl = container.querySelector("#t14");
+            if (gate === "NOT") {
+              tbl.innerHTML = `<tr><th>A</th><th>Çıkış (NOT A)</th></tr>` +
+                [0, 1].map(a => `<tr class="${a === A ? 'active-row' : ''}"><td>${a}</td><td>${evalGate("NOT", a, 0)}</td></tr>`).join("");
+            } else {
+              tbl.innerHTML = `<tr><th>A</th><th>B</th><th>Çıkış (${gate})</th></tr>` +
+                [[0,0],[0,1],[1,0],[1,1]].map(([a,b]) =>
+                  `<tr class="${a === A && b === B ? 'active-row' : ''}"><td>${a}</td><td>${b}</td><td>${evalGate(gate, a, b)}</td></tr>`
+                ).join("");
+            }
+
+            // Draw Gate on Canvas
+            const { ctx, w, h } = setupCanvas(canvas, 170);
+            drawScopeGrid(ctx, w, h);
+            const cx = w / 2, cy = h / 2;
+
+            // Input wires
+            ctx.lineWidth = 4;
+            ctx.strokeStyle = A ? "#10b981" : "#475569";
+            ctx.beginPath(); ctx.moveTo(40, gate === "NOT" ? cy : cy - 24); ctx.lineTo(cx - 40, gate === "NOT" ? cy : cy - 24); ctx.stroke();
+            if (gate !== "NOT") {
+              ctx.strokeStyle = B ? "#10b981" : "#475569";
+              ctx.beginPath(); ctx.moveTo(40, cy + 24); ctx.lineTo(cx - 40, cy + 24); ctx.stroke();
+            }
+
+            // Output wire
+            ctx.strokeStyle = out ? "#38bdf8" : "#475569";
+            ctx.beginPath(); ctx.moveTo(cx + 42, cy); ctx.lineTo(w - 60, cy); ctx.stroke();
+
+            // Gate Body
+            ctx.fillStyle = "#1e293b"; ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.roundRect(cx - 42, cy - 38, 84, 76, 12); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = "#f8fafc"; ctx.font = "bold 18px ui-monospace"; ctx.textAlign = "center";
+            ctx.fillText(gate, cx, cy + 6);
+
+            // Output LED
+            ctx.fillStyle = out ? "#10b981" : "#334155";
+            ctx.beginPath(); ctx.arc(w - 42, cy, 18, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#fff"; ctx.font = "bold 14px ui-monospace";
+            ctx.fillText(out, w - 42, cy + 5);
+          }
+
+          container.querySelectorAll("[data-g]").forEach(btn => {
+            btn.addEventListener("click", () => {
+              gate = btn.dataset.g;
+              container.querySelectorAll("[data-g]").forEach(b => b.classList.toggle("btn-primary", b === btn));
+              render();
+            });
+          });
+          container.querySelector("#b14_a").addEventListener("click", () => { A = A ? 0 : 1; render(); });
+          container.querySelector("#b14_b").addEventListener("click", () => { B = B ? 0 : 1; render(); });
+          render();
+        }
+      },
+
+      /* 15. SİNYAL KOŞULLANDIRMA */
+      {
+        time: "22:39",
+        group: "Kontrol & Mantık",
+        title: "Sinyal Koşullandırma",
+        bullets: [
+          "Yük hücresi (terazi) gibi sensörlerden gelen milivolt seviyesindeki sinyal hem çok zayıf hem de şebeke/motor gürültüsüyle doludur.",
+          "Ham sinyal doğrudan işlemciye (ADC) verilirse ekrandaki sayılar sürekli zıplar ve okunamaz.",
+          "Zincir: Ham Sensör → Yükselteç (×100) → Gürültü Filtresi → ADC → İşlemci ('2.30 kg')."
+        ],
+        analogy: {
+          title: "Benzetme: Bulanık Fotoğrafı Netleştirmek",
+          text: "Karanlık ve bulanık bir fotoğrafı analiz etmeden önce parlaklığını artırıp netleştirmek gibidir."
+        },
+        warning: {
+          title: "Dikkat / Kritik Kural",
+          text: "İyi bir donanım filtresi olmadan sadece yazılımla gürültüyü temizlemeye çalışmak çoğu zaman yetersiz kalır."
+        },
+        uses: ["Dijital Teraziler", "EKG / Tıbbi Cihazlar", "Endüstriyel Sensörler", "Ses Kayıt Kartları"],
+        simInit(container) {
+          container.innerHTML = `
+            <div class="sim-header">
+              <div class="sim-title"><span class="live-dot"></span> Dijital Terazi Sinyal Koşullandırma Zinciri</div>
+            </div>
+            <div class="canvas-box"><canvas id="c15"></canvas></div>
+            <div class="readout-row">
+              <div class="readout-card"><div class="readout-label">Gerçek Ağırlık</div><div class="readout-num" id="r15_true">2.30 kg</div></div>
+              <div class="readout-card"><div class="readout-label">Terazi LCD Ekranı</div><div class="readout-num emerald" id="r15_lcd">2.30 kg</div></div>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-sm btn-emerald" id="b15_amp">1. Yükselteç (×100): AÇIK</button>
+              <button class="btn btn-sm btn-emerald" id="b15_flt">2. Gürültü Filtresi: AÇIK</button>
+              <button class="btn btn-sm btn-emerald" id="b15_adc">3. ADC Sayısallaştırıcı: AÇIK</button>
+            </div>
+            <div class="control-item">
+              <div class="control-label"><span>Teraziye Konan Ağırlık</span><span class="control-val" id="v15_w">2.30 kg</span></div>
+              <input type="range" id="s15_w" min="0.5" max="5.0" step="0.1" value="2.3">
+            </div>
+          `;
+          const canvas = container.querySelector("#c15");
+          let weight = 2.3, ampOn = true, fltOn = true, adcOn = true, t = 0, rafId = 0;
+
+          container.querySelector("#s15_w").addEventListener("input", e => {
+            weight = parseFloat(e.target.value);
+            container.querySelector("#v15_w").textContent = weight.toFixed(2) + " kg";
+            container.querySelector("#r15_true").textContent = weight.toFixed(2) + " kg";
+          });
+          container.querySelector("#b15_amp").addEventListener("click", e => { ampOn = !ampOn; e.target.textContent = "1. Yükselteç (×100): " + (ampOn ? "AÇIK" : "KAPALI"); e.target.classList.toggle("btn-emerald", ampOn); });
+          container.querySelector("#b15_flt").addEventListener("click", e => { fltOn = !fltOn; e.target.textContent = "2. Gürültü Filtresi: " + (fltOn ? "AÇIK" : "KAPALI"); e.target.classList.toggle("btn-emerald", fltOn); });
+          container.querySelector("#b15_adc").addEventListener("click", e => { adcOn = !adcOn; e.target.textContent = "3. ADC Sayısallaştırıcı: " + (adcOn ? "AÇIK" : "KAPALI"); e.target.classList.toggle("btn-emerald", adcOn); });
+
+          function draw() {
+            const { ctx, w, h } = setupCanvas(canvas, 220);
+            drawScopeGrid(ctx, w, h);
+            t += 0.1;
+
+            const noiseAmp = fltOn ? 0.02 : 0.65;
+            const sigScale = ampOn ? 1.0 : 0.12;
+            const lcdEl = container.querySelector("#r15_lcd");
+
+            if (!adcOn) {
+              lcdEl.textContent = "ANALOG (OKUNAMAZ)";
+              lcdEl.className = "readout-num amber";
+            } else if (!ampOn) {
+              lcdEl.textContent = "0.00 kg (ÇOK ZAYIF)";
+              lcdEl.className = "readout-num crimson";
+            } else if (!fltOn) {
+              const jitter = (weight + (Math.random() - 0.5) * 1.4).toFixed(2);
+              lcdEl.textContent = jitter + " kg (ZIPLIYOR!)";
+              lcdEl.className = "readout-num amber";
+            } else {
+              lcdEl.textContent = weight.toFixed(2) + " kg";
+              lcdEl.className = "readout-num emerald";
+            }
+
+            // Draw waveform
+            const baseY = h - 30;
+            ctx.strokeStyle = (ampOn && fltOn) ? "#10b981" : "#f59e0b";
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            for (let x = 16; x < w - 16; x += 3) {
+              const n = (Math.sin(t * 3 + x * 0.4) + Math.cos(t * 5 + x * 0.7)) * 0.5 * noiseAmp;
+              const val = Math.max(0, (weight * sigScale) + n);
+              const y = baseY - (val / 5.5) * (h - 60);
+              if (x === 16) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+
+            ctx.fillStyle = "#f8fafc"; ctx.font = "bold 12px sans-serif";
+            ctx.fillText("Sensör Sinyali (Osiloskop)", 16, 22);
+
+            rafId = requestAnimationFrame(draw);
+          }
+          rafId = requestAnimationFrame(draw);
+          registerCleanup(() => cancelAnimationFrame(rafId));
+        }
+      },
+
+      /* 16. KORUMA DEVRELERİ */
+      {
+        time: "24:01",
+        group: "Kart & Sistem",
+        title: "Koruma Devreleri",
+        bullets: [
+          "Yanlış adaptör, ters pil, elektrostatik deşarj (ESD) veya kısa devreye karşı kartın ilk savunma hattıdır.",
+          "Sigorta / PTC aşırı akımda devreyi keser; Ters Polarite Diyodu ters pili engeller; TVS Diyot ani voltaj piklerini toprağa aktarır.",
+          "Lityum pillerdeki BMS koruma çipi aşırı şarj, aşırı deşarj ve kısa devreye karşı pili korur."
+        ],
+        analogy: {
+          title: "Benzetme: Bina Güvenliği",
+          text: "Birkaç kuruşluk sigorta veya diyot kendini feda ederek binlerce liralık ana işlemciyi ve kartı kurtarır."
+        },
+        warning: {
+          title: "Dikkat / Kritik Kural",
+          text: "Koruma elemanları normal çalışmada hiç fark edilmez ama tek bir hata anında tüm cihazın hayatını kurtarır."
+        },
+        uses: ["USB Portları (ESD)", "Pil Yuvaları", "Güç Girişleri", "Lityum Pil BMS"],
+        simInit(container) {
+          container.innerHTML = `
+            <div class="sim-header">
+              <div class="sim-title"><span class="live-dot"></span> "Kartı Koru!" Arıza Test Laboratuvarı</div>
+            </div>
+            <div class="canvas-box"><canvas id="c16"></canvas></div>
+            <div id="r16_msg" class="status-banner ok">✅ Sistem Sağlıklı — Bir arıza testi seçip koruma elemanlarını deneyin!</div>
+            <div class="btn-row">
+              <button class="btn btn-sm btn-emerald" id="b16_ptc">Sigorta (PTC): TAKILI</button>
+              <button class="btn btn-sm btn-emerald" id="b16_rev">Ters Polarite Diyodu: TAKILI</button>
+              <button class="btn btn-sm btn-emerald" id="b16_tvs">TVS Diyot (ESD): TAKILI</button>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-sm btn-crimson" id="t16_short">⚡ Kısa Devre Oluştur</button>
+              <button class="btn btn-sm btn-amber" id="t16_rev">🔋 Pili Ters Bağla</button>
+              <button class="btn btn-sm btn-primary" id="t16_esd">🌩️ ESD Statik Darbe</button>
+              <button class="btn btn-sm" id="t16_rst">🔄 Sistemi Sıfırla</button>
+            </div>
+          `;
+          const canvas = container.querySelector("#c16");
+          let prot = { ptc: true, rev: true, tvs: true };
+          let pulse = null, mcuDamaged = false, rafId = 0;
+          const msg = container.querySelector("#r16_msg");
+
+          ["ptc", "rev", "tvs"].forEach(k => {
+            container.querySelector("#b16_" + k).addEventListener("click", e => {
+              prot[k] = !prot[k];
+              e.target.classList.toggle("btn-emerald", prot[k]);
+              e.target.textContent = e.target.textContent.split(":")[0] + ": " + (prot[k] ? "TAKILI" : "YOK");
+            });
+          });
+
+          function triggerFault(type) {
+            mcuDamaged = false;
+            pulse = { type, x: 50, stopped: false };
+          }
+          container.querySelector("#t16_short").addEventListener("click", () => triggerFault("short"));
+          container.querySelector("#t16_rev").addEventListener("click", () => triggerFault("rev"));
+          container.querySelector("#t16_esd").addEventListener("click", () => triggerFault("esd"));
+          container.querySelector("#t16_rst").addEventListener("click", () => {
+            pulse = null; mcuDamaged = false;
+            msg.className = "status-banner ok";
+            msg.textContent = "✅ Sistem Sıfırlandı — Sağlıklı.";
+          });
+
+          function draw() {
+            const { ctx, w, h } = setupCanvas(canvas, 210);
+            drawScopeGrid(ctx, w, h);
+
+            const y = h / 2;
+            ctx.strokeStyle = "#475569"; ctx.lineWidth = 4;
+            ctx.beginPath(); ctx.moveTo(30, y); ctx.lineTo(w - 90, y); ctx.stroke();
+
+            // 3 Protection blocks
+            const stops = [
+              { k: "ptc", label: "PTC", x: w * 0.25 },
+              { k: "rev", label: "Diyot", x: w * 0.45 },
+              { k: "tvs", label: "TVS", x: w * 0.65 }
+            ];
+            stops.forEach(st => {
+              ctx.fillStyle = prot[st.k] ? "#064e3b" : "#1e293b";
+              ctx.strokeStyle = prot[st.k] ? "#10b981" : "#475569"; ctx.lineWidth = 2;
+              ctx.fillRect(st.x - 28, y - 24, 56, 48); ctx.strokeRect(st.x - 28, y - 24, 56, 48);
+              ctx.fillStyle = "#f8fafc"; ctx.font = "bold 12px ui-monospace"; ctx.textAlign = "center";
+              ctx.fillText(st.label, st.x, y + 4);
+            });
+
+            // MCU
+            const mx = w - 70;
+            ctx.fillStyle = mcuDamaged ? "#7f1d1d" : "#1e293b";
+            ctx.strokeStyle = mcuDamaged ? "#ef4444" : "#38bdf8"; ctx.lineWidth = 3;
+            ctx.fillRect(mx - 36, y - 34, 72, 68); ctx.strokeRect(mx - 36, y - 34, 72, 68);
+            ctx.fillStyle = "#f8fafc"; ctx.fillText(mcuDamaged ? "💥 YANDI" : "MCU", mx, y + 5);
+
+            // Pulse animation
+            if (pulse && !pulse.stopped) {
+              pulse.x += 5;
+              const matchIdx = pulse.type === "short" ? 0 : pulse.type === "rev" ? 1 : 2;
+              const matchStop = stops[matchIdx];
+
+              if (prot[matchStop.k] && pulse.x >= matchStop.x) {
+                pulse.stopped = true;
+                msg.className = "status-banner ok";
+                msg.textContent = `🛡️ KART KURTARILDI! ${matchStop.label} koruma elemanı arızayı başarıyla engelledi!`;
+              } else if (pulse.x >= mx - 36) {
+                pulse.stopped = true;
+                mcuDamaged = true;
+                msg.className = "status-banner danger";
+                msg.textContent = "💥 KART HASAR GÖRDÜ! İlgili koruma elemanı takılı olmadığı için işlemci yandı!";
+              }
+
+              ctx.fillStyle = "#ef4444";
+              ctx.beginPath(); ctx.arc(pulse.x, y, 11, 0, Math.PI * 2); ctx.fill();
+            }
+
+            rafId = requestAnimationFrame(draw);
+          }
+          rafId = requestAnimationFrame(draw);
+          registerCleanup(() => cancelAnimationFrame(rafId));
+        }
+      },
+
+      /* 17. KART TEK BİR DEVRE DEĞİLDİR */
+      {
+        time: "25:18",
+        group: "Kart & Sistem",
+        title: "Kart Tek Bir Devre Değildir",
+        bullets: [
+          "Bir elektronik kart tek bir karmaşık yapı değil, görev paylaşımı yapan küçük devre bloklarından oluşan bir zincirdir.",
+          "Güç Kaynağı Zinciri: Giriş → Koruma → Doğrultucu → Filtre → Dönüştürücü → Dağıtım.",
+          "Aynı direnç veya kondansatör bulunduğu bloğa göre tamamen farklı bir görev üstlenir."
+        ],
+        analogy: {
+          title: "Benzetme: Fabrika Üretim Bandı",
+          text: "Her istasyon kendi küçük işini mükemmel yapar ve sonucu bir sonraki istasyona aktarır."
+        },
+        warning: {
+          title: "Mühendislik Bakış Açısı",
+          text: "Karmaşık bir kartı anlamak veya tamir etmek için onu bu küçük bloklara ayırarak inceleyin."
+        },
+        uses: ["Arıza Tespiti", "Devre Tasarımı", "Şema Okuma", "Sistem Mühendisliği"],
+        simInit(container) {
+          const chains = {
+            power: [
+              { name: "1. Giriş", desc: "220V AC şebeke veya adaptör girişi." },
+              { name: "2. Koruma", desc: "Sigorta ve TVS diyot ile aşırı akım/voltaj koruması." },
+              { name: "3. Doğrultucu", desc: "4 diyotlu köprü AC'yi tek yönlü tepeli DC'ye çevirir." },
+              { name: "4. Filtre", desc: "Büyük kondansatör boşlukları doldurup gerilimi düzleştirir." },
+              { name: "5. Dönüştürücü", desc: "Buck/Regülatör gerilimi 5V veya 3.3V'a indirir." }
+            ],
+            fan: [
+              { name: "1. Sensör", desc: "NTC termistör sıcaklığı direnç değişimine çevirir." },
+              { name: "2. Koşullandırma", desc: "Gerilim bölücü ve filtre sinyali temizler." },
+              { name: "3. ADC & MCU", desc: "İşlemci sıcaklığı sayısala çevirip 50°C ile kıyaslar." },
+              { name: "4. MOSFET", desc: "Küçük kontrol sinyaliyle 12V fan akımını açar." },
+              { name: "5. Fan Motoru", desc: "Gerçek dünyada fiziksel soğutma işini yapar." }
+            ]
+          };
+          const samePart = {
+            R: "Direnç: Gerilim bölücüde oran belirler, LED'de akımı sınırlar, 555'te zamanı ayarlar.",
+            C: "Kondansatör: Doğrultucuda depo olur, filtrede frekans ayırır, 555'te süre belirler.",
+            T: "Transistör: Yükselteçte sinyal büyütür, motorda anahtar olur, işlemcide mantık kapısı kurar."
+          };
+
+          container.innerHTML = `
+            <div class="sim-header">
+              <div class="sim-title"><span class="live-dot"></span> Blok Zinciri Gezgini</div>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-sm btn-primary" id="b17_pwr">⚡ Güç Kaynağı Zinciri</button>
+              <button class="btn btn-sm" id="b17_fan">🌀 Akıllı Sıcaklık Fanı Zinciri</button>
+            </div>
+            <div class="btn-row" id="chainBtns"></div>
+            <div id="r17_detail" class="status-banner info"></div>
+            <div class="info-card analogy" style="margin-top:12px;">
+              <div class="info-card-title">🔄 Aynı Parça, Farklı Görev</div>
+              <div class="btn-row" style="margin:8px 0;">
+                <button class="btn btn-sm btn-emerald" data-sp="R">Direnç</button>
+                <button class="btn btn-sm" data-sp="C">Kondansatör</button>
+                <button class="btn btn-sm" data-sp="T">Transistör</button>
+              </div>
+              <div id="r17_sp" style="font-size:0.9rem;">${samePart.R}</div>
+            </div>
+          `;
+
+          let curChain = "power", curIdx = 0;
+          function renderChain() {
+            const list = chains[curChain];
+            const wrap = container.querySelector("#chainBtns");
+            wrap.innerHTML = list.map((b, i) =>
+              `<button class="btn btn-sm ${i === curIdx ? 'btn-emerald' : ''}" data-ci="${i}">${b.name}</button>`
+            ).join(" <span style='color:#64748b;align-self:center;'>→</span> ");
+            container.querySelector("#r17_detail").textContent = "📌 " + list[curIdx].name + ": " + list[curIdx].desc;
+            wrap.querySelectorAll("[data-ci]").forEach(btn => {
+              btn.addEventListener("click", () => { curIdx = parseInt(btn.dataset.ci); renderChain(); });
+            });
+          }
+
+          container.querySelector("#b17_pwr").addEventListener("click", e => { curChain = "power"; curIdx = 0; e.target.classList.add("btn-primary"); container.querySelector("#b17_fan").classList.remove("btn-primary"); renderChain(); });
+          container.querySelector("#b17_fan").addEventListener("click", e => { curChain = "fan"; curIdx = 0; e.target.classList.add("btn-primary"); container.querySelector("#b17_pwr").classList.remove("btn-primary"); renderChain(); });
+          container.querySelectorAll("[data-sp]").forEach(btn => {
+            btn.addEventListener("click", () => {
+              container.querySelectorAll("[data-sp]").forEach(b => b.classList.toggle("btn-emerald", b === btn));
+              container.querySelector("#r17_sp").textContent = samePart[btn.dataset.sp];
+            });
+          });
+          renderChain();
+        }
+      },
+
+      /* 18. KARTTAKİ DEVRELER NASIL TANINIR */
+      {
+        time: "26:30",
+        group: "Kart & Sistem",
+        title: "Karttaki Devreler Nasıl Tanınır?",
+        bullets: [
+          "Yüzlerce şemayı ezberlemek yerine kart üzerinde tekrar eden fiziksel desenleri tanımak yeterlidir.",
+          "Girişte 4 diyot = Doğrultucu; Büyük bobin + MOSFET + diyot + kondansatör = Anahtarlamalı dönüştürücü (Buck/Boost).",
+          "İşlemci yanında oval metal parça = Kuvars saat kristali; Çip dibindeki minik kondansatörler = Besleme filtresi (dekuplaj)."
+        ],
+        analogy: {
+          title: "Benzetme: Harita Okumak",
+          text: "Bir şehre kuş bakışı bakınca stadyumu, köprüyü ve hastaneyi şeklinden hemen tanımak gibidir."
+        },
+        warning: {
+          title: "Sınıf İpucu",
+          text: "Aşağıdaki sanal yeşil PCB üzerinde önce Keşif Modu ile bölgeleri tanıtın, sonra Sınıf Testi Modunu açıp öğrencilere buldurun!"
+        },
+        uses: ["Kart Tamiri", "Tersine Mühendislik", "Hızlı Arıza Tespiti"],
+        simInit(container) {
+          const zones = [
+            { id: "rect", name: "Köprü Doğrultucu", clue: "Girişte yan yana dizilmiş 4 diyot.", x: 24, y: 26, w: 120, h: 74, col: "#f59e0b" },
+            { id: "buck", name: "Buck/Boost Dönüştürücü", clue: "Büyük kare bobin + MOSFET + elektrolitik kondansatör.", x: 168, y: 26, w: 145, h: 86, col: "#38bdf8" },
+            { id: "opamp", name: "Op-Amp (Yükselteç/Filtre)", clue: "Etrafı çok sayıda hassas dirençle çevrili 8 bacaklı entegre.", x: 336, y: 26, w: 125, h: 82, col: "#a855f7" },
+            { id: "relay", name: "Yük Sürücü (Röle + Flyback)", clue: "Büyük röle kutusu + yanında MOSFET ve koruma diyodu.", x: 24, y: 130, w: 145, h: 88, col: "#ef4444" },
+            { id: "decoup", name: "Besleme Dekuplaj Filtresi", clue: "Ana işlemcinin tam bacak dibindeki minik SMD kondansatörler.", x: 192, y: 134, w: 135, h: 84, col: "#10b981" },
+            { id: "xtal", name: "Kuvars Saat Osilatörü", clue: "İşlemcinin hemen yanında duran parlak oval metal parça.", x: 348, y: 134, w: 112, h: 84, col: "#eab308" }
+          ];
+
+          container.innerHTML = `
+            <div class="sim-header">
+              <div class="sim-title"><span class="live-dot"></span> Sanal PCB Kart Keşfi & Sınıf Testi</div>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-sm btn-primary" id="b18_exp">🔍 Keşif Modu</button>
+              <button class="btn btn-sm" id="b18_quiz">🎯 Sınıf Testi (Bulmaca) Modu</button>
+            </div>
+            <div id="r18_msg" class="status-banner info">🔍 Yeşil devre kartı üzerindeki herhangi bir bloğa tıklayarak ipucunu görün!</div>
+            <div class="canvas-box" style="background:#064e3b;">
+              <svg id="pcb18" viewBox="0 0 485 240" style="width:100%;height:auto;display:block;cursor:pointer;"></svg>
+            </div>
+          `;
+
+          const svg = container.querySelector("#pcb18");
+          const msg = container.querySelector("#r18_msg");
+          let quizMode = false, target = null, score = 0;
+
+          function renderPCB(activeId = null) {
+            svg.innerHTML = `
+              <rect x="4" y="4" width="477" height="232" rx="10" fill="#065f46" stroke="#10b981" stroke-width="2"/>
+              <path d="M 80 100 L 80 130 M 240 112 L 240 134 M 327 176 L 348 176 M 144 65 L 168 65" stroke="#34d399" stroke-width="2" opacity="0.5"/>
+            ` + zones.map(z => `
+              <g data-zid="${z.id}">
+                <rect x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" rx="8"
+                  fill="${activeId === z.id ? 'rgba(255,255,255,0.2)' : 'rgba(15,23,42,0.72)'}"
+                  stroke="${activeId === z.id ? '#fff' : z.col}" stroke-width="${activeId === z.id ? 3 : 2}"/>
+                <text x="${z.x + z.w / 2}" y="${z.y + z.h / 2 - 4}" fill="#f8fafc" font-size="11" font-weight="bold" text-anchor="middle">${quizMode ? '❓ Blok' : z.name}</text>
+                <text x="${z.x + z.w / 2}" y="${z.y + z.h / 2 + 14}" fill="${z.col}" font-size="9" text-anchor="middle">${z.id === 'xtal' ? '⬭ 16MHz' : z.id === 'rect' ? '▷| ▷| ▷| ▷|' : z.id === 'buck' ? '🌀 Bobin + C' : z.id === 'relay' ? '⚡ Röle + D' : z.id === 'opamp' ? '▦ IC + R' : '▦ MCU + C'}</text>
+              </g>
+            `).join("");
+
+            svg.querySelectorAll("[data-zid]").forEach(g => {
+              g.addEventListener("click", () => {
+                const z = zones.find(i => i.id === g.dataset.zid);
+                if (!quizMode) {
+                  renderPCB(z.id);
+                  msg.className = "status-banner ok";
+                  msg.textContent = `✅ ${z.name}: ${z.clue}`;
+                } else {
+                  if (z.id === target.id) {
+                    score++;
+                    msg.className = "status-banner ok";
+                    msg.textContent = `🎉 DOĞRU! (${z.name}) — Skor: ${score}. Yeni soru geliyor...`;
+                    renderPCB(z.id);
+                    setTimeout(nextQuestion, 1100);
+                  } else {
+                    msg.className = "status-banner danger";
+                    msg.textContent = `❌ Yanlış blok! İpucu: ${target.clue}`;
+                  }
+                }
+              });
+            });
+          }
+
+          function nextQuestion() {
+            target = zones[Math.floor(Math.random() * zones.length)];
+            msg.className = "status-banner warn";
+            msg.textContent = `🎯 SINIF SORUSU (Skor: ${score}): Kart üzerindeki "${target.name}" bloğunu bul ve tıkla!`;
+            renderPCB();
+          }
+
+          container.querySelector("#b18_exp").addEventListener("click", e => {
+            quizMode = false; e.target.classList.add("btn-primary"); container.querySelector("#b18_quiz").classList.remove("btn-primary");
+            msg.className = "status-banner info"; msg.textContent = "🔍 Keşif Modu: Herhangi bir bloğa tıklayın.";
+            renderPCB();
+          });
+          container.querySelector("#b18_quiz").addEventListener("click", e => {
+            quizMode = true; score = 0; e.target.classList.add("btn-primary"); container.querySelector("#b18_exp").classList.remove("btn-primary");
+            nextQuestion();
+          });
+          renderPCB();
+        }
+      },
+
+      /* 19. PARÇALARDAN SİSTEMLERE */
+      {
+        time: "27:36",
+        group: "Kart & Sistem",
+        title: "Parçalardan Sistemlere (Büyük Resim)",
+        bullets: [
+          "Tek başına sınırlı olan basit parçalar doğru konfigürasyonda birleştiğinde bambaşka yetenekler doğar.",
+          "2 direnç → referans; 4 diyot → doğrultma; kondansatör → düzleştirme; transistör → motor sürme; 4 transistör → yön çevirme; R+C → zaman ölçme.",
+          "Sonuç: Enerji girer, sinyaller işlenir, kararlar verilir ve gerçek dünyada somut bir iş yapılır."
+        ],
+        analogy: {
+          title: "Dersin Özeti",
+          text: "Harfler tek başına bir anlam taşımaz ama birleşince kelimeleri ve kitapları oluşturur. Elektronikte de bileşenler devreleri, devreler ise sistemleri kurar."
+        },
+        warning: {
+          title: "⚠️ GÜVENLİK UYARISI",
+          text: "Bu ders eğitim amaçlıdır. Şebekeye (220V AC) bağlı devreler hayati tehlike taşır ve büyük kondansatörler cihaz fişten çekildikten sonra da yüksek voltajla şarjlı kalabilir!"
+        },
+        uses: ["Tüm Modern Elektronik Cihazlar", "Akıllı Evler", "Robotik", "Uzay & Havacılık"],
+        simInit(container) {
+          const mapRows = [
+            { comp: "2 Direnç", circ: "Gerilim Bölücü", ch: 0 },
+            { comp: "4 Diyot", circ: "Köprü Doğrultucu", ch: 1 },
+            { comp: "Kondansatör", circ: "DC Filtre", ch: 2 },
+            { comp: "Bobin + Anahtar", circ: "Buck / Boost Dönüştürücü", ch: 5 },
+            { comp: "R + C + 555", circ: "Zamanlayıcı / Osilatör", ch: 10 },
+            { comp: "4 Transistör", circ: "H Köprüsü (Motor Yönü)", ch: 12 },
+            { comp: "Mantık Kapıları", circ: "Dijital Karar & İşlemci", ch: 13 }
+          ];
+          container.innerHTML = `
+            <div class="sim-header">
+              <div class="sim-title"><span class="live-dot"></span> Bileşenden Sisteme Hızlı Tekrar Haritası</div>
+            </div>
+            <div class="status-banner danger">
+              ⚠️ GÜVENLİK: 220V şebeke devreleri tehlikelidir; kondansatörler cihaz kapandıktan sonra da şarjlı kalabilir!
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              ${mapRows.map(r => `
+                <div style="display:flex;align-items:center;justify-content:space-between;background:#162032;border:1px solid #334155;padding:10px 12px;border-radius:8px;gap:8px;flex-wrap:wrap;">
+                  <div><strong style="color:#38bdf8;">${r.comp}</strong> <span style="color:#64748b;">→</span> <strong style="color:#10b981;">${r.circ}</strong></div>
+                  <button class="btn btn-sm" data-jump="${r.ch}">Bölüme Git ↗</button>
+                </div>
+              `).join("")}
+            </div>
+          `;
+          container.querySelectorAll("[data-jump]").forEach(btn => {
+            btn.addEventListener("click", () => loadChapter(parseInt(btn.dataset.jump)));
+          });
+        }
+      }
+    ];
+
+    /* =========================================================================
+       APP STATE & NAVIGATION ENGINE
+       ========================================================================= */
+    let currentIdx = 0;
+    const visited = new Set([0]);
+
+    const sidebarEl = document.getElementById("sidebar");
+    const notesPanel = document.getElementById("notesPanel");
+    const simPanel = document.getElementById("simPanel");
+    const appShell = document.getElementById("appShell");
+
+    function buildSidebar() {
+      let html = "";
+      let lastGroup = "";
+      CHAPTERS.forEach((ch, idx) => {
+        if (ch.group !== lastGroup) {
+          html += `<div class="sidebar-group">${ch.group}</div>`;
+          lastGroup = ch.group;
+        }
+        html += `
+          <button class="nav-item ${idx === currentIdx ? 'active' : ''} ${visited.has(idx) ? 'visited' : ''}" data-idx="${idx}">
+            <span class="nav-time">${ch.time}</span>
+            <span class="nav-title">${ch.title}</span>
+            <span class="nav-check">✓</span>
+          </button>
+        `;
+      });
+      sidebarEl.innerHTML = html;
+      sidebarEl.querySelectorAll(".nav-item").forEach(btn => {
+        btn.addEventListener("click", () => {
+          loadChapter(parseInt(btn.dataset.idx));
+          sidebarEl.classList.remove("open");
+        });
+      });
+    }
+
+    function loadChapter(idx) {
+      if (idx < 0 || idx >= CHAPTERS.length) return;
+      runCleanups();
+      currentIdx = idx;
+      visited.add(idx);
+
+      const ch = CHAPTERS[idx];
+      const pct = Math.round(((idx + 1) / CHAPTERS.length) * 100);
+      document.getElementById("progressText").textContent = `Bölüm ${idx + 1} / ${CHAPTERS.length}`;
+      document.getElementById("progressPercent").textContent = `%${pct}`;
+      document.getElementById("progressFill").style.width = `${pct}%`;
+      document.getElementById("btnPrev").disabled = idx === 0;
+      document.getElementById("btnNext").disabled = idx === CHAPTERS.length - 1;
+
+      buildSidebar();
+
+      // Render Left Teaching Notes
+      notesPanel.innerHTML = `
+        <div class="chapter-header">
+          <span class="time-badge">⏱ ${ch.time}</span>
+          <span class="group-badge">${ch.group}</span>
+        </div>
+        <h1 class="chapter-title">${idx + 1}. ${ch.title}</h1>
+        <ul class="bullet-list">
+          ${ch.bullets.map(b => `<li>${b}</li>`).join("")}
+        </ul>
+        ${ch.formula ? `
+          <div class="formula-box">
+            <div class="formula-code">${ch.formula.code}</div>
+            <div class="formula-desc">${ch.formula.desc}</div>
+          </div>
+        ` : ""}
+        ${ch.analogy ? `
+          <div class="info-card analogy">
+            <div class="info-card-title">💡 ${ch.analogy.title}</div>
+            <div>${ch.analogy.text}</div>
+          </div>
+        ` : ""}
+        ${ch.warning ? `
+          <div class="info-card warning">
+            <div class="info-card-title">⚠️ ${ch.warning.title}</div>
+            <div>${ch.warning.text}</div>
+          </div>
+        ` : ""}
+        <div class="uses-section">
+          <div class="uses-label">Nerelerde Kullanılır?</div>
+          <div class="pill-list">
+            ${ch.uses.map(u => `<span class="pill">${u}</span>`).join("")}
+          </div>
+        </div>
+      `;
+
+      // Render Right Interactive Simulation
+      simPanel.innerHTML = "";
+      ch.simInit(simPanel, registerCleanup);
+    }
+
+    // Event Listeners
+    document.getElementById("btnPrev").addEventListener("click", () => loadChapter(currentIdx - 1));
+    document.getElementById("btnNext").addEventListener("click", () => loadChapter(currentIdx + 1));
+
+    document.getElementById("btnPresMode").addEventListener("click", (e) => {
+      const isPres = appShell.classList.toggle("presentation-mode");
+      e.target.classList.toggle("btn-active", isPres);
+      e.target.textContent = isPres ? "✕ Sunumdan Çık" : "🖥️ Sunum Modu";
+    });
+
+    document.getElementById("btnMobileMenu").addEventListener("click", () => {
+      sidebarEl.classList.toggle("open");
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+      if (e.key === "ArrowRight") loadChapter(currentIdx + 1);
+      if (e.key === "ArrowLeft") loadChapter(currentIdx - 1);
+    });
+
+    // Initialize Chapter 1
+    loadChapter(0);
+  </script>
+</body>
+</html>
