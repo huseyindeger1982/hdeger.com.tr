@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kondansatör (Kapasitör) ve Bobin (İndüktör) Ders Notu</title>
+    <title>Kondansatör ve Bobin — DC ve AC Analizi (4 İnteraktif Simülasyon)</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- KaTeX CSS & JS for crisp math formulas -->
+    <!-- KaTeX CSS & JS -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
@@ -18,34 +18,38 @@
         body {
             font-family: 'Inter', sans-serif;
             background-color: #ffffff;
-            color: #1f2937;
+            color: #1e293b;
         }
-        /* Smooth accordion transition */
-        .accordion-content {
-            display: none;
-        }
-        .accordion-item.open .accordion-content {
+        canvas {
             display: block;
-            animation: fadeIn 0.25s ease-in-out;
+            width: 100%;
+            height: 100%;
         }
-        .accordion-item.open .accordion-chevron {
-            transform: rotate(180deg);
+        .canvas-box {
+            position: relative;
+            width: 100%;
+            height: 220px;
         }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(-4px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        /* Print styles: expand all examples and clean margins */
-        @media print {
-            body {
-                background-color: #ffffff !important;
-                color: #000000 !important;
+        @media (min-width: 640px) {
+            .canvas-box {
+                height: 250px;
             }
+        }
+        /* Custom range slider styling */
+        input[type="range"].slider-blue {
+            accent-color: #2563eb;
+        }
+        input[type="range"].slider-amber {
+            accent-color: #d97706;
+        }
+        .katex-display {
+            margin: 0.4rem 0 !important;
+            overflow-x: auto;
+            overflow-y: hidden;
+        }
+        @media print {
             .no-print {
                 display: none !important;
-            }
-            .accordion-content {
-                display: block !important;
             }
             .print-break-inside-avoid {
                 break-inside: avoid;
@@ -53,30 +57,28 @@
             }
             section {
                 box-shadow: none !important;
+                border-color: #cbd5e1 !important;
             }
-        }
-        .katex-display {
-            margin: 0.5rem 0 !important;
-            overflow-x: auto;
-            overflow-y: hidden;
         }
     </style>
 </head>
-<body class="bg-white text-slate-800 antialiased selection:bg-blue-100 selection:text-blue-900">
+<body class="bg-white text-slate-800 antialiased">
 
-    <!-- Top Utility Bar (Hidden when printing) -->
-    <div class="no-print sticky top-0 z-20 bg-white/90 backdrop-blur-md border-b border-slate-200">
-        <div class="max-w-4xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
-            <div class="flex items-center gap-2 text-sm font-semibold text-slate-700">
-                <span class="inline-block w-2.5 h-2.5 rounded-full bg-blue-600"></span>
-                <span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-500"></span>
-                <span class="ml-1 hidden sm:inline">Devre Teorisi Ders Notu</span>
+    <!-- Üst Kontrol Çubuğu -->
+    <div class="no-print sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-sm font-bold text-slate-800 truncate">
+                <span class="w-3 h-3 rounded-full bg-blue-600 shrink-0"></span>
+                <span class="w-3 h-3 rounded-full bg-amber-500 shrink-0"></span>
+                <span class="truncate">C &amp; L İnteraktif Laboratuvarı</span>
             </div>
-            <div class="flex items-center gap-2">
-                <button onclick="toggleAllExamples()" id="toggleAllBtn" class="px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors">
-                    Tüm Çözümleri Aç
-                </button>
-                <button onclick="window.print()" class="px-3 py-1.5 text-xs sm:text-sm font-medium text-white bg-slate-900 hover:bg-slate-800 rounded-lg transition-colors flex items-center gap-1.5">
+            <div class="flex items-center gap-2 shrink-0">
+                <a href="#sim1" class="hidden md:inline-block px-2.5 py-1 text-xs font-semibold rounded-md bg-blue-50 text-blue-700 hover:bg-blue-100">1. C+DC</a>
+                <a href="#sim2" class="hidden md:inline-block px-2.5 py-1 text-xs font-semibold rounded-md bg-blue-50 text-blue-700 hover:bg-blue-100">2. C+AC</a>
+                <a href="#sim3" class="hidden md:inline-block px-2.5 py-1 text-xs font-semibold rounded-md bg-amber-50 text-amber-700 hover:bg-amber-100">3. L+DC</a>
+                <a href="#sim4" class="hidden md:inline-block px-2.5 py-1 text-xs font-semibold rounded-md bg-amber-50 text-amber-700 hover:bg-amber-100">4. L+AC</a>
+                <a href="#ozet" class="hidden sm:inline-block px-2.5 py-1 text-xs font-semibold rounded-md bg-slate-100 text-slate-700 hover:bg-slate-200">Tablo</a>
+                <button onclick="window.print()" class="px-3 py-1.5 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-lg transition-colors flex items-center gap-1.5">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
                     <span>Yazdır / PDF</span>
                 </button>
@@ -84,416 +86,467 @@
         </div>
     </div>
 
-    <!-- Main Content Container -->
-    <main class="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-14">
+    <!-- Ana İçerik -->
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-12">
 
-        <!-- Header -->
-        <header class="border-b border-slate-200 pb-8">
-            <div class="flex flex-wrap items-center gap-2 mb-3">
-                <span class="px-2.5 py-1 text-xs font-semibold rounded-full bg-blue-50 text-blue-700 border border-blue-200">Kapasitör (C - Farat)</span>
-                <span class="px-2.5 py-1 text-xs font-semibold rounded-full bg-amber-50 text-amber-700 border border-amber-200">İndüktör (L - Henry)</span>
+        <!-- Başlık Bölümü -->
+        <header class="border-b border-slate-200 pb-6">
+            <div class="flex flex-wrap gap-2 mb-3">
+                <span class="px-2.5 py-1 text-xs font-bold rounded-full bg-blue-50 text-blue-700 border border-blue-200">Kondansatör (C) — Elektrik Alanı</span>
+                <span class="px-2.5 py-1 text-xs font-bold rounded-full bg-amber-50 text-amber-700 border border-amber-200">Bobin (L) — Manyetik Alan</span>
             </div>
-            <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
-                Kondansatör (Kapasitör) ve Bobin (İndüktör) Ders Notu
+            <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
+                Kondansatör ve Bobin — DC ve AC Analizi (4 İnteraktif Simülasyon)
             </h1>
-            <p class="mt-3 text-base sm:text-lg text-slate-600 leading-relaxed">
-                Enerji depolama elemanlarının temel denklemleri, kritik devre davranışları, karşılaştırma tablosu ve yeni sayılarla hazırlanmış çözümlü örnek sorular.
+            <p class="mt-2.5 text-sm sm:text-base text-slate-600 max-w-3xl leading-relaxed">
+                4 canlı devre ve osiloskop simülasyonu ile kondansatör ve bobinin doğru akım (DC) ve alternatif akım (AC) altındaki davranışları, temel türev denklemleri ($I = C\frac{dV}{dt}$, $V = L\frac{dI}{dt}$), zaman sabitleri ($\tau$) ve reaktans ($X_C, X_L$) ilişkileri.
             </p>
         </header>
 
-        <!-- BÖLÜM 1: KONDANSATÖR (KAPASİTÖR) -->
-        <section id="kapasitor" class="space-y-6">
-            <div class="flex items-center gap-3 border-b-2 border-blue-600 pb-3">
-                <div class="w-10 h-10 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center shrink-0">
-                    <!-- Inline SVG Capacitor Symbol -->
-                    <svg class="w-6 h-6 text-blue-600" viewBox="0 0 36 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
-                        <line x1="2" y1="12" x2="14" y2="12"/>
-                        <line x1="14" y1="4" x2="14" y2="20"/>
-                        <line x1="22" y1="4" x2="22" y2="20"/>
-                        <line x1="22" y1="12" x2="34" y2="12"/>
-                    </svg>
-                </div>
+        <!-- ================================================================= -->
+        <!-- SİMÜLASYON 1: KONDANSATÖR (C) + DC GÜÇ KAYNAĞI                    -->
+        <!-- ================================================================= -->
+        <section id="sim1" class="rounded-2xl border-2 border-blue-200 bg-white overflow-hidden shadow-sm">
+            <div class="bg-blue-600 text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
                 <div>
-                    <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Bölüm 1</span>
-                    <h2 class="text-2xl font-bold text-slate-900">Kondansatör (Kapasitör)</h2>
+                    <span class="text-xs font-semibold uppercase tracking-wider text-blue-100">Simülasyon 1</span>
+                    <h2 class="text-lg sm:text-xl font-bold">Kondansatör (C) + DC Güç Kaynağı (Paralel Lamba ve Anahtar)</h2>
                 </div>
+                <span class="px-2.5 py-1 text-xs font-bold rounded-full bg-white/20 text-white">DC Şarj / Deşarj</span>
             </div>
 
-            <!-- Quote Box -->
-            <blockquote class="border-l-4 border-blue-600 bg-blue-50/60 px-5 py-4 rounded-r-xl text-slate-700 italic">
-                “Gerçek devrelerde enerji depolayabilen elemanlara ihtiyacımız vardır. Bunlardan en çok kullanılan iki tanesi kondansatör ve bobindir.”
-            </blockquote>
-
-            <!-- Yapısı -->
-            <div class="space-y-4 text-slate-700 leading-relaxed">
-                <div class="space-y-2">
-                    <h3 class="text-lg font-bold text-slate-900">Yapısı ve Kapasitans</h3>
-                    <p>
-                        Kondansatör (kapasitör), iki iletken plaka arasına <strong>dielektrik</strong> adı verilen yalıtkan bir malzemenin koyulması ile oluşur. Enerjiyi bu iletken plakalar arasındaki <strong>elektrik alanında</strong> depolar.
-                    </p>
+            <div class="p-4 sm:p-6 space-y-5">
+                <!-- Canlı Canvaslar -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <div class="rounded-xl border border-blue-200 bg-slate-50/70 p-2">
+                        <div class="text-xs font-bold text-blue-700 px-2 pt-1 pb-0.5 flex justify-between">
+                            <span>Canlı Devre Şeması</span>
+                            <span id="sim1-state-label" class="text-slate-600">Anahtar AÇIK (Deşarj)</span>
+                        </div>
+                        <div class="canvas-box">
+                            <canvas id="sim1Circuit"></canvas>
+                        </div>
+                    </div>
+                    <div class="rounded-xl border border-blue-200 bg-slate-50/70 p-2">
+                        <div class="text-xs font-bold text-blue-700 px-2 pt-1 pb-0.5 flex justify-between">
+                            <span>Zaman Grafiği: $V_C(t)$ ve $I_C(t)$</span>
+                            <span class="flex gap-3">
+                                <span class="text-blue-600">● $V_C(t)$</span>
+                                <span class="text-rose-600">● $I_C(t)$</span>
+                            </span>
+                        </div>
+                        <div class="canvas-box">
+                            <canvas id="sim1Scope"></canvas>
+                        </div>
+                    </div>
                 </div>
 
-                <!-- Kapasitans Birimleri (Büyükten Küçüğe 1000'er Adım) -->
-                <div class="print-break-inside-avoid rounded-xl border border-blue-200 bg-blue-50/40 p-5">
-                    <h4 class="text-sm font-bold uppercase tracking-wider text-blue-700 mb-3">
-                        Kapasitans Birimleri (Büyükten Küçüğe 1000'er Adım)
-                    </h4>
-                    <div class="divide-y divide-blue-200/70 text-sm sm:text-base text-slate-800">
-                        <div class="py-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
-                            <span><strong>1 Farad (F)</strong> = 1.000 milifarad (mF)</span>
-                            <span class="text-xs sm:text-sm font-medium text-blue-700">$1\text{ F} = 10^0\text{ F}$</span>
+                <!-- Kontroller ve Canlı Göstergeler -->
+                <div class="no-print grid grid-cols-1 md:grid-cols-12 gap-4 bg-blue-50/50 border border-blue-100 rounded-xl p-4">
+                    <div class="md:col-span-7 space-y-3">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button id="sim1ToggleBtn" onclick="sim1ToggleSwitch()" class="px-4 py-2 text-sm font-bold rounded-lg bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition-colors">
+                                Anahtarı KAPAT (Şarj Et)
+                            </button>
+                            <button onclick="sim1Reset()" class="px-3.5 py-2 text-sm font-semibold rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 transition-colors">
+                                Sıfırla
+                            </button>
                         </div>
-                        <div class="py-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
-                            <span><strong>1 milifarad (mF)</strong> = 1.000 mikrofarad (µF)</span>
-                            <span class="text-xs sm:text-sm font-medium text-blue-700">$1\text{ mF} = 10^{-3}\text{ F}$</span>
-                        </div>
-                        <div class="py-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
-                            <span><strong>1 mikrofarad (µF)</strong> = 1.000 nanofarad (nF)</span>
-                        <div class="px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 hover:bg-blue-50/30 transition-colors">
-                            <span class="font-medium text-slate-800">1 pikofarad (<strong class="text-blue-700">pF</strong>)</span>
-                            <div class="flex items-center gap-2">
-                                <span class="text-slate-700 font-semibold">= $10^{-12}\text{ F}$</span>
-                                <span class="text-xs font-medium text-blue-700 bg-blue-50 border border-blue-100 px-2 py-0.5 rounded">en küçük yaygın birim</span>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                            <div>
+                                <div class="flex justify-between font-semibold text-slate-700 mb-1">
+                                    <span>Kaynak ($V$)</span><span id="sim1VVal" class="text-blue-700">12 V</span>
+                                </div>
+                                <input id="sim1V" type="range" min="3" max="24" step="1" value="12" class="w-full slider-blue" oninput="sim1UpdateParams()">
+                            </div>
+                            <div>
+                                <div class="flex justify-between font-semibold text-slate-700 mb-1">
+                                    <span>Direnç ($R$)</span><span id="sim1RVal" class="text-blue-700">2 kΩ</span>
+                                </div>
+                                <input id="sim1R" type="range" min="1" max="10" step="0.5" value="2" class="w-full slider-blue" oninput="sim1UpdateParams()">
+                            </div>
+                            <div>
+                                <div class="flex justify-between font-semibold text-slate-700 mb-1">
+                                    <span>Kapasitans ($C$)</span><span id="sim1CVal" class="text-blue-700">500 µF</span>
+                                </div>
+                                <input id="sim1C" type="range" min="100" max="1000" step="50" value="500" class="w-full slider-blue" oninput="sim1UpdateParams()">
                             </div>
                         </div>
                     </div>
-                </div>
-            </div>
 
-            <!-- Formula Cards Grid (Formül 1 - 4) -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div class="print-break-inside-avoid rounded-xl border border-blue-200 bg-white p-5 shadow-sm">
-                    <div class="flex items-center justify-between gap-2 mb-1.5">
-                        <div class="text-xs font-semibold uppercase tracking-wider text-blue-600">Temel Yük Denklemi</div>
-                        <span class="px-2 py-0.5 text-xs font-bold rounded-md bg-blue-600 text-white shrink-0">Formül 1</span>
-                    </div>
-                    <div class="bg-blue-50/60 rounded-lg py-3 px-4 text-center text-slate-900 border border-blue-100">
-                        $$Q = C \cdot V$$
-                    </div>
-                    <p class="mt-2.5 text-sm text-slate-600">Plakalarda depolanan yük ($Q$), kapasitans ($C$) ve uçlarındaki gerilim ($V$) ile doğru orantılıdır.</p>
-                </div>
-
-                <div class="print-break-inside-avoid rounded-xl border border-blue-200 bg-white p-5 shadow-sm">
-                    <div class="flex items-center justify-between gap-2 mb-1.5">
-                        <div class="text-xs font-semibold uppercase tracking-wider text-blue-600">Akım – Gerilim (Türev İlişkisi)</div>
-                        <span class="px-2 py-0.5 text-xs font-bold rounded-md bg-blue-600 text-white shrink-0">Formül 2</span>
-                    </div>
-                    <div class="bg-blue-50/60 rounded-lg py-3 px-4 text-center text-slate-900 border border-blue-100">
-                        $$I = C \cdot \frac{dV}{dt}$$
-                    </div>
-                    <p class="mt-2.5 text-sm text-slate-600">Kapasitörden akım <strong>ancak gerilim değişirken</strong> akar. Gerilim sabitse akım sıfırdır.</p>
-                </div>
-
-                <div class="print-break-inside-avoid rounded-xl border border-blue-200 bg-white p-5 shadow-sm">
-                    <div class="flex items-center justify-between gap-2 mb-1.5">
-                        <div class="text-xs font-semibold uppercase tracking-wider text-blue-600">Ters İlişki (İntegral Formu)</div>
-                        <span class="px-2 py-0.5 text-xs font-bold rounded-md bg-blue-600 text-white shrink-0">Formül 3</span>
-                    </div>
-                    <div class="bg-blue-50/60 rounded-lg py-3 px-4 text-center text-slate-900 border border-blue-100">
-                        $$V(t) = V(t_0) + \frac{1}{C} \int_{t_0}^{t} I(t)\,dt$$
-                    </div>
-                    <p class="mt-2.5 text-sm text-slate-600">Kapasitör gerilimi, akım aktıkça zamanla birikir.</p>
-                </div>
-
-                <div class="print-break-inside-avoid rounded-xl border border-blue-200 bg-white p-5 shadow-sm">
-                    <div class="flex items-center justify-between gap-2 mb-1.5">
-                        <div class="text-xs font-semibold uppercase tracking-wider text-blue-600">Depolanan Enerji</div>
-                        <span class="px-2 py-0.5 text-xs font-bold rounded-md bg-blue-600 text-white shrink-0">Formül 4</span>
-                    </div>
-                    <div class="bg-blue-50/60 rounded-lg py-3 px-4 text-center text-slate-900 border border-blue-100">
-                        $$W = \frac{1}{2} C V^2$$
-                    </div>
-                    <p class="mt-2.5 text-sm text-slate-600">Enerji sadece gerilime bağlıdır; oraya nasıl ulaşıldığına değil. Birimi <strong>Joule (J)</strong>'dür.</p>
-                </div>
-            </div>
-
-            <!-- İki Kritik Kural -->
-            <div class="print-break-inside-avoid rounded-xl border border-blue-200 bg-blue-50/40 p-5 space-y-3">
-                <h3 class="text-base font-bold text-blue-900">Kapasitörler İçin İki Kritik Kural</h3>
-                <ul class="space-y-2 text-sm sm:text-base text-slate-700">
-                    <li class="flex items-start gap-2.5">
-                        <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-blue-600 text-white text-xs font-bold shrink-0 mt-0.5">1</span>
-                        <span><strong>DC Kararlı Durum:</strong> Doğru akımda gerilim değişimi sıfır olduğu için ($\frac{dV}{dt} = 0$) akım sıfırdır. Kapasitör DC kararlı durumda <strong>açık devre</strong> gibi davranır.</span>
-                    </li>
-                    <li class="flex items-start gap-2.5">
-                        <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-blue-600 text-white text-xs font-bold shrink-0 mt-0.5">2</span>
-                        <span><strong>Süreklilik Koşulu ($V(0^-) = V(0^+)$):</strong> Kapasitör gerilimi anlık olarak değişemez. Fiziksel olarak gerilimi anında değiştirmek sonsuz akım gerektirir ki bu imkansızdır.</span>
-                    </li>
-                </ul>
-            </div>
-
-            <!-- Capacitor Solved Examples (3 Examples) -->
-            <div class="space-y-3 pt-2">
-                <h3 class="text-lg font-bold text-slate-900">Çözümlü Örnekler — Kondansatör (3 Örnek)</h3>
-
-                <!-- Örnek 1 -->
-                <div class="accordion-item print-break-inside-avoid rounded-xl border border-slate-200 overflow-hidden bg-white">
-                    <button onclick="toggleAccordion(this)" class="w-full text-left px-5 py-4 flex items-center justify-between gap-4 hover:bg-blue-50/50 transition-colors">
-                        <div class="flex items-start gap-3">
-                            <span class="px-2 py-0.5 text-xs font-bold rounded bg-blue-100 text-blue-800 shrink-0 mt-0.5">Örnek 1</span>
-                            <span class="text-sm sm:text-base font-medium text-slate-800">
-                                $47\text{ }\mu\text{F}$ bir kondansatör $12\text{ V}$ gerilime şarj edildiğinde depoladığı enerji kaç $\mu\text{J}$ ve $\text{mJ}$ olur?
-                            </span>
+                    <div class="md:col-span-5 grid grid-cols-2 sm:grid-cols-3 gap-2 text-center">
+                        <div class="bg-white rounded-lg border border-blue-100 p-2">
+                            <div class="text-[11px] text-slate-500 font-medium">Zaman Sabiti ($\tau$)</div>
+                            <div id="sim1Tau" class="text-sm font-extrabold text-blue-700">1.00 s</div>
                         </div>
-                        <svg class="accordion-chevron no-print w-5 h-5 text-slate-400 shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
-                    </button>
-                    <div class="accordion-content border-t border-slate-100 bg-slate-50/70 px-5 py-4 text-sm text-slate-700 space-y-2">
-                        <p><strong>Verilenler:</strong> $C = 47\text{ }\mu\text{F}$, $V = 12\text{ V}$</p>
-                        <p><strong>Çözüm:</strong></p>
-                        <div>
-                            <span class="inline-block font-semibold text-blue-700 mb-1">(Formül 4)</span>
-                            $$W = \frac{1}{2} \cdot C \cdot V^2 = 0{,}5 \cdot 47 \cdot (12)^2 = 0{,}5 \cdot 47 \cdot 144 = \mathbf{3384\text{ }\mu\text{J} = 3{,}384\text{ mJ}}$$
+                        <div class="bg-white rounded-lg border border-blue-100 p-2">
+                            <div class="text-[11px] text-slate-500 font-medium">Tam Süre ($5\tau$)</div>
+                            <div id="sim15Tau" class="text-sm font-extrabold text-blue-700">5.00 s</div>
+                        </div>
+                        <div class="bg-white rounded-lg border border-blue-100 p-2 col-span-2 sm:col-span-1">
+                            <div class="text-[11px] text-slate-500 font-medium">Lamba Parlaklık</div>
+                            <div id="sim1Lamp" class="text-sm font-extrabold text-amber-600">%0</div>
+                        </div>
+                        <div class="bg-white rounded-lg border border-blue-100 p-2">
+                            <div class="text-[11px] text-slate-500 font-medium">Anlık $V_C$</div>
+                            <div id="sim1Vc" class="text-sm font-extrabold text-slate-800">0.00 V</div>
+                        </div>
+                        <div class="bg-white rounded-lg border border-blue-100 p-2 col-span-1 sm:col-span-2">
+                            <div class="text-[11px] text-slate-500 font-medium">Anlık $I_C$</div>
+                            <div id="sim1Ic" class="text-sm font-extrabold text-rose-600">0.00 mA</div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Örnek 2 -->
-                <div class="accordion-item print-break-inside-avoid rounded-xl border border-slate-200 overflow-hidden bg-white">
-                    <button onclick="toggleAccordion(this)" class="w-full text-left px-5 py-4 flex items-center justify-between gap-4 hover:bg-blue-50/50 transition-colors">
-                        <div class="flex items-start gap-3">
-                            <span class="px-2 py-0.5 text-xs font-bold rounded bg-blue-100 text-blue-800 shrink-0 mt-0.5">Örnek 2</span>
-                            <span class="text-sm sm:text-base font-medium text-slate-800">
-                                $22\text{ }\mu\text{F}$ bir kondansatörün uçlarındaki gerilim $0{,}5$ saniyede $0\text{ V}$'tan $10\text{ V}$'a doğrusal olarak yükseliyor. Kondansatörden geçen akım kaç $\mu\text{A}$'dir?
-                            </span>
-                        </div>
-                        <svg class="accordion-chevron no-print w-5 h-5 text-slate-400 shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
-                    </button>
-                    <div class="accordion-content border-t border-slate-100 bg-slate-50/70 px-5 py-4 text-sm text-slate-700 space-y-2">
-                        <p><strong>Verilenler:</strong> $C = 22\text{ }\mu\text{F}$, $\Delta V = 10 - 0 = 10\text{ V}$, $\Delta t = 0{,}5\text{ s}$</p>
-                        <p><strong>Çözüm:</strong></p>
-                        <div>
-                            <span class="inline-block font-semibold text-blue-700 mb-1">(Formül 2)</span>
-                            $$\frac{dV}{dt} = \frac{\Delta V}{\Delta t} = \frac{10\text{ V}}{0{,}5\text{ s}} = 20\text{ V/s}$$
-                        </div>
-                        <div>
-                            <span class="inline-block font-semibold text-blue-700 mb-1">(Formül 2)</span>
-                            $$I = C \cdot \frac{dV}{dt} = 22\text{ }\mu\text{F} \cdot 20\text{ V/s} = \mathbf{440\text{ }\mu\text{A}}$$
-                        </div>
+                <!-- Bağlantılı Konu Anlatımı -->
+                <div class="print-break-inside-avoid grid grid-cols-1 md:grid-cols-3 gap-4 text-sm leading-relaxed">
+                    <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+                        <h3 class="font-bold text-slate-900 mb-1.5">1. Şarj ve Deşarj Davranışı</h3>
+                        <p class="text-slate-600">
+                            Anahtar kapatıldığında DC kaynak, direnç ($R$) üzerinden kondansatör ($C$) plakalarında yük depolar. Anahtar açıldığında kaynak devreden ayrılır ve kondansatörde depolanan yük, paralel bağlı lamba üzerinden deşarj olur.
+                        </p>
                     </div>
-                </div>
-
-                <!-- Örnek 3 -->
-                <div class="accordion-item print-break-inside-avoid rounded-xl border border-slate-200 overflow-hidden bg-white">
-                    <button onclick="toggleAccordion(this)" class="w-full text-left px-5 py-4 flex items-center justify-between gap-4 hover:bg-blue-50/50 transition-colors">
-                        <div class="flex items-start gap-3">
-                            <span class="px-2 py-0.5 text-xs font-bold rounded bg-blue-100 text-blue-800 shrink-0 mt-0.5">Örnek 3</span>
-                            <span class="text-sm sm:text-base font-medium text-slate-800">
-                                $100\text{ }\mu\text{F}$ bir kondansatörde depolanan yük $2\text{ mC}$ ($2000\text{ }\mu\text{C}$) ise uçlarındaki gerilim ve depolanan enerji nedir?
-                            </span>
-                        </div>
-                        <svg class="accordion-chevron no-print w-5 h-5 text-slate-400 shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
-                    </button>
-                    <div class="accordion-content border-t border-slate-100 bg-slate-50/70 px-5 py-4 text-sm text-slate-700 space-y-2">
-                        <p><strong>Verilenler:</strong> $C = 100\text{ }\mu\text{F}$, $Q = 2\text{ mC} = 2000\text{ }\mu\text{C}$</p>
-                        <p><strong>Çözüm:</strong></p>
-                        <div>
-                            <span class="inline-block font-semibold text-blue-700 mb-1">(Formül 1)</span>
-                            $$Q = C \cdot V \Rightarrow V = \frac{Q}{C} = \frac{2000\text{ }\mu\text{C}}{100\text{ }\mu\text{F}} = \mathbf{20\text{ V}}$$
-                        </div>
-                        <div>
-                            <span class="inline-block font-semibold text-blue-700 mb-1">(Formül 4)</span>
-                            $$W = \frac{1}{2} \cdot C \cdot V^2 = 0{,}5 \cdot 100 \cdot (20)^2 = \mathbf{20000\text{ }\mu\text{J} = 20\text{ mJ}}$$
+                    <div class="rounded-xl border border-blue-200 bg-blue-50/40 p-4">
+                        <h3 class="font-bold text-blue-900 mb-1.5">2. Akım–Gerilim İlişkisi ($I = C\frac{dV}{dt}$)</h3>
+                        <p class="text-slate-700">
+                            Kondansatör akımı, uçlarındaki gerilimin değişim hızıyla orantılıdır. Başlangıçta gerilim hızla yükseldiği için akım en yüksek değerdedir. Kondansatör dolduğunda gerilim sabitlenir ($\frac{dV}{dt} = 0$) ve kondansatör akımı sıfırlanır (<strong>DC'de açık devre</strong>).
+                        </p>
+                    </div>
+                    <div class="rounded-xl border border-slate-200 bg-white p-4">
+                        <h3 class="font-bold text-slate-900 mb-1.5">3. Zaman Sabiti: $\tau = R \cdot C$ ve $5\tau$</h3>
+                        <p class="text-slate-600 mb-2">Şarj ve deşarj süresi, direnç ve kapasitansın çarpımı olan <strong>zaman sabiti ($\tau$)</strong> ile belirlenir:</p>
+                        <div class="grid grid-cols-5 gap-1 text-center text-[11px] font-bold">
+                            <div class="bg-blue-50 border border-blue-200 rounded p-1">$1\tau$<br><span class="text-blue-700">%63.2</span></div>
+                            <div class="bg-blue-50 border border-blue-200 rounded p-1">$2\tau$<br><span class="text-blue-700">%86.5</span></div>
+                            <div class="bg-blue-50 border border-blue-200 rounded p-1">$3\tau$<br><span class="text-blue-700">%95.0</span></div>
+                            <div class="bg-blue-50 border border-blue-200 rounded p-1">$4\tau$<br><span class="text-blue-700">%98.2</span></div>
+                            <div class="bg-blue-600 text-white rounded p-1">$5\tau$<br><span>%99.3</span></div>
                         </div>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- BÖLÜM 2: BOBİN (İNDÜKTÖR) -->
-        <section id="induktor" class="space-y-6 pt-4">
-            <div class="flex items-center gap-3 border-b-2 border-amber-500 pb-3">
-                <div class="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center shrink-0">
-                    <!-- Inline SVG Inductor Symbol -->
-                    <svg class="w-6 h-6 text-amber-600" viewBox="0 0 40 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
-                        <path d="M2 14 H8 A4 4 0 0 1 16 14 A4 4 0 0 1 24 14 A4 4 0 0 1 32 14 H38"/>
-                    </svg>
-                </div>
+        <!-- ================================================================= -->
+        <!-- SİMÜLASYON 2: KONDANSATÖR (C) + FREKANSLI AC GÜÇ KAYNAĞI          -->
+        <!-- ================================================================= -->
+        <section id="sim2" class="rounded-2xl border-2 border-blue-200 bg-white overflow-hidden shadow-sm">
+            <div class="bg-blue-600 text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
                 <div>
-                    <span class="text-xs font-bold uppercase tracking-wider text-amber-600">Bölüm 2</span>
-                    <h2 class="text-2xl font-bold text-slate-900">Bobin (İndüktör)</h2>
+                    <span class="text-xs font-semibold uppercase tracking-wider text-blue-100">Simülasyon 2</span>
+                    <h2 class="text-lg sm:text-xl font-bold">Kondansatör (C) + Frekanslı AC Güç Kaynağı (Seri Lamba)</h2>
                 </div>
+                <span class="px-2.5 py-1 text-xs font-bold rounded-full bg-white/20 text-white">AC &amp; $90^\circ$ Faz Farkı</span>
             </div>
 
-            <!-- Quote Box -->
-            <blockquote class="border-l-4 border-amber-500 bg-amber-50/70 px-5 py-4 rounded-r-xl text-slate-700 italic">
-                “İndüktör, enerjisini manyetik alanında depolayan bir tel bobindir.”
-            </blockquote>
+            <div class="p-4 sm:p-6 space-y-5">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <div class="rounded-xl border border-blue-200 bg-slate-50/70 p-2">
+                        <div class="text-xs font-bold text-blue-700 px-2 pt-1 pb-0.5 flex justify-between">
+                            <span>Canlı AC Devre Şeması</span>
+                            <span>Frekans arttıkça lamba parlar!</span>
+                        </div>
+                        <div class="canvas-box">
+                            <canvas id="sim2Circuit"></canvas>
+                        </div>
+                    </div>
+                    <div class="rounded-xl border border-blue-200 bg-slate-50/70 p-2">
+                        <div class="text-xs font-bold text-blue-700 px-2 pt-1 pb-0.5 flex justify-between">
+                            <span>Osiloskop ($I_C$, $V_C$'den $90^\circ$ ileridedir)</span>
+                            <span class="flex gap-3">
+                                <span class="text-blue-600">● $V_C(t)$</span>
+                                <span class="text-rose-600">● $I_C(t)$</span>
+                            </span>
+                        </div>
+                        <div class="canvas-box">
+                            <canvas id="sim2Scope"></canvas>
+                        </div>
+                    </div>
+                </div>
 
-            <!-- Empedans & DC Davranışı -->
-            <div class="space-y-2 text-slate-700 leading-relaxed">
-                <h3 class="text-lg font-bold text-slate-900">Yapısı, İndüktans ve DC Davranışı</h3>
-                <p>
-                    Bobin (indüktör), enerjisini etrafındaki <strong>manyetik alanında</strong> depolar. İndüktans ($L$) birimi <strong>Henry (H)</strong>'dir; tipik değerler mikrohenry ($\mu\text{H}$) ile milihenry ($\text{mH}$) arasında değişir.
-                    Empedansı frekansla doğru orantılı olarak artar ($X_L = 2\pi f L$). Doğru akımda (DC) frekans sıfır olduğundan empedans sıfırdır; yani bobin DC kararlı durumda <strong>kısa devre</strong> gibi davranır.
-                </p>
+                <!-- Kontroller ve Göstergeler -->
+                <div class="no-print grid grid-cols-1 md:grid-cols-12 gap-4 bg-blue-50/50 border border-blue-100 rounded-xl p-4">
+                    <div class="md:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs items-center">
+                        <div>
+                            <div class="flex justify-between font-semibold text-slate-700 mb-1">
+                                <span>Frekans ($f$)</span><span id="sim2FVal" class="text-blue-700">100 Hz</span>
+                            </div>
+                            <input id="sim2F" type="range" min="10" max="500" step="10" value="100" class="w-full slider-blue" oninput="sim2UpdateParams()">
+                        </div>
+                        <div>
+                            <div class="flex justify-between font-semibold text-slate-700 mb-1">
+                                <span>Kapasitans ($C$)</span><span id="sim2CVal" class="text-blue-700">20 µF</span>
+                            </div>
+                            <input id="sim2C" type="range" min="1" max="100" step="1" value="20" class="w-full slider-blue" oninput="sim2UpdateParams()">
+                        </div>
+                    </div>
+                    <div class="md:col-span-6 grid grid-cols-3 gap-2 text-center">
+                        <div class="bg-white rounded-lg border border-blue-100 p-2">
+                            <div class="text-[11px] text-slate-500 font-medium">Reaktans ($X_C$)</div>
+                            <div id="sim2Xc" class="text-sm font-extrabold text-blue-700">79.6 Ω</div>
+                        </div>
+                        <div class="bg-white rounded-lg border border-blue-100 p-2">
+                            <div class="text-[11px] text-slate-500 font-medium">Devre Akımı ($I$)</div>
+                            <div id="sim2I" class="text-sm font-extrabold text-rose-600">150.8 mA</div>
+                        </div>
+                        <div class="bg-white rounded-lg border border-blue-100 p-2">
+                            <div class="text-[11px] text-slate-500 font-medium">Lamba Parlaklık</div>
+                            <div id="sim2Lamp" class="text-sm font-extrabold text-amber-600">%45</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bağlantılı Konu Anlatımı -->
+                <div class="print-break-inside-avoid rounded-xl border border-blue-200 bg-blue-50/30 p-4 text-sm text-slate-700 leading-relaxed space-y-2">
+                    <h3 class="font-bold text-blue-900">AC Altında Kapasitif Reaktans ($X_C$) ve Faz Farkı</h3>
+                    <p>
+                        Yönü ve genliği periyodik olarak değişen AC kaynak altında kondansatör sürekli şarj ve deşarj olur. Frekans ($f$) yükseldikçe gerilim değişim hızı ($\frac{dV}{dt}$) artar; bu da $I = C\frac{dV}{dt}$ gereği devre akımını artırır. Kondansatörün alternatif akıma gösterdiği tepki (kapasitif reaktans):
+                        $$X_C = \frac{1}{2\pi f C}$$
+                        Frekans arttıkça $X_C$ küçülür ve seri bağlı lamba daha parlak yanar. İdeal kondansatörde akım, gerilimden $90^\circ$ ileridedir.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- SİMÜLASYON 3: BOBİN (L) + DC GÜÇ KAYNAĞI                          -->
+        <!-- ================================================================= -->
+        <section id="sim3" class="rounded-2xl border-2 border-amber-300 bg-white overflow-hidden shadow-sm">
+            <div class="bg-amber-600 text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <span class="text-xs font-semibold uppercase tracking-wider text-amber-100">Simülasyon 3</span>
+                    <h2 class="text-lg sm:text-xl font-bold">Bobin (L) + DC Güç Kaynağı (Anahtar, Lamba ve Deşarj Kolu)</h2>
+                </div>
+                <span class="px-2.5 py-1 text-xs font-bold rounded-full bg-white/20 text-white">DC Enerjilenme / Deşarj</span>
             </div>
 
-            <!-- Formula Cards Grid -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div class="print-break-inside-avoid rounded-xl border border-amber-200 bg-white p-5 shadow-sm">
-                    <div class="flex items-center justify-between gap-2 mb-1.5">
-                        <div class="text-xs font-semibold uppercase tracking-wider text-amber-600">Temel Akı Denklemi</div>
-                        <span class="px-2 py-0.5 text-xs font-bold rounded-md bg-amber-600 text-white shrink-0">Formül 5</span>
+            <div class="p-4 sm:p-6 space-y-5">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <div class="rounded-xl border border-amber-200 bg-slate-50/70 p-2">
+                        <div class="text-xs font-bold text-amber-700 px-2 pt-1 pb-0.5 flex justify-between">
+                            <span>Canlı Devre Şeması (Paralel Deşarj Kolu)</span>
+                            <span id="sim3-state-label" class="text-slate-600">Anahtar AÇIK (Deşarj)</span>
+                        </div>
+                        <div class="canvas-box">
+                            <canvas id="sim3Circuit"></canvas>
+                        </div>
                     </div>
-                    <div class="bg-amber-50/60 rounded-lg py-3 px-4 text-center text-slate-900 border border-amber-100">
-                        $$\Phi = L \cdot I$$
-                    </div>
-                    <p class="mt-2.5 text-sm text-slate-600">Manyetik akı bağlaşımı ($\Phi$), bobinden geçen akım ($I$) ile doğru orantılıdır.</p>
-                </div>
-
-                <div class="print-break-inside-avoid rounded-xl border border-amber-200 bg-white p-5 shadow-sm">
-                    <div class="flex items-center justify-between gap-2 mb-1.5">
-                        <div class="text-xs font-semibold uppercase tracking-wider text-amber-600">Gerilim – Akım (Türev İlişkisi)</div>
-                        <span class="px-2 py-0.5 text-xs font-bold rounded-md bg-amber-600 text-white shrink-0">Formül 6</span>
-                    </div>
-                    <div class="bg-amber-50/60 rounded-lg py-3 px-4 text-center text-slate-900 border border-amber-100">
-                        $$V = L \cdot \frac{dI}{dt}$$
-                    </div>
-                    <p class="mt-2.5 text-sm text-slate-600">Bobin uçlarında gerilim <strong>ancak akım değişirken</strong> oluşur. Akım sabitse gerilim sıfırdır.</p>
-                </div>
-
-                <div class="print-break-inside-avoid rounded-xl border border-amber-200 bg-white p-5 shadow-sm">
-                    <div class="flex items-center justify-between gap-2 mb-1.5">
-                        <div class="text-xs font-semibold uppercase tracking-wider text-amber-600">Ters İlişki (İntegral Formu)</div>
-                        <span class="px-2 py-0.5 text-xs font-bold rounded-md bg-amber-600 text-white shrink-0">Formül 7</span>
-                    </div>
-                    <div class="bg-amber-50/60 rounded-lg py-3 px-4 text-center text-slate-900 border border-amber-100">
-                        $$I(t) = I(t_0) + \frac{1}{L} \int_{t_0}^{t} V(t)\,dt$$
-                    </div>
-                    <p class="mt-2.5 text-sm text-slate-600">İndüktördeki akım, gerilim uygulandıkça zamanla birikir.</p>
-                </div>
-
-                <div class="print-break-inside-avoid rounded-xl border border-amber-200 bg-white p-5 shadow-sm">
-                    <div class="flex items-center justify-between gap-2 mb-1.5">
-                        <div class="text-xs font-semibold uppercase tracking-wider text-amber-600">Depolanan Enerji</div>
-                        <span class="px-2 py-0.5 text-xs font-bold rounded-md bg-amber-600 text-white shrink-0">Formül 8</span>
-                    </div>
-                    <div class="bg-amber-50/60 rounded-lg py-3 px-4 text-center text-slate-900 border border-amber-100">
-                        $$W = \frac{1}{2} L I^2$$
-                    </div>
-                    <p class="mt-2.5 text-sm text-slate-600">Enerji sadece akıma bağlıdır; oraya nasıl ulaşıldığına değil. Birimi <strong>Joule (J)</strong>'dür.</p>
-                </div>
-            </div>
-
-            <!-- Inductor Solved Examples (3 Examples) -->
-            <div class="space-y-3 pt-2">
-                <h3 class="text-lg font-bold text-slate-900">Çözümlü Örnekler — Bobin (3 Örnek)</h3>
-
-                <!-- Örnek 1 -->
-                <div class="accordion-item print-break-inside-avoid rounded-xl border border-slate-200 overflow-hidden bg-white">
-                    <button onclick="toggleAccordion(this)" class="w-full text-left px-5 py-4 flex items-center justify-between gap-4 hover:bg-amber-50/50 transition-colors">
-                        <div class="flex items-start gap-3">
-                            <span class="px-2 py-0.5 text-xs font-bold rounded bg-amber-100 text-amber-800 shrink-0 mt-0.5">Örnek 1</span>
-                            <span class="text-sm sm:text-base font-medium text-slate-800">
-                                $0{,}25\text{ H}$ ($250\text{ mH}$) bir bobinden $4\text{ A}$ akım geçerken manyetik alanda depolanan enerji kaç Joule olur?
+                    <div class="rounded-xl border border-amber-200 bg-slate-50/70 p-2">
+                        <div class="text-xs font-bold text-amber-700 px-2 pt-1 pb-0.5 flex justify-between">
+                            <span>Zaman Grafiği: $I_L(t)$ ve $V_L(t)$</span>
+                            <span class="flex gap-3">
+                                <span class="text-amber-600">● $I_L(t)$</span>
+                                <span class="text-blue-600">● $V_L(t)$</span>
                             </span>
                         </div>
-                        <svg class="accordion-chevron no-print w-5 h-5 text-slate-400 shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
-                    </button>
-                    <div class="accordion-content border-t border-slate-100 bg-slate-50/70 px-5 py-4 text-sm text-slate-700 space-y-2">
-                        <p><strong>Verilenler:</strong> $L = 0{,}25\text{ H}$, $I = 4\text{ A}$</p>
-                        <p><strong>Çözüm:</strong></p>
-                        <div>
-                            <span class="inline-block font-semibold text-amber-700 mb-1">(Formül 8)</span>
-                            $$W = \frac{1}{2} \cdot L \cdot I^2 = 0{,}5 \cdot 0{,}25 \cdot (4)^2 = 0{,}5 \cdot 0{,}25 \cdot 16 = \mathbf{2\text{ J}}$$
+                        <div class="canvas-box">
+                            <canvas id="sim3Scope"></canvas>
                         </div>
                     </div>
                 </div>
 
-                <!-- Örnek 2 -->
-                <div class="accordion-item print-break-inside-avoid rounded-xl border border-slate-200 overflow-hidden bg-white">
-                    <button onclick="toggleAccordion(this)" class="w-full text-left px-5 py-4 flex items-center justify-between gap-4 hover:bg-amber-50/50 transition-colors">
-                        <div class="flex items-start gap-3">
-                            <span class="px-2 py-0.5 text-xs font-bold rounded bg-amber-100 text-amber-800 shrink-0 mt-0.5">Örnek 2</span>
-                            <span class="text-sm sm:text-base font-medium text-slate-800">
-                                $50\text{ mH}$ ($0{,}05\text{ H}$) bir bobinden geçen akım $0{,}1$ saniyede $2\text{ A}$'den $6\text{ A}$'e doğrusal olarak artıyor. Bobin uçlarında indüklenen gerilim kaç V olur?
-                            </span>
+                <!-- Kontroller ve Göstergeler -->
+                <div class="no-print grid grid-cols-1 md:grid-cols-12 gap-4 bg-amber-50/60 border border-amber-200 rounded-xl p-4">
+                    <div class="md:col-span-7 space-y-3">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button id="sim3ToggleBtn" onclick="sim3ToggleSwitch()" class="px-4 py-2 text-sm font-bold rounded-lg bg-amber-600 hover:bg-amber-700 text-white shadow-sm transition-colors">
+                                Anahtarı KAPAT (Enerjilendir)
+                            </button>
+                            <button onclick="sim3Reset()" class="px-3.5 py-2 text-sm font-semibold rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 transition-colors">
+                                Sıfırla
+                            </button>
                         </div>
-                        <svg class="accordion-chevron no-print w-5 h-5 text-slate-400 shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
-                    </button>
-                    <div class="accordion-content border-t border-slate-100 bg-slate-50/70 px-5 py-4 text-sm text-slate-700 space-y-2">
-                        <p><strong>Verilenler:</strong> $L = 0{,}05\text{ H}$, $\Delta I = 6 - 2 = 4\text{ A}$, $\Delta t = 0{,}1\text{ s}$</p>
-                        <p><strong>Çözüm:</strong></p>
-                        <div>
-                            <span class="inline-block font-semibold text-amber-700 mb-1">(Formül 6)</span>
-                            $$\frac{dI}{dt} = \frac{\Delta I}{\Delta t} = \frac{4\text{ A}}{0{,}1\text{ s}} = 40\text{ A/s}$$
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                            <div>
+                                <div class="flex justify-between font-semibold text-slate-700 mb-1">
+                                    <span>Kaynak ($V$)</span><span id="sim3VVal" class="text-amber-700">12 V</span>
+                                </div>
+                                <input id="sim3V" type="range" min="3" max="24" step="1" value="12" class="w-full slider-amber" oninput="sim3UpdateParams()">
+                            </div>
+                            <div>
+                                <div class="flex justify-between font-semibold text-slate-700 mb-1">
+                                    <span>Direnç ($R$)</span><span id="sim3RVal" class="text-amber-700">10 Ω</span>
+                                </div>
+                                <input id="sim3R" type="range" min="2" max="50" step="2" value="10" class="w-full slider-amber" oninput="sim3UpdateParams()">
+                            </div>
+                            <div>
+                                <div class="flex justify-between font-semibold text-slate-700 mb-1">
+                                    <span>İndüktans ($L$)</span><span id="sim3LVal" class="text-amber-700">1.0 H</span>
+                                </div>
+                                <input id="sim3L" type="range" min="0.1" max="2" step="0.1" value="1.0" class="w-full slider-amber" oninput="sim3UpdateParams()">
+                            </div>
                         </div>
-                        <div>
-                            <span class="inline-block font-semibold text-amber-700 mb-1">(Formül 6)</span>
-                            $$V = L \cdot \frac{dI}{dt} = 0{,}05 \cdot 40 = \mathbf{2\text{ V}}$$
+                    </div>
+
+                    <div class="md:col-span-5 grid grid-cols-2 sm:grid-cols-3 gap-2 text-center">
+                        <div class="bg-white rounded-lg border border-amber-200 p-2">
+                            <div class="text-[11px] text-slate-500 font-medium">Zaman Sabiti ($\tau$)</div>
+                            <div id="sim3Tau" class="text-sm font-extrabold text-amber-700">0.10 s</div>
+                        </div>
+                        <div class="bg-white rounded-lg border border-amber-200 p-2">
+                            <div class="text-[11px] text-slate-500 font-medium">Tam Süre ($5\tau$)</div>
+                            <div id="sim35Tau" class="text-sm font-extrabold text-amber-700">0.50 s</div>
+                        </div>
+                        <div class="bg-white rounded-lg border border-amber-200 p-2 col-span-2 sm:col-span-1">
+                            <div class="text-[11px] text-slate-500 font-medium">Lamba Parlaklık</div>
+                            <div id="sim3Lamp" class="text-sm font-extrabold text-amber-600">%0</div>
+                        </div>
+                        <div class="bg-white rounded-lg border border-amber-200 p-2">
+                            <div class="text-[11px] text-slate-500 font-medium">Anlık $I_L$</div>
+                            <div id="sim3Il" class="text-sm font-extrabold text-slate-800">0.00 A</div>
+                        </div>
+                        <div class="bg-white rounded-lg border border-amber-200 p-2 col-span-1 sm:col-span-2">
+                            <div class="text-[11px] text-slate-500 font-medium">Anlık $V_L$</div>
+                            <div id="sim3Vl" class="text-sm font-extrabold text-blue-600">0.00 V</div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Örnek 3 -->
-                <div class="accordion-item print-break-inside-avoid rounded-xl border border-slate-200 overflow-hidden bg-white">
-                    <button onclick="toggleAccordion(this)" class="w-full text-left px-5 py-4 flex items-center justify-between gap-4 hover:bg-amber-50/50 transition-colors">
-                        <div class="flex items-start gap-3">
-                            <span class="px-2 py-0.5 text-xs font-bold rounded bg-amber-100 text-amber-800 shrink-0 mt-0.5">Örnek 3</span>
-                            <span class="text-sm sm:text-base font-medium text-slate-800">
-                                $10\text{ mH}$ bir bobinin depoladığı enerji $45\text{ mJ}$ ($0{,}045\text{ J}$) ise üzerinden geçen akım kaç Amperdir?
-                            </span>
-                        </div>
-                        <svg class="accordion-chevron no-print w-5 h-5 text-slate-400 shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
-                    </button>
-                    <div class="accordion-content border-t border-slate-100 bg-slate-50/70 px-5 py-4 text-sm text-slate-700 space-y-2">
-                        <p><strong>Verilenler:</strong> $L = 10\text{ mH} = 0{,}01\text{ H}$, $W = 45\text{ mJ} = 0{,}045\text{ J}$</p>
-                        <p><strong>Çözüm:</strong></p>
-                        <div>
-                            <span class="inline-block font-semibold text-amber-700 mb-1">(Formül 8)</span>
-                            $$W = \frac{1}{2} \cdot L \cdot I^2 \Rightarrow I = \sqrt{\frac{2W}{L}} = \sqrt{\frac{2 \cdot 0{,}045}{0{,}01}} = \sqrt{9} = \mathbf{3\text{ A}}$$
-                        </div>
+                <!-- Bağlantılı Konu Anlatımı -->
+                <div class="print-break-inside-avoid grid grid-cols-1 md:grid-cols-2 gap-4 text-sm leading-relaxed">
+                    <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+                        <h3 class="font-bold text-slate-900 mb-1.5">DC Altında Akım ve Deşarj Davranışı</h3>
+                        <p class="text-slate-600">
+                            Bobin, üzerinden geçen akımın ani değişimine karşı koyar. Anahtar kapatıldığında akım üstel olarak yükselir. Anahtar açıldığında kaynak devreden çıkar ve bobinin manyetik alanında depolanan enerji, paralel lamba kolu üzerinden deşarj olur.
+                        </p>
+                    </div>
+                    <div class="rounded-xl border border-amber-200 bg-amber-50/40 p-4">
+                        <h3 class="font-bold text-amber-900 mb-1.5">Gerilim–Akım İlişkisi: $V = L\frac{dI}{dt}$ ve $\tau = \frac{L}{R}$</h3>
+                        <p class="text-slate-700">
+                            Bobin üzerindeki gerilim yalnızca akım değişirken oluşur. Kararlı durumda ($5\tau$ sonunda) $\frac{dI}{dt} = 0$ olduğundan $V_L = 0$ olur; bobin <strong>DC'de kısa devre</strong> gibi davranır. Zaman sabiti $\tau = \frac{L}{R}$ ile hesaplanır.
+                        </p>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- BÖLÜM 3: DÜALİTE KARŞILAŞTIRMA TABLOSU -->
-        <section id="dualite" class="space-y-6 pt-4 print-break-inside-avoid">
-            <div class="border-b-2 border-slate-800 pb-3">
-                <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Bölüm 3</span>
-                <h2 class="text-2xl font-bold text-slate-900">Düalite (Ayna Görüntüsü) Karşılaştırma Tablosu</h2>
-        <!-- BÖLÜM 3: KARŞILAŞTIRMA TABLOSU -->
-        <section id="karsilastirma" class="space-y-6 pt-4 print-break-inside-avoid">
-            <div class="border-b-2 border-slate-800 pb-3">
-                <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Bölüm 3</span>
-                <h2 class="text-2xl font-bold text-slate-900">Karşılaştırma Tablosu</h2>
+        <!-- ================================================================= -->
+        <!-- SİMÜLASYON 4: BOBİN (L) + FREKANSLI AC GÜÇ KAYNAĞI                -->
+        <!-- ================================================================= -->
+        <section id="sim4" class="rounded-2xl border-2 border-amber-300 bg-white overflow-hidden shadow-sm">
+            <div class="bg-amber-600 text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <span class="text-xs font-semibold uppercase tracking-wider text-amber-100">Simülasyon 4</span>
+                    <h2 class="text-lg sm:text-xl font-bold">Bobin (L) + Frekanslı AC Güç Kaynağı (Seri Lamba)</h2>
+                </div>
+                <span class="px-2.5 py-1 text-xs font-bold rounded-full bg-white/20 text-white">AC &amp; $90^\circ$ Faz Farkı</span>
             </div>
 
+            <div class="p-4 sm:p-6 space-y-5">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <div class="rounded-xl border border-amber-200 bg-slate-50/70 p-2">
+                        <div class="text-xs font-bold text-amber-700 px-2 pt-1 pb-0.5 flex justify-between">
+                            <span>Canlı AC Devre Şeması</span>
+                            <span>Frekans arttıkça lamba kısılır!</span>
+                        </div>
+                        <div class="canvas-box">
+                            <canvas id="sim4Circuit"></canvas>
+                        </div>
+                    </div>
+                    <div class="rounded-xl border border-amber-200 bg-slate-50/70 p-2">
+                        <div class="text-xs font-bold text-amber-700 px-2 pt-1 pb-0.5 flex justify-between">
+                            <span>Osiloskop ($I_L$, $V_L$'den $90^\circ$ geridedir)</span>
+                            <span class="flex gap-3">
+                                <span class="text-blue-600">● $V_L(t)$</span>
+                                <span class="text-amber-600">● $I_L(t)$</span>
+                            </span>
+                        </div>
+                        <div class="canvas-box">
+                            <canvas id="sim4Scope"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kontroller ve Göstergeler -->
+                <div class="no-print grid grid-cols-1 md:grid-cols-12 gap-4 bg-amber-50/60 border border-amber-200 rounded-xl p-4">
+                    <div class="md:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs items-center">
+                        <div>
+                            <div class="flex justify-between font-semibold text-slate-700 mb-1">
+                                <span>Frekans ($f$)</span><span id="sim4FVal" class="text-amber-700">100 Hz</span>
+                            </div>
+                            <input id="sim4F" type="range" min="10" max="500" step="10" value="100" class="w-full slider-amber" oninput="sim4UpdateParams()">
+                        </div>
+                        <div>
+                            <div class="flex justify-between font-semibold text-slate-700 mb-1">
+                                <span>İndüktans ($L$)</span><span id="sim4LVal" class="text-amber-700">150 mH</span>
+                            </div>
+                            <input id="sim4L" type="range" min="10" max="500" step="10" value="150" class="w-full slider-amber" oninput="sim4UpdateParams()">
+                        </div>
+                    </div>
+                    <div class="md:col-span-6 grid grid-cols-3 gap-2 text-center">
+                        <div class="bg-white rounded-lg border border-amber-200 p-2">
+                            <div class="text-[11px] text-slate-500 font-medium">Reaktans ($X_L$)</div>
+                            <div id="sim4Xl" class="text-sm font-extrabold text-amber-700">94.2 Ω</div>
+                        </div>
+                        <div class="bg-white rounded-lg border border-amber-200 p-2">
+                            <div class="text-[11px] text-slate-500 font-medium">Devre Akımı ($I$)</div>
+                            <div id="sim4I" class="text-sm font-extrabold text-rose-600">127.3 mA</div>
+                        </div>
+                        <div class="bg-white rounded-lg border border-amber-200 p-2">
+                            <div class="text-[11px] text-slate-500 font-medium">Lamba Parlaklık</div>
+                            <div id="sim4Lamp" class="text-sm font-extrabold text-amber-600">%38</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bağlantılı Konu Anlatımı -->
+                <div class="print-break-inside-avoid rounded-xl border border-amber-200 bg-amber-50/40 p-4 text-sm text-slate-700 leading-relaxed space-y-2">
+                    <h3 class="font-bold text-amber-900">AC Altında İndüktif Reaktans ($X_L$) ve Faz Farkı</h3>
+                    <p>
+                        Frekans ($f$) yükseldikçe akımın değişim hızı ($\frac{dI}{dt}$) artar ve bobin bu değişime daha büyük bir karşı gerilimle tepki verir. Bobinin alternatif akıma gösterdiği tepki (indüktif reaktans):
+                        $$X_L = 2\pi f L$$
+                        Frekans arttıkça $X_L$ büyür, devre akımı düşer ve seri bağlı lamba kısılır. İdeal bobinde akım, gerilimden $90^\circ$ geridedir.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- ÖZET KARŞILAŞTIRMA TABLOSU                                        -->
+        <!-- ================================================================= -->
+        <section id="ozet" class="print-break-inside-avoid space-y-4 pt-2">
+            <div class="border-b-2 border-slate-900 pb-2">
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Özet Karşılaştırma Tablosu: Kondansatör (C) vs Bobin (L)</h2>
+            </div>
             <div class="overflow-x-auto rounded-xl border border-slate-200 shadow-sm">
-                <table class="w-full text-left border-collapse text-sm sm:text-base">
+                <table class="w-full text-left border-collapse text-sm">
                     <thead>
-                        <tr class="border-b border-slate-200 bg-slate-50">
-                            <th class="py-3.5 px-4 font-bold text-slate-700">Özellik</th>
-                            <th class="py-3.5 px-4 font-bold text-blue-700 bg-blue-50/60">Kondansatör (Kapasitör)</th>
-                            <th class="py-3.5 px-4 font-bold text-amber-700 bg-amber-50/60">Bobin (İndüktör)</th>
+                        <tr class="bg-slate-50 border-b border-slate-200">
+                            <th class="py-3 px-4 font-bold text-slate-700">Özellik</th>
+                            <th class="py-3 px-4 font-bold text-blue-700 bg-blue-50/60">Kondansatör (C)</th>
+                            <th class="py-3 px-4 font-bold text-amber-700 bg-amber-50/60">Bobin (L)</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-200 bg-white">
                         <tr>
-                            <td class="py-3.5 px-4 font-semibold text-slate-800">Temel Denklem</td>
-                            <td class="py-3.5 px-4 text-slate-700 bg-blue-50/20">$I = C \cdot \dfrac{dV}{dt}$</td>
-                            <td class="py-3.5 px-4 text-slate-700 bg-amber-50/20">$V = L \cdot \dfrac{dI}{dt}$</td>
+                            <td class="py-3 px-4 font-semibold text-slate-800">Temel Formül</td>
+                            <td class="py-3 px-4 text-slate-700 bg-blue-50/20">$I = C \cdot \dfrac{dV}{dt}$</td>
+                            <td class="py-3 px-4 text-slate-700 bg-amber-50/20">$V = L \cdot \dfrac{dI}{dt}$</td>
                         </tr>
                         <tr>
-                            <td class="py-3.5 px-4 font-semibold text-slate-800">Enerji Formülü</td>
-                            <td class="py-3.5 px-4 text-slate-700 bg-blue-50/20">$W = \dfrac{1}{2} C V^2$</td>
-                            <td class="py-3.5 px-4 text-slate-700 bg-amber-50/20">$W = \dfrac{1}{2} L I^2$</td>
+                            <td class="py-3 px-4 font-semibold text-slate-800">Enerji Deposu</td>
+                            <td class="py-3 px-4 text-slate-700 bg-blue-50/20">Elektrik alanı — $W = \dfrac{1}{2}CV^2$</td>
+                            <td class="py-3 px-4 text-slate-700 bg-amber-50/20">Manyetik alan — $W = \dfrac{1}{2}LI^2$</td>
                         </tr>
                         <tr>
-                            <td class="py-3.5 px-4 font-semibold text-slate-800">Enerji Deposu</td>
-                            <td class="py-3.5 px-4 text-slate-700 bg-blue-50/20">Elektrik alanı</td>
-                            <td class="py-3.5 px-4 text-slate-700 bg-amber-50/20">Manyetik alan</td>
+                            <td class="py-3 px-4 font-semibold text-slate-800">Zaman Sabiti ($\tau$)</td>
+                            <td class="py-3 px-4 text-slate-700 bg-blue-50/20">$\tau = R \cdot C$ (Tam süre $\approx 5\tau$)</td>
+                            <td class="py-3 px-4 text-slate-700 bg-amber-50/20">$\tau = \dfrac{L}{R}$ (Tam süre $\approx 5\tau$)</td>
                         </tr>
                         <tr>
-                            <td class="py-3.5 px-4 font-semibold text-slate-800">Sürekli Büyüklük (Sıçrayamaz)</td>
-                            <td class="py-3.5 px-4 text-slate-700 bg-blue-50/20">Gerilim ($V$)</td>
-                            <td class="py-3.5 px-4 text-slate-700 bg-amber-50/20">Akım ($I$)</td>
+                            <td class="py-3 px-4 font-semibold text-slate-800">DC Kararlı Durum</td>
+                            <td class="py-3 px-4 font-bold text-blue-700 bg-blue-50/20">Açık devre ($I = 0$)</td>
+                            <td class="py-3 px-4 font-bold text-amber-700 bg-amber-50/20">Kısa devre ($V = 0$)</td>
                         </tr>
                         <tr>
-                            <td class="py-3.5 px-4 font-semibold text-slate-800">DC Kararlı Durum</td>
-                            <td class="py-3.5 px-4 font-semibold text-blue-700 bg-blue-50/20">Açık devre ($I = 0$)</td>
-                            <td class="py-3.5 px-4 font-semibold text-amber-700 bg-amber-50/20">Kısa devre ($V = 0$)</td>
+                            <td class="py-3 px-4 font-semibold text-slate-800">AC Reaktans &amp; Frekans</td>
+                            <td class="py-3 px-4 text-slate-700 bg-blue-50/20">$X_C = \dfrac{1}{2\pi f C}$ ($f \uparrow \Rightarrow X_C \downarrow$, lamba <strong>parlar</strong>)</td>
+                            <td class="py-3 px-4 text-slate-700 bg-amber-50/20">$X_L = 2\pi f L$ ($f \uparrow \Rightarrow X_L \uparrow$, lamba <strong>kısılır</strong>)</td>
+                        </tr>
+                        <tr>
+                            <td class="py-3 px-4 font-semibold text-slate-800">Süreklilik &amp; Faz Farkı</td>
+                            <td class="py-3 px-4 text-slate-700 bg-blue-50/20">Gerilim sıçrayamaz; Akım $90^\circ$ ileridedir</td>
+                            <td class="py-3 px-4 text-slate-700 bg-amber-50/20">Akım sıçrayamaz; Akım $90^\circ$ geridedir</td>
                         </tr>
                     </tbody>
                 </table>
@@ -502,9 +555,626 @@
 
     </main>
 
+    <!-- Tüm Simülasyonların JavaScript Motoru -->
     <script>
-        // Render math formulas with KaTeX once loaded
-        document.addEventListener("DOMContentLoaded", function () {
+        // --- Yardımcı: Responsive Canvas ölçekleme ---
+        function setupCanvas(id) {
+            const c = document.getElementById(id);
+            const rect = c.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            if (c.width !== Math.round(rect.width * dpr) || c.height !== Math.round(rect.height * dpr)) {
+                c.width = Math.round(rect.width * dpr);
+                c.height = Math.round(rect.height * dpr);
+            }
+            const ctx = c.getContext('2d');
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            return { ctx, w: rect.width, h: rect.height };
+        }
+
+        // Lamba çizim yardımcısı
+        function drawLamp(ctx, x, y, r, brightness) {
+            const b = Math.max(0, Math.min(1, brightness));
+            if (b > 0.02) {
+                const grad = ctx.createRadialGradient(x, y, r * 0.2, x, y, r * (1.8 + b * 1.4));
+                grad.addColorStop(0, `rgba(251, 191, 36, ${0.85 * b})`);
+                grad.addColorStop(1, 'rgba(251, 191, 36, 0)');
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.arc(x, y, r * (1.8 + b * 1.4), 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.fillStyle = b > 0.05 ? `rgba(254, 240, 138, ${0.25 + 0.75 * b})` : '#ffffff';
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(x, y, r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Flaman (X)
+            ctx.beginPath();
+            ctx.moveTo(x - r * 0.55, y - r * 0.55);
+            ctx.lineTo(x + r * 0.55, y + r * 0.55);
+            ctx.moveTo(x + r * 0.55, y - r * 0.55);
+            ctx.lineTo(x - r * 0.55, y + r * 0.55);
+            ctx.strokeStyle = b > 0.3 ? '#b45309' : '#64748b';
+            ctx.lineWidth = 1.8;
+            ctx.stroke();
+        }
+
+        // Akım noktaları çizimi (çizgi boyunca)
+        function drawDotsAlongPath(ctx, points, phase, color, count) {
+            ctx.fillStyle = color;
+            let totalLen = 0;
+            const segs = [];
+            for (let i = 0; i < points.length - 1; i++) {
+                const dx = points[i + 1][0] - points[i][0];
+                const dy = points[i + 1][1] - points[i][1];
+                const len = Math.hypot(dx, dy);
+                segs.push({ x1: points[i][0], y1: points[i][1], dx, dy, len });
+                totalLen += len;
+            }
+            if (totalLen <= 0) return;
+            for (let k = 0; k < count; k++) {
+                let d = ((k / count + phase) % 1 + 1) % 1 * totalLen;
+                for (const s of segs) {
+                    if (d <= s.len) {
+                        const t = d / s.len;
+                        ctx.beginPath();
+                        ctx.arc(s.x1 + s.dx * t, s.y1 + s.dy * t, 3.2, 0, Math.PI * 2);
+                        ctx.fill();
+                        break;
+                    }
+                    d -= s.len;
+                }
+            }
+        }
+
+        // =================================================================
+        // SİMÜLASYON 1: C + DC
+        // =================================================================
+        const sim1 = { V: 12, R: 2000, C: 500e-6, closed: false, vc: 0, ic: 0, phase: 0, hist: [] };
+        function sim1UpdateParams() {
+            sim1.V = parseFloat(document.getElementById('sim1V').value);
+            sim1.R = parseFloat(document.getElementById('sim1R').value) * 1000;
+            sim1.C = parseFloat(document.getElementById('sim1C').value) * 1e-6;
+            const tau = sim1.R * sim1.C;
+            document.getElementById('sim1VVal').textContent = `${sim1.V} V`;
+            document.getElementById('sim1RVal').textContent = `${(sim1.R / 1000).toFixed(1)} kΩ`;
+            document.getElementById('sim1CVal').textContent = `${Math.round(sim1.C * 1e6)} µF`;
+            document.getElementById('sim1Tau').textContent = `${tau.toFixed(2)} s`;
+            document.getElementById('sim15Tau').textContent = `${(5 * tau).toFixed(2)} s`;
+        }
+        function sim1ToggleSwitch() {
+            sim1.closed = !sim1.closed;
+            const btn = document.getElementById('sim1ToggleBtn');
+            const lbl = document.getElementById('sim1-state-label');
+            if (sim1.closed) {
+                btn.textContent = 'Anahtarı AÇ (Deşarj Et)';
+                btn.className = 'px-4 py-2 text-sm font-bold rounded-lg bg-slate-800 hover:bg-slate-900 text-white shadow-sm transition-colors';
+                lbl.textContent = 'Anahtar KAPALI (Şarj)';
+            } else {
+                btn.textContent = 'Anahtarı KAPAT (Şarj Et)';
+                btn.className = 'px-4 py-2 text-sm font-bold rounded-lg bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition-colors';
+                lbl.textContent = 'Anahtar AÇIK (Deşarj)';
+            }
+        }
+        function sim1Reset() {
+            sim1.closed = false;
+            sim1.vc = 0;
+            sim1.ic = 0;
+            sim1.hist = [];
+            document.getElementById('sim1ToggleBtn').textContent = 'Anahtarı KAPAT (Şarj Et)';
+            document.getElementById('sim1ToggleBtn').className = 'px-4 py-2 text-sm font-bold rounded-lg bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition-colors';
+            document.getElementById('sim1-state-label').textContent = 'Anahtar AÇIK (Deşarj)';
+        }
+
+        function stepSim1(dt) {
+            const tau = sim1.R * sim1.C;
+            if (sim1.closed) {
+                sim1.vc += (sim1.V - sim1.vc) * (1 - Math.exp(-dt / tau));
+                sim1.ic = (sim1.V - sim1.vc) / sim1.R;
+            } else {
+                // Deşarj: paralel lamba üzerinden yavaş deşarj
+                const rLamp = Math.max(sim1.R * 0.8, 1200);
+                const tauD = rLamp * sim1.C;
+                sim1.vc *= Math.exp(-dt / tauD);
+                sim1.ic = -sim1.vc / rLamp;
+            }
+            const iNorm = sim1.ic / (sim1.V / sim1.R);
+            sim1.phase += iNorm * dt * 1.4;
+            sim1.hist.push({ v: sim1.vc / Math.max(sim1.V, 1), i: iNorm });
+            if (sim1.hist.length > 220) sim1.hist.shift();
+
+            const lampPct = Math.round(Math.min(1, Math.max(0, sim1.vc / sim1.V)) * 100);
+            document.getElementById('sim1Vc').textContent = `${sim1.vc.toFixed(2)} V`;
+            document.getElementById('sim1Ic').textContent = `${(sim1.ic * 1000).toFixed(2)} mA`;
+            document.getElementById('sim1Lamp').textContent = `%${lampPct}`;
+
+            // Draw circuit
+            const { ctx, w, h } = setupCanvas('sim1Circuit');
+            ctx.clearRect(0, 0, w, h);
+            const lx = w * 0.14, rx = w * 0.86, cx = w * 0.56, topY = h * 0.24, botY = h * 0.78;
+            const midY = (topY + botY) / 2;
+
+            ctx.strokeStyle = '#334155'; ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            // DC kaynağı alt-üst tam bağlantı
+            ctx.moveTo(lx, botY); ctx.lineTo(lx, midY + 20);
+            ctx.moveTo(lx, midY - 20); ctx.lineTo(lx, topY);
+            // Üst hat: kaynak -> anahtar -> direnç R -> düğüm C -> lamba
+            ctx.lineTo(w * 0.25, topY);
+            ctx.moveTo(w * 0.35, topY); ctx.lineTo(w * 0.41, topY);
+            ctx.moveTo(w * 0.51, topY); ctx.lineTo(rx, topY);
+            // Sağ hat: lamba üst-alt bağlantı
+            ctx.lineTo(rx, midY - 18);
+            ctx.moveTo(rx, midY + 18); ctx.lineTo(rx, botY);
+            // Alt hat: dönüş kablosu
+            ctx.lineTo(lx, botY);
+            ctx.stroke();
+
+            // Düğüm noktaları (junction dots)
+            ctx.fillStyle = '#0f172a';
+            [[cx, topY], [cx, botY]].forEach(([px, py]) => {
+                ctx.beginPath(); ctx.arc(px, py, 3.8, 0, Math.PI * 2); ctx.fill();
+            });
+
+            // Capacitor branch
+            ctx.strokeStyle = '#334155'; ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(cx, topY); ctx.lineTo(cx, midY - 10);
+            ctx.moveTo(cx, midY + 10); ctx.lineTo(cx, botY);
+            ctx.stroke();
+
+            // Capacitor plates
+            ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(cx - 18, midY - 10); ctx.lineTo(cx + 18, midY - 10);
+            ctx.moveTo(cx - 18, midY + 10); ctx.lineTo(cx + 18, midY + 10);
+            ctx.stroke();
+            ctx.fillStyle = '#1d4ed8'; ctx.font = 'bold 12px Inter'; ctx.textAlign = 'right';
+            ctx.fillText('C', cx - 24, midY + 4);
+
+            // DC Source
+            ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath(); ctx.arc(lx, midY, 20, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px Inter'; ctx.textAlign = 'center';
+            ctx.fillText('+', lx, midY - 4); ctx.fillText('-', lx, midY + 11);
+            ctx.font = 'bold 11px Inter'; ctx.fillText(`${sim1.V}V`, lx, midY + 34);
+
+            // Resistor R
+            ctx.fillStyle = '#e2e8f0'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 2;
+            ctx.fillRect(w * 0.41, topY - 9, w * 0.10, 18);
+            ctx.strokeRect(w * 0.41, topY - 9, w * 0.10, 18);
+            ctx.fillStyle = '#334155'; ctx.font = 'bold 11px Inter'; ctx.textAlign = 'center';
+            ctx.fillText('R', w * 0.46, topY - 14);
+
+            // Switch
+            ctx.strokeStyle = sim1.closed ? '#16a34a' : '#dc2626'; ctx.lineWidth = 3.5;
+            ctx.beginPath(); ctx.moveTo(w * 0.25, topY);
+            if (sim1.closed) ctx.lineTo(w * 0.35, topY);
+            else ctx.lineTo(w * 0.33, topY - 22);
+            ctx.stroke();
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath(); ctx.arc(w * 0.25, topY, 3.5, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(w * 0.35, topY, 3.5, 0, Math.PI * 2); ctx.fill();
+
+            // Lamp
+            drawLamp(ctx, rx, midY, 18, sim1.vc / sim1.V);
+            ctx.fillStyle = '#334155'; ctx.font = 'bold 11px Inter'; ctx.textAlign = 'center';
+            ctx.fillText('Lamba', rx, midY + 34);
+
+            // Dots
+            if (Math.abs(iNorm) > 0.01) {
+                if (sim1.closed) {
+                    drawDotsAlongPath(ctx, [[lx, midY - 20], [lx, topY], [cx, topY], [cx, midY - 10]], sim1.phase, '#2563eb', 7);
+                } else {
+                    drawDotsAlongPath(ctx, [[cx, midY - 10], [cx, topY], [rx, topY], [rx, botY], [cx, botY], [cx, midY + 10]], -sim1.phase, '#f59e0b', 9);
+                }
+            }
+
+            // Draw Scope
+            const sc = setupCanvas('sim1Scope');
+            sc.ctx.clearRect(0, 0, sc.w, sc.h);
+            const pad = 28, gw = sc.w - pad * 2, gh = sc.h - pad * 2;
+            sc.ctx.strokeStyle = '#e2e8f0'; sc.ctx.lineWidth = 1;
+            for (let i = 0; i <= 4; i++) {
+                const y = pad + (gh * i) / 4;
+                sc.ctx.beginPath(); sc.ctx.moveTo(pad, y); sc.ctx.lineTo(pad + gw, y); sc.ctx.stroke();
+            }
+            // Zero line for current (bottom third)
+            const baseY = pad + gh * 0.72;
+            sc.ctx.strokeStyle = '#94a3b8'; sc.ctx.beginPath();
+            sc.ctx.moveTo(pad, baseY); sc.ctx.lineTo(pad + gw, baseY); sc.ctx.stroke();
+
+            if (sim1.hist.length > 1) {
+                // Vc curve
+                sc.ctx.strokeStyle = '#2563eb'; sc.ctx.lineWidth = 2.5;
+                sc.ctx.beginPath();
+                sim1.hist.forEach((p, idx) => {
+                    const x = pad + (idx / 220) * gw;
+                    const y = baseY - p.v * (gh * 0.65);
+                    if (idx === 0) sc.ctx.moveTo(x, y); else sc.ctx.lineTo(x, y);
+                });
+                sc.ctx.stroke();
+
+                // Ic curve
+                sc.ctx.strokeStyle = '#e11d48'; sc.ctx.lineWidth = 2;
+                sc.ctx.beginPath();
+                sim1.hist.forEach((p, idx) => {
+                    const x = pad + (idx / 220) * gw;
+                    const y = baseY - Math.max(-0.4, Math.min(1, p.i)) * (gh * 0.55);
+                    if (idx === 0) sc.ctx.moveTo(x, y); else sc.ctx.lineTo(x, y);
+                });
+                sc.ctx.stroke();
+            }
+            sc.ctx.fillStyle = '#475569'; sc.ctx.font = '10px Inter'; sc.ctx.textAlign = 'left';
+            sc.ctx.fillText('0', pad - 12, baseY + 3);
+            sc.ctx.fillText('Vmax', pad - 24, pad + 6);
+        }
+
+        // =================================================================
+        // SİMÜLASYON 2: C + AC
+        // =================================================================
+        const sim2 = { f: 100, C: 20e-6, t: 0 };
+        function sim2UpdateParams() {
+            sim2.f = parseFloat(document.getElementById('sim2F').value);
+            sim2.C = parseFloat(document.getElementById('sim2C').value) * 1e-6;
+            const Xc = 1 / (2 * Math.PI * sim2.f * sim2.C);
+            const I = 12 / Xc; // 12V AC RMS varsayımı
+            const lampPct = Math.round(Math.min(1, I / 0.35) * 100);
+            document.getElementById('sim2FVal').textContent = `${sim2.f} Hz`;
+            document.getElementById('sim2CVal').textContent = `${Math.round(sim2.C * 1e6)} µF`;
+            document.getElementById('sim2Xc').textContent = `${Xc.toFixed(1)} Ω`;
+            document.getElementById('sim2I').textContent = `${(I * 1000).toFixed(1)} mA`;
+            document.getElementById('sim2Lamp').textContent = `%${lampPct}`;
+        }
+        function stepSim2(dt) {
+            const Xc = 1 / (2 * Math.PI * sim2.f * sim2.C);
+            const I = 12 / Xc;
+            const b = Math.min(1, I / 0.35);
+            sim2.t += dt * (sim2.f / 60) * 2.2;
+
+            const { ctx, w, h } = setupCanvas('sim2Circuit');
+            ctx.clearRect(0, 0, w, h);
+            const lx = w * 0.16, rx = w * 0.84, topY = h * 0.25, botY = h * 0.78, midY = (topY + botY) / 2;
+
+            ctx.strokeStyle = '#334155'; ctx.lineWidth = 2.5;
+            ctx.strokeRect(lx, topY, rx - lx, botY - topY);
+
+            // AC Source
+            ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(lx, midY, 22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 2; ctx.beginPath();
+            for (let x = -12; x <= 12; x++) {
+                const y = Math.sin((x / 12) * Math.PI) * 7;
+                if (x === -12) ctx.moveTo(lx + x, midY + y); else ctx.lineTo(lx + x, midY + y);
+            }
+            ctx.stroke();
+            ctx.fillStyle = '#1e293b'; ctx.font = 'bold 11px Inter'; ctx.textAlign = 'center';
+            ctx.fillText(`${sim2.f} Hz AC`, lx, midY + 36);
+
+            // Capacitor on top
+            const cx = (lx + rx) / 2;
+            ctx.fillStyle = '#f8fafc'; ctx.fillRect(cx - 10, topY - 22, 20, 44);
+            ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(cx - 9, topY - 18); ctx.lineTo(cx - 9, topY + 18);
+            ctx.moveTo(cx + 9, topY - 18); ctx.lineTo(cx + 9, topY + 18);
+            ctx.stroke();
+            ctx.fillStyle = '#1d4ed8'; ctx.font = 'bold 12px Inter';
+            ctx.fillText('C', cx, topY - 26);
+
+            // Lamp on right
+            drawLamp(ctx, rx, midY, 20, b);
+            ctx.fillStyle = '#334155'; ctx.font = 'bold 11px Inter';
+            ctx.fillText('Lamba', rx, midY + 36);
+
+            // Oscillating AC current dots
+            const oscPhase = Math.sin(sim2.t) * 0.08 * (0.3 + b);
+            drawDotsAlongPath(ctx, [[lx, topY], [cx - 10, topY]], oscPhase, '#e11d48', 4);
+            drawDotsAlongPath(ctx, [[cx + 10, topY], [rx, topY], [rx, botY], [lx, botY]], oscPhase, '#e11d48', 8);
+
+            // Scope: Vc vs Ic (90° ahead)
+            const sc = setupCanvas('sim2Scope');
+            sc.ctx.clearRect(0, 0, sc.w, sc.h);
+            const pad = 24, gw = sc.w - pad * 2, gh = sc.h - pad * 2, my = pad + gh / 2;
+            sc.ctx.strokeStyle = '#e2e8f0'; sc.ctx.lineWidth = 1;
+            sc.ctx.beginPath(); sc.ctx.moveTo(pad, my); sc.ctx.lineTo(pad + gw, my); sc.ctx.stroke();
+
+            const ampV = gh * 0.36;
+            const ampI = gh * (0.1 + 0.3 * b);
+
+            // Vc sine
+            sc.ctx.strokeStyle = '#2563eb'; sc.ctx.lineWidth = 2.5; sc.ctx.beginPath();
+            for (let i = 0; i <= 120; i++) {
+                const x = pad + (i / 120) * gw;
+                const y = my - Math.sin((i / 120) * Math.PI * 4 - sim2.t) * ampV;
+                if (i === 0) sc.ctx.moveTo(x, y); else sc.ctx.lineTo(x, y);
+            }
+            sc.ctx.stroke();
+
+            // Ic cosine (90° ahead)
+            sc.ctx.strokeStyle = '#e11d48'; sc.ctx.lineWidth = 2.2; sc.ctx.beginPath();
+            for (let i = 0; i <= 120; i++) {
+                const x = pad + (i / 120) * gw;
+                const y = my - Math.cos((i / 120) * Math.PI * 4 - sim2.t) * ampI;
+                if (i === 0) sc.ctx.moveTo(x, y); else sc.ctx.lineTo(x, y);
+            }
+            sc.ctx.stroke();
+        }
+
+        // =================================================================
+        // SİMÜLASYON 3: L + DC
+        // =================================================================
+        const sim3 = { V: 12, R: 10, L: 1.0, closed: false, il: 0, vl: 0, phase: 0, hist: [] };
+        function sim3UpdateParams() {
+            sim3.V = parseFloat(document.getElementById('sim3V').value);
+            sim3.R = parseFloat(document.getElementById('sim3R').value);
+            sim3.L = parseFloat(document.getElementById('sim3L').value);
+            const tau = sim3.L / sim3.R;
+            document.getElementById('sim3VVal').textContent = `${sim3.V} V`;
+            document.getElementById('sim3RVal').textContent = `${sim3.R} Ω`;
+            document.getElementById('sim3LVal').textContent = `${sim3.L.toFixed(1)} H`;
+            document.getElementById('sim3Tau').textContent = `${tau.toFixed(2)} s`;
+            document.getElementById('sim35Tau').textContent = `${(5 * tau).toFixed(2)} s`;
+        }
+        function sim3ToggleSwitch() {
+            sim3.closed = !sim3.closed;
+            const btn = document.getElementById('sim3ToggleBtn');
+            const lbl = document.getElementById('sim3-state-label');
+            if (sim3.closed) {
+                btn.textContent = 'Anahtarı AÇ (Deşarj Et)';
+                btn.className = 'px-4 py-2 text-sm font-bold rounded-lg bg-slate-800 hover:bg-slate-900 text-white shadow-sm transition-colors';
+                lbl.textContent = 'Anahtar KAPALI (Enerjilenme)';
+            } else {
+                btn.textContent = 'Anahtarı KAPAT (Enerjilendir)';
+                btn.className = 'px-4 py-2 text-sm font-bold rounded-lg bg-amber-600 hover:bg-amber-700 text-white shadow-sm transition-colors';
+                lbl.textContent = 'Anahtar AÇIK (Deşarj)';
+            }
+        }
+        function sim3Reset() {
+            sim3.closed = false;
+            sim3.il = 0;
+            sim3.vl = 0;
+            sim3.hist = [];
+            document.getElementById('sim3ToggleBtn').textContent = 'Anahtarı KAPAT (Enerjilendir)';
+            document.getElementById('sim3ToggleBtn').className = 'px-4 py-2 text-sm font-bold rounded-lg bg-amber-600 hover:bg-amber-700 text-white shadow-sm transition-colors';
+            document.getElementById('sim3-state-label').textContent = 'Anahtar AÇIK (Deşarj)';
+        }
+        function stepSim3(dt) {
+            const tau = Math.max(sim3.L / sim3.R, 0.05);
+            const iMax = sim3.V / sim3.R;
+            if (sim3.closed) {
+                sim3.il += (iMax - sim3.il) * (1 - Math.exp(-dt * 0.45 / tau));
+                sim3.vl = sim3.V - sim3.il * sim3.R;
+            } else {
+                sim3.il *= Math.exp(-dt * 0.45 / (tau * 1.4));
+                sim3.vl = -sim3.il * sim3.R;
+            }
+            const iNorm = sim3.il / Math.max(iMax, 0.01);
+            sim3.phase += iNorm * dt * 1.2;
+            sim3.hist.push({ i: iNorm, v: sim3.vl / Math.max(sim3.V, 1) });
+            if (sim3.hist.length > 220) sim3.hist.shift();
+
+            document.getElementById('sim3Il').textContent = `${sim3.il.toFixed(2)} A`;
+            document.getElementById('sim3Vl').textContent = `${sim3.vl.toFixed(2)} V`;
+            document.getElementById('sim3Lamp').textContent = `%${Math.round(Math.min(1, iNorm) * 100)}`;
+
+            // Circuit
+            const { ctx, w, h } = setupCanvas('sim3Circuit');
+            ctx.clearRect(0, 0, w, h);
+            const lx = w * 0.14, rx = w * 0.86, cx = w * 0.56, topY = h * 0.24, botY = h * 0.78, midY = (topY + botY) / 2;
+
+            ctx.strokeStyle = '#334155'; ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            // DC kaynağı alt-üst tam bağlantı
+            ctx.moveTo(lx, botY); ctx.lineTo(lx, midY + 20);
+            ctx.moveTo(lx, midY - 20); ctx.lineTo(lx, topY);
+            // Üst hat: kaynak -> anahtar -> direnç R -> bobin düğümü -> lamba
+            ctx.lineTo(w * 0.25, topY);
+            ctx.moveTo(w * 0.35, topY); ctx.lineTo(w * 0.41, topY);
+            ctx.moveTo(w * 0.51, topY); ctx.lineTo(rx, topY);
+            // Sağ hat: lamba üst-alt bağlantı
+            ctx.lineTo(rx, midY - 18);
+            ctx.moveTo(rx, midY + 18); ctx.lineTo(rx, botY);
+            // Alt hat
+            ctx.lineTo(lx, botY);
+            ctx.stroke();
+
+            // Düğüm noktaları
+            ctx.fillStyle = '#0f172a';
+            [[cx, topY], [cx, botY]].forEach(([px, py]) => {
+                ctx.beginPath(); ctx.arc(px, py, 3.8, 0, Math.PI * 2); ctx.fill();
+            });
+
+            // Seri direnç R
+            ctx.fillStyle = '#fef3c7'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 2;
+            ctx.fillRect(w * 0.41, topY - 9, w * 0.10, 18);
+            ctx.strokeRect(w * 0.41, topY - 9, w * 0.10, 18);
+            ctx.fillStyle = '#334155'; ctx.font = 'bold 11px Inter'; ctx.textAlign = 'center';
+            ctx.fillText('R', w * 0.46, topY - 14);
+
+            // Inductor branch
+            ctx.strokeStyle = '#334155'; ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(cx, topY); ctx.lineTo(cx, midY - 24);
+            ctx.moveTo(cx, midY + 24); ctx.lineTo(cx, botY);
+            ctx.stroke();
+
+            // Coils
+            ctx.strokeStyle = '#d97706'; ctx.lineWidth = 3.5;
+            for (let k = 0; k < 4; k++) {
+                ctx.beginPath();
+                ctx.arc(cx, midY - 18 + k * 12, 6, -Math.PI / 2, Math.PI / 2, false);
+                ctx.stroke();
+            }
+            ctx.fillStyle = '#b45309'; ctx.font = 'bold 12px Inter'; ctx.textAlign = 'right';
+            ctx.fillText('L', cx - 12, midY + 4);
+
+            // Source
+            ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
+            ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(lx, midY, 20, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px Inter'; ctx.textAlign = 'center';
+            ctx.fillText('+', lx, midY - 4); ctx.fillText('-', lx, midY + 11);
+            ctx.font = 'bold 11px Inter'; ctx.fillText(`${sim3.V}V`, lx, midY + 34);
+
+            // Switch
+            ctx.strokeStyle = sim3.closed ? '#16a34a' : '#dc2626'; ctx.lineWidth = 3.5;
+            ctx.beginPath(); ctx.moveTo(w * 0.25, topY);
+            if (sim3.closed) ctx.lineTo(w * 0.35, topY);
+            else ctx.lineTo(w * 0.33, topY - 22);
+            ctx.stroke();
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath(); ctx.arc(w * 0.25, topY, 3.5, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(w * 0.35, topY, 3.5, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#334155'; ctx.font = 'bold 11px Inter';
+            ctx.fillText('Lamba', rx, midY + 34);
+
+            if (iNorm > 0.02) {
+                if (sim3.closed) {
+                    drawDotsAlongPath(ctx, [[lx, topY], [cx, topY], [cx, botY], [lx, botY]], sim3.phase, '#d97706', 8);
+                } else {
+                    drawDotsAlongPath(ctx, [[cx, topY], [rx, topY], [rx, botY], [cx, botY]], sim3.phase, '#d97706', 7);
+                }
+            }
+
+            // Scope
+            const sc = setupCanvas('sim3Scope');
+            sc.ctx.clearRect(0, 0, sc.w, sc.h);
+            const pad = 28, gw = sc.w - pad * 2, gh = sc.h - pad * 2, baseY = pad + gh * 0.72;
+            sc.ctx.strokeStyle = '#e2e8f0'; sc.ctx.lineWidth = 1;
+            for (let i = 0; i <= 4; i++) {
+                const y = pad + (gh * i) / 4;
+                sc.ctx.beginPath(); sc.ctx.moveTo(pad, y); sc.ctx.lineTo(pad + gw, y); sc.ctx.stroke();
+            }
+            sc.ctx.strokeStyle = '#94a3b8'; sc.ctx.beginPath();
+            sc.ctx.moveTo(pad, baseY); sc.ctx.lineTo(pad + gw, baseY); sc.ctx.stroke();
+
+            if (sim3.hist.length > 1) {
+                sc.ctx.strokeStyle = '#d97706'; sc.ctx.lineWidth = 2.5; sc.ctx.beginPath();
+                sim3.hist.forEach((p, idx) => {
+                    const x = pad + (idx / 220) * gw;
+                    const y = baseY - p.i * (gh * 0.65);
+                    if (idx === 0) sc.ctx.moveTo(x, y); else sc.ctx.lineTo(x, y);
+                });
+                sc.ctx.stroke();
+
+                sc.ctx.strokeStyle = '#2563eb'; sc.ctx.lineWidth = 2; sc.ctx.beginPath();
+                sim3.hist.forEach((p, idx) => {
+                    const x = pad + (idx / 220) * gw;
+                    const y = baseY - Math.max(-0.4, Math.min(1, p.v)) * (gh * 0.55);
+                    if (idx === 0) sc.ctx.moveTo(x, y); else sc.ctx.lineTo(x, y);
+                });
+                sc.ctx.stroke();
+            }
+        }
+
+        // =================================================================
+        // SİMÜLASYON 4: L + AC
+        // =================================================================
+        const sim4 = { f: 100, L: 0.15, t: 0 };
+        function sim4UpdateParams() {
+            sim4.f = parseFloat(document.getElementById('sim4F').value);
+            sim4.L = parseFloat(document.getElementById('sim4L').value) / 1000;
+            const Xl = 2 * Math.PI * sim4.f * sim4.L;
+            const I = 12 / Math.max(Xl, 1);
+            const lampPct = Math.round(Math.min(1, I / 0.35) * 100);
+            document.getElementById('sim4FVal').textContent = `${sim4.f} Hz`;
+            document.getElementById('sim4LVal').textContent = `${Math.round(sim4.L * 1000)} mH`;
+            document.getElementById('sim4Xl').textContent = `${Xl.toFixed(1)} Ω`;
+            document.getElementById('sim4I').textContent = `${(I * 1000).toFixed(1)} mA`;
+            document.getElementById('sim4Lamp').textContent = `%${lampPct}`;
+        }
+        function stepSim4(dt) {
+            const Xl = 2 * Math.PI * sim4.f * sim4.L;
+            const I = 12 / Math.max(Xl, 1);
+            const b = Math.min(1, I / 0.35);
+            sim4.t += dt * (sim4.f / 60) * 2.2;
+
+            const { ctx, w, h } = setupCanvas('sim4Circuit');
+            ctx.clearRect(0, 0, w, h);
+            const lx = w * 0.16, rx = w * 0.84, topY = h * 0.25, botY = h * 0.78, midY = (topY + botY) / 2;
+
+            ctx.strokeStyle = '#334155'; ctx.lineWidth = 2.5;
+            ctx.strokeRect(lx, topY, rx - lx, botY - topY);
+
+            // AC Source
+            ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(lx, midY, 22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.strokeStyle = '#d97706'; ctx.lineWidth = 2; ctx.beginPath();
+            for (let x = -12; x <= 12; x++) {
+                const y = Math.sin((x / 12) * Math.PI) * 7;
+                if (x === -12) ctx.moveTo(lx + x, midY + y); else ctx.lineTo(lx + x, midY + y);
+            }
+            ctx.stroke();
+            ctx.fillStyle = '#1e293b'; ctx.font = 'bold 11px Inter'; ctx.textAlign = 'center';
+            ctx.fillText(`${sim4.f} Hz AC`, lx, midY + 36);
+
+            // Inductor on top
+            const cx = (lx + rx) / 2;
+            ctx.fillStyle = '#f8fafc'; ctx.fillRect(cx - 28, topY - 12, 56, 24);
+            ctx.strokeStyle = '#d97706'; ctx.lineWidth = 3.5;
+            for (let k = 0; k < 4; k++) {
+                ctx.beginPath();
+                ctx.arc(cx - 18 + k * 12, topY, 6, Math.PI, 0, false);
+                ctx.stroke();
+            }
+            ctx.fillStyle = '#b45309'; ctx.font = 'bold 12px Inter';
+            ctx.fillText('L', cx, topY - 16);
+
+            // Lamp
+            drawLamp(ctx, rx, midY, 20, b);
+            ctx.fillStyle = '#334155'; ctx.font = 'bold 11px Inter';
+            ctx.fillText('Lamba', rx, midY + 36);
+
+            const oscPhase = Math.sin(sim4.t) * 0.08 * (0.15 + b);
+            drawDotsAlongPath(ctx, [[lx, topY], [rx, topY], [rx, botY], [lx, botY]], oscPhase, '#d97706', 10);
+
+            // Scope: Vl vs Il (90° behind)
+            const sc = setupCanvas('sim4Scope');
+            sc.ctx.clearRect(0, 0, sc.w, sc.h);
+            const pad = 24, gw = sc.w - pad * 2, gh = sc.h - pad * 2, my = pad + gh / 2;
+            sc.ctx.strokeStyle = '#e2e8f0'; sc.ctx.lineWidth = 1;
+            sc.ctx.beginPath(); sc.ctx.moveTo(pad, my); sc.ctx.lineTo(pad + gw, my); sc.ctx.stroke();
+
+            const ampV = gh * 0.36;
+            const ampI = gh * (0.08 + 0.3 * b);
+
+            sc.ctx.strokeStyle = '#2563eb'; sc.ctx.lineWidth = 2.5; sc.ctx.beginPath();
+            for (let i = 0; i <= 120; i++) {
+                const x = pad + (i / 120) * gw;
+                const y = my - Math.sin((i / 120) * Math.PI * 4 - sim4.t) * ampV;
+                if (i === 0) sc.ctx.moveTo(x, y); else sc.ctx.lineTo(x, y);
+            }
+            sc.ctx.stroke();
+
+            // Il lags 90°
+            sc.ctx.strokeStyle = '#d97706'; sc.ctx.lineWidth = 2.2; sc.ctx.beginPath();
+            for (let i = 0; i <= 120; i++) {
+                const x = pad + (i / 120) * gw;
+                const y = my - Math.sin((i / 120) * Math.PI * 4 - sim4.t - Math.PI / 2) * ampI;
+                if (i === 0) sc.ctx.moveTo(x, y); else sc.ctx.lineTo(x, y);
+            }
+            sc.ctx.stroke();
+        }
+
+        // --- Ana Animasyon Döngüsü ---
+        let lastTime = performance.now();
+        function animate(now) {
+            const dt = Math.min((now - lastTime) / 1000, 0.05);
+            lastTime = now;
+            stepSim1(dt);
+            stepSim2(dt);
+            stepSim3(dt);
+            stepSim4(dt);
+            requestAnimationFrame(animate);
+        }
+
+        window.onload = function () {
+            sim1UpdateParams();
+            sim2UpdateParams();
+            sim3UpdateParams();
+            sim4UpdateParams();
             if (typeof renderMathInElement === "function") {
                 renderMathInElement(document.body, {
                     delimiters: [
@@ -514,44 +1184,8 @@
                     throwOnError: false
                 });
             }
-        });
-
-        // Toggle single accordion item
-        function toggleAccordion(button) {
-            const item = button.closest('.accordion-item');
-            if (item) {
-                item.classList.toggle('open');
-                updateToggleAllButtonText();
-            }
-        }
-
-        // Toggle all example solutions at once
-        let allOpen = false;
-        function toggleAllExamples() {
-            const items = document.querySelectorAll('.accordion-item');
-            allOpen = !allOpen;
-            items.forEach(item => {
-                if (allOpen) {
-                    item.classList.add('open');
-                } else {
-                    item.classList.remove('open');
-                }
-            });
-            updateToggleAllButtonText();
-        }
-
-        function updateToggleAllButtonText() {
-            const btn = document.getElementById('toggleAllBtn');
-            const items = document.querySelectorAll('.accordion-item');
-            const openCount = document.querySelectorAll('.accordion-item.open').length;
-            if (openCount === items.length) {
-                allOpen = true;
-                btn.textContent = "Tüm Çözümleri Kapat";
-            } else {
-                allOpen = false;
-                btn.textContent = "Tüm Çözümleri Aç";
-            }
-        }
+            requestAnimationFrame(animate);
+        };
     </script>
 </body>
 </html>
