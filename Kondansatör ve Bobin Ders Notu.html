@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kondansatör (Kapasitör) ve Bobin (İndüktör) Ders Notu</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- KaTeX CSS & JS for crisp math formulas -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #ffffff;
+            color: #1f2937;
+        }
+        /* Smooth accordion transition */
+        .accordion-content {
+            display: none;
+        }
+        .accordion-item.open .accordion-content {
+            display: block;
+            animation: fadeIn 0.25s ease-in-out;
+        }
+        .accordion-item.open .accordion-chevron {
+            transform: rotate(180deg);
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Print styles: expand all examples and clean margins */
+        @media print {
+            body {
+                background-color: #ffffff !important;
+                color: #000000 !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .accordion-content {
+                display: block !important;
+            }
+            .print-break-inside-avoid {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+            section {
+                box-shadow: none !important;
+            }
+        }
+        .katex-display {
+            margin: 0.5rem 0 !important;
+            overflow-x: auto;
+            overflow-y: hidden;
+        }
+    </style>
+</head>
+<body class="bg-white text-slate-800 antialiased selection:bg-blue-100 selection:text-blue-900">
+
+    <!-- Top Utility Bar (Hidden when printing) -->
+    <div class="no-print sticky top-0 z-20 bg-white/90 backdrop-blur-md border-b border-slate-200">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
+            <div class="flex items-center gap-2 text-sm font-semibold text-slate-700">
+                <span class="inline-block w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+                <span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                <span class="ml-1 hidden sm:inline">Devre Teorisi Ders Notu</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="toggleAllExamples()" id="toggleAllBtn" class="px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors">
+                    Tüm Çözümleri Aç
+                </button>
+                <button onclick="window.print()" class="px-3 py-1.5 text-xs sm:text-sm font-medium text-white bg-slate-900 hover:bg-slate-800 rounded-lg transition-colors flex items-center gap-1.5">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                    <span>Yazdır / PDF</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Container -->
+    <main class="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-14">
+
+        <!-- Header -->
+        <header class="border-b border-slate-200 pb-8">
+            <div class="flex flex-wrap items-center gap-2 mb-3">
+                <span class="px-2.5 py-1 text-xs font-semibold rounded-full bg-blue-50 text-blue-700 border border-blue-200">Kapasitör (C - Farat)</span>
+                <span class="px-2.5 py-1 text-xs font-semibold rounded-full bg-amber-50 text-amber-700 border border-amber-200">İndüktör (L - Henry)</span>
+            </div>
+            <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
+                Kondansatör (Kapasitör) ve Bobin (İndüktör) Ders Notu
+            </h1>
+            <p class="mt-3 text-base sm:text-lg text-slate-600 leading-relaxed">
+                Enerji depolama elemanlarının temel denklemleri, kritik devre davranışları, düalite (ayna görüntüsü) ilişkileri ve yeni sayılarla hazırlanmış çözümlü örnek sorular.
+            </p>
+        </header>
+
+        <!-- BÖLÜM 1: KONDANSATÖR (KAPASİTÖR) -->
+        <section id="kapasitor" class="space-y-6">
+            <div class="flex items-center gap-3 border-b-2 border-blue-600 pb-3">
+                <div class="w-10 h-10 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center shrink-0">
+                    <!-- Inline SVG Capacitor Symbol -->
+                    <svg class="w-6 h-6 text-blue-600" viewBox="0 0 36 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                        <line x1="2" y1="12" x2="14" y2="12"/>
+                        <line x1="14" y1="4" x2="14" y2="20"/>
+                        <line x1="22" y1="4" x2="22" y2="20"/>
+                        <line x1="22" y1="12" x2="34" y2="12"/>
+                    </svg>
+                </div>
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Bölüm 1</span>
+                    <h2 class="text-2xl font-bold text-slate-900">Kondansatör (Kapasitör)</h2>
+                </div>
+            </div>
+
+            <!-- Quote Box -->
+            <blockquote class="border-l-4 border-blue-600 bg-blue-50/60 px-5 py-4 rounded-r-xl text-slate-700 italic">
+                “Gerçek devrelerde enerji depolayabilen elemanlara da ihtiyaç vardır. Bunlardan ilki kapasitördür.”
+            </blockquote>
+
+            <!-- Yapısı -->
+            <div class="space-y-2 text-slate-700 leading-relaxed">
+                <h3 class="text-lg font-bold text-slate-900">Yapısı ve Kapasitans</h3>
+                <p>
+                    Kondansatör (kapasitör), <strong>dielektrik</strong> adı verilen yalıtkan bir malzemeyle ayrılmış iki iletken plakadan oluşur. Enerjiyi bu plakalar arasındaki <strong>elektrik alanında</strong> depolar.
+                    Kapasitans ($C$) birimi <strong>Farat (F)</strong>'tır. Pratik devrelerde tipik değerler pikofarattan ($\text{pF}$) mikrofarada ($\mu\text{F}$) kadar uzanır; $1\text{ F}$ kapasitör fiziksel olarak oldukça büyük bir elemandır.
+                </p>
+            </div>
+
+            <!-- Formula Cards Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="print-break-inside-avoid rounded-xl border border-blue-200 bg-white p-5 shadow-sm">
+                    <div class="text-xs font-semibold uppercase tracking-wider text-blue-600 mb-1">Temel Yük Denklemi</div>
+                    <div class="bg-blue-50/50 rounded-lg py-3 px-4 text-center text-slate-900 border border-blue-100">
+                        $$Q = C \cdot V$$
+                    </div>
+                    <p class="mt-2.5 text-sm text-slate-600">Depolanan yük ($Q$), plakalar arasındaki gerilim ($V$) ile doğru orantılıdır.</p>
+                </div>
+
+                <div class="print-break-inside-avoid rounded-xl border border-blue-200 bg-white p-5 shadow-sm">
+                    <div class="text-xs font-semibold uppercase tracking-wider text-blue-600 mb-1">Akım – Gerilim (Türev İlişkisi)</div>
+                    <div class="bg-blue-50/50 rounded-lg py-3 px-4 text-center text-slate-900 border border-blue-100">
+                        $$I = C \cdot \frac{dV}{dt}$$
+                    </div>
+                    <p class="mt-2.5 text-sm text-slate-600">Kapasitörden akım <strong>ancak gerilim değişirken</strong> akar. Gerilim sabitse akım sıfırdır.</p>
+                </div>
+
+                <div class="print-break-inside-avoid rounded-xl border border-blue-200 bg-white p-5 shadow-sm">
+                    <div class="text-xs font-semibold uppercase tracking-wider text-blue-600 mb-1">Ters İlişki (İntegral Formu)</div>
+                    <div class="bg-blue-50/50 rounded-lg py-3 px-4 text-center text-slate-900 border border-blue-100">
+                        $$V(t) = V(t_0) + \frac{1}{C} \int_{t_0}^{t} I(t)\,dt$$
+                    </div>
+                    <p class="mt-2.5 text-sm text-slate-600">Kapasitör gerilimi, akım aktıkça zamanla birikerek değişir.</p>
+                </div>
+
+                <div class="print-break-inside-avoid rounded-xl border border-blue-200 bg-white p-5 shadow-sm">
+                    <div class="text-xs font-semibold uppercase tracking-wider text-blue-600 mb-1">Depolanan Enerji</div>
+                    <div class="bg-blue-50/50 rounded-lg py-3 px-4 text-center text-slate-900 border border-blue-100">
+                        $$W = \frac{1}{2} C V^2$$
+                    </div>
+                    <p class="mt-2.5 text-sm text-slate-600">Enerji sadece gerilime bağlıdır; oraya nasıl ulaşıldığına değil. Birimi <strong>Joule (J)</strong>'dür.</p>
+                </div>
+            </div>
+
+            <!-- Two Critical Rules -->
+            <div class="print-break-inside-avoid rounded-xl border border-blue-200 bg-blue-50/40 p-5 space-y-3">
+                <h3 class="text-base font-bold text-blue-900 flex items-center gap-2">
+                    <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    Kapasitörler İçin İki Kritik Kural
+                </h3>
+                <ul class="space-y-2 text-sm sm:text-base text-slate-700 list-disc pl-5">
+                    <li><strong>DC Kararlı Durum:</strong> Doğru akımda (DC) gerilim değişmediği için ($\frac{dV}{dt} = 0$) akım sıfırdır. Kapasitör DC'de <strong>açık devre</strong> gibi davranır.</li>
+                    <li><strong>Süreklilik Koşulu:</strong> Kapasitör gerilimi <strong>anlık olarak değişemez</strong> ($V(0^-) = V(0^+)$). Gerilimi anında değiştirmek fiziksel olarak imkansız olan sonsuz akım gerektirir.</li>
+                </ul>
+            </div>
+
+            <!-- Capacitor Solved Examples (3 Examples) -->
+            <div class="space-y-3 pt-2">
+                <h3 class="text-lg font-bold text-slate-900">Çözümlü Örnekler — Kondansatör (3 Örnek)</h3>
+
+                <!-- Örnek 1 -->
+                <div class="accordion-item print-break-inside-avoid rounded-xl border border-slate-200 overflow-hidden bg-white">
+                    <button onclick="toggleAccordion(this)" class="w-full text-left px-5 py-4 flex items-center justify-between gap-4 hover:bg-blue-50/40 transition-colors">
+                        <div class="flex items-start gap-3">
+                            <span class="px-2 py-0.5 text-xs font-bold rounded bg-blue-100 text-blue-700 shrink-0 mt-0.5">Örnek 1</span>
+                            <span class="text-sm sm:text-base font-medium text-slate-800">
+                                $47\text{ }\mu\text{F}$ bir kondansatör $12\text{ V}$ gerilime şarj edildiğinde depoladığı enerji kaç $\mu\text{J}$ ve $\text{mJ}$ olur?
+                            </span>
+                        </div>
+                        <svg class="accordion-chevron no-print w-5 h-5 text-slate-400 shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                    </button>
+                    <div class="accordion-content border-t border-slate-100 bg-slate-50/70 px-5 py-4 text-sm text-slate-700 space-y-2">
+                        <p><strong>Verilenler:</strong> $C = 47\text{ }\mu\text{F}$, $V = 12\text{ V}$</p>
+                        <p><strong>Çözüm:</strong></p>
+                        <div>$$W = \frac{1}{2} C V^2 = 0{,}5 \cdot 47\text{ }\mu\text{F} \cdot (12)^2 = 0{,}5 \cdot 47\text{ }\mu\text{F} \cdot 144$$</div>
+                        <div>$$W = 3384\text{ }\mu\text{J} = \mathbf{3{,}384\text{ mJ}}$$</div>
+                    </div>
+                </div>
+
+                <!-- Örnek 2 -->
+                <div class="accordion-item print-break-inside-avoid rounded-xl border border-slate-200 overflow-hidden bg-white">
+                    <button onclick="toggleAccordion(this)" class="w-full text-left px-5 py-4 flex items-center justify-between gap-4 hover:bg-blue-50/40 transition-colors">
+                        <div class="flex items-start gap-3">
+                            <span class="px-2 py-0.5 text-xs font-bold rounded bg-blue-100 text-blue-700 shrink-0 mt-0.5">Örnek 2</span>
+                            <span class="text-sm sm:text-base font-medium text-slate-800">
+                                $22\text{ }\mu\text{F}$ bir kondansatörün uçlarındaki gerilim $0{,}5$ saniyede $0\text{ V}$'tan $10\text{ V}$'a doğrusal olarak yükseliyor. Kondansatörden geçen akım kaç $\mu\text{A}$'dir?
+                            </span>
+                        </div>
+                        <svg class="accordion-chevron no-print w-5 h-5 text-slate-400 shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                    </button>
+                    <div class="accordion-content border-t border-slate-100 bg-slate-50/70 px-5 py-4 text-sm text-slate-700 space-y-2">
+                        <p><strong>Verilenler:</strong> $C = 22\text{ }\mu\text{F}$, $\Delta V = 10 - 0 = 10\text{ V}$, $\Delta t = 0{,}5\text{ s}$</p>
+                        <p><strong>Çözüm:</strong></p>
+                        <div>$$\frac{dV}{dt} = \frac{\Delta V}{\Delta t} = \frac{10\text{ V}}{0{,}5\text{ s}} = 20\text{ V/s}$$</div>
+                        <div>$$I = C \cdot \frac{dV}{dt} = 22\text{ }\mu\text{F} \cdot 20\text{ V/s} = \mathbf{440\text{ }\mu\text{A}}$$</div>
+                    </div>
+                </div>
+
+                <!-- Örnek 3 -->
+                <div class="accordion-item print-break-inside-avoid rounded-xl border border-slate-200 overflow-hidden bg-white">
+                    <button onclick="toggleAccordion(this)" class="w-full text-left px-5 py-4 flex items-center justify-between gap-4 hover:bg-blue-50/40 transition-colors">
+                        <div class="flex items-start gap-3">
+                            <span class="px-2 py-0.5 text-xs font-bold rounded bg-blue-100 text-blue-700 shrink-0 mt-0.5">Örnek 3</span>
+                            <span class="text-sm sm:text-base font-medium text-slate-800">
+                                $100\text{ }\mu\text{F}$ bir kondansatörde depolanan yük $2\text{ mC}$ ($2000\text{ }\mu\text{C}$) ise uçlarındaki gerilim ve depolanan enerji nedir?
+                            </span>
+                        </div>
+                        <svg class="accordion-chevron no-print w-5 h-5 text-slate-400 shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                    </button>
+                    <div class="accordion-content border-t border-slate-100 bg-slate-50/70 px-5 py-4 text-sm text-slate-700 space-y-2">
+                        <p><strong>Verilenler:</strong> $C = 100\text{ }\mu\text{F}$, $Q = 2\text{ mC} = 2000\text{ }\mu\text{C}$</p>
+                        <p><strong>Çözüm:</strong></p>
+                        <div>$$V = \frac{Q}{C} = \frac{2000\text{ }\mu\text{C}}{100\text{ }\mu\text{F}} = \mathbf{20\text{ V}}$$</div>
+                        <div>$$W = \frac{1}{2} C V^2 = 0{,}5 \cdot 100\text{ }\mu\text{F} \cdot (20)^2 = 0{,}5 \cdot 100\text{ }\mu\text{F} \cdot 400 = 20000\text{ }\mu\text{J} = \mathbf{20\text{ mJ}}$$</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- BÖLÜM 2: BOBİN (İNDÜKTÖR) -->
+        <section id="induktor" class="space-y-6 pt-4">
+            <div class="flex items-center gap-3 border-b-2 border-amber-500 pb-3">
+                <div class="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center shrink-0">
+                    <!-- Inline SVG Inductor Symbol -->
+                    <svg class="w-6 h-6 text-amber-600" viewBox="0 0 40 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                        <path d="M2 14 H8 A4 4 0 0 1 16 14 A4 4 0 0 1 24 14 A4 4 0 0 1 32 14 H38"/>
+                    </svg>
+                </div>
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-amber-600">Bölüm 2</span>
+                    <h2 class="text-2xl font-bold text-slate-900">Bobin (İndüktör)</h2>
+                </div>
+            </div>
+
+            <!-- Quote Box -->
+            <blockquote class="border-l-4 border-amber-500 bg-amber-50/70 px-5 py-4 rounded-r-xl text-slate-700 italic">
+                “İndüktör, enerjisini manyetik alanında depolayan bir tel bobindir.”
+            </blockquote>
+
+            <!-- Empedans & DC Davranışı -->
+            <div class="space-y-2 text-slate-700 leading-relaxed">
+                <h3 class="text-lg font-bold text-slate-900">Yapısı, İndüktans ve DC Davranışı</h3>
+                <p>
+                    Bobin (indüktör), enerjisini etrafındaki <strong>manyetik alanında</strong> depolar. İndüktans ($L$) birimi <strong>Henry (H)</strong>'dir; tipik değerler mikrohenry ($\mu\text{H}$) ile milihenry ($\text{mH}$) arasında değişir.
+                    Empedansı frekansla doğru orantılı olarak artar ($X_L = 2\pi f L$). Doğru akımda (DC) frekans sıfır olduğundan empedans sıfırdır; yani bobin DC kararlı durumda <strong>kısa devre</strong> gibi davranır.
+                </p>
+            </div>
+
+            <!-- Formula Cards Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="print-break-inside-avoid rounded-xl border border-amber-200 bg-white p-5 shadow-sm">
+                    <div class="text-xs font-semibold uppercase tracking-wider text-amber-600 mb-1">Temel Akı Denklemi</div>
+                    <div class="bg-amber-50/60 rounded-lg py-3 px-4 text-center text-slate-900 border border-amber-100">
+                        $$\Phi = L \cdot I$$
+                    </div>
+                    <p class="mt-2.5 text-sm text-slate-600">Manyetik akı bağlaşımı ($\Phi$), bobinden geçen akım ($I$) ile doğru orantılıdır.</p>
+                </div>
+
+                <div class="print-break-inside-avoid rounded-xl border border-amber-200 bg-white p-5 shadow-sm">
+                    <div class="text-xs font-semibold uppercase tracking-wider text-amber-600 mb-1">Gerilim – Akım (Türev İlişkisi)</div>
+                    <div class="bg-amber-50/60 rounded-lg py-3 px-4 text-center text-slate-900 border border-amber-100">
+                        $$V = L \cdot \frac{dI}{dt}$$
+                    </div>
+                    <p class="mt-2.5 text-sm text-slate-600">Bobin uçlarında gerilim <strong>ancak akım değişirken</strong> oluşur. Akım sabitse gerilim sıfırdır.</p>
+                </div>
+
+                <div class="print-break-inside-avoid rounded-xl border border-amber-200 bg-white p-5 shadow-sm">
+                    <div class="text-xs font-semibold uppercase tracking-wider text-amber-600 mb-1">Ters İlişki (İntegral Formu)</div>
+                    <div class="bg-amber-50/60 rounded-lg py-3 px-4 text-center text-slate-900 border border-amber-100">
+                        $$I(t) = I(t_0) + \frac{1}{L} \int_{t_0}^{t} V(t)\,dt$$
+                    </div>
+                    <p class="mt-2.5 text-sm text-slate-600">İndüktördeki akım, gerilim uygulandıkça zamanla birikir.</p>
+                </div>
+
+                <div class="print-break-inside-avoid rounded-xl border border-amber-200 bg-white p-5 shadow-sm">
+                    <div class="text-xs font-semibold uppercase tracking-wider text-amber-600 mb-1">Depolanan Enerji</div>
+                    <div class="bg-amber-50/60 rounded-lg py-3 px-4 text-center text-slate-900 border border-amber-100">
+                        $$W = \frac{1}{2} L I^2$$
+                    </div>
+                    <p class="mt-2.5 text-sm text-slate-600">Enerji sadece akıma bağlıdır; oraya nasıl ulaşıldığına değil. Birimi <strong>Joule (J)</strong>'dür.</p>
+                </div>
+            </div>
+
+            <!-- Inductor Solved Examples (3 Examples) -->
+            <div class="space-y-3 pt-2">
+                <h3 class="text-lg font-bold text-slate-900">Çözümlü Örnekler — Bobin (3 Örnek)</h3>
+
+                <!-- Örnek 1 -->
+                <div class="accordion-item print-break-inside-avoid rounded-xl border border-slate-200 overflow-hidden bg-white">
+                    <button onclick="toggleAccordion(this)" class="w-full text-left px-5 py-4 flex items-center justify-between gap-4 hover:bg-amber-50/50 transition-colors">
+                        <div class="flex items-start gap-3">
+                            <span class="px-2 py-0.5 text-xs font-bold rounded bg-amber-100 text-amber-800 shrink-0 mt-0.5">Örnek 1</span>
+                            <span class="text-sm sm:text-base font-medium text-slate-800">
+                                $0{,}25\text{ H}$ ($250\text{ mH}$) bir bobinden $4\text{ A}$ akım geçerken manyetik alanda depolanan enerji kaç Joule olur?
+                            </span>
+                        </div>
+                        <svg class="accordion-chevron no-print w-5 h-5 text-slate-400 shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                    </button>
+                    <div class="accordion-content border-t border-slate-100 bg-slate-50/70 px-5 py-4 text-sm text-slate-700 space-y-2">
+                        <p><strong>Verilenler:</strong> $L = 0{,}25\text{ H}$, $I = 4\text{ A}$</p>
+                        <p><strong>Çözüm:</strong></p>
+                        <div>$$W = \frac{1}{2} L I^2 = 0{,}5 \cdot 0{,}25 \cdot (4)^2 = 0{,}5 \cdot 0{,}25 \cdot 16 = \mathbf{2\text{ J}}$$</div>
+                    </div>
+                </div>
+
+                <!-- Örnek 2 -->
+                <div class="accordion-item print-break-inside-avoid rounded-xl border border-slate-200 overflow-hidden bg-white">
+                    <button onclick="toggleAccordion(this)" class="w-full text-left px-5 py-4 flex items-center justify-between gap-4 hover:bg-amber-50/50 transition-colors">
+                        <div class="flex items-start gap-3">
+                            <span class="px-2 py-0.5 text-xs font-bold rounded bg-amber-100 text-amber-800 shrink-0 mt-0.5">Örnek 2</span>
+                            <span class="text-sm sm:text-base font-medium text-slate-800">
+                                $50\text{ mH}$ ($0{,}05\text{ H}$) bir bobinden geçen akım $0{,}1$ saniyede $2\text{ A}$'den $6\text{ A}$'e doğrusal olarak artıyor. Bobin uçlarında indüklenen gerilim kaç V olur?
+                            </span>
+                        </div>
+                        <svg class="accordion-chevron no-print w-5 h-5 text-slate-400 shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                    </button>
+                    <div class="accordion-content border-t border-slate-100 bg-slate-50/70 px-5 py-4 text-sm text-slate-700 space-y-2">
+                        <p><strong>Verilenler:</strong> $L = 0{,}05\text{ H}$, $\Delta I = 6 - 2 = 4\text{ A}$, $\Delta t = 0{,}1\text{ s}$</p>
+                        <p><strong>Çözüm:</strong></p>
+                        <div>$$\frac{dI}{dt} = \frac{\Delta I}{\Delta t} = \frac{4\text{ A}}{0{,}1\text{ s}} = 40\text{ A/s}$$</div>
+                        <div>$$V = L \cdot \frac{dI}{dt} = 0{,}05 \cdot 40 = \mathbf{2\text{ V}}$$</div>
+                    </div>
+                </div>
+
+                <!-- Örnek 3 -->
+                <div class="accordion-item print-break-inside-avoid rounded-xl border border-slate-200 overflow-hidden bg-white">
+                    <button onclick="toggleAccordion(this)" class="w-full text-left px-5 py-4 flex items-center justify-between gap-4 hover:bg-amber-50/50 transition-colors">
+                        <div class="flex items-start gap-3">
+                            <span class="px-2 py-0.5 text-xs font-bold rounded bg-amber-100 text-amber-800 shrink-0 mt-0.5">Örnek 3</span>
+                            <span class="text-sm sm:text-base font-medium text-slate-800">
+                                $10\text{ mH}$ bir bobinin depoladığı enerji $45\text{ mJ}$ ($0{,}045\text{ J}$) ise üzerinden geçen akım kaç Amperdir?
+                            </span>
+                        </div>
+                        <svg class="accordion-chevron no-print w-5 h-5 text-slate-400 shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                    </button>
+                    <div class="accordion-content border-t border-slate-100 bg-slate-50/70 px-5 py-4 text-sm text-slate-700 space-y-2">
+                        <p><strong>Verilenler:</strong> $L = 10\text{ mH} = 0{,}01\text{ H}$, $W = 45\text{ mJ} = 0{,}045\text{ J}$</p>
+                        <p><strong>Çözüm:</strong></p>
+                        <div>$$I = \sqrt{\frac{2 \cdot W}{L}} = \sqrt{\frac{2 \cdot 0{,}045}{0{,}01}} = \sqrt{\frac{0{,}09}{0{,}01}} = \sqrt{9} = \mathbf{3\text{ A}}$$</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- BÖLÜM 3: DÜALİTE KARŞILAŞTIRMA TABLOSU -->
+        <section id="dualite" class="space-y-6 pt-4 print-break-inside-avoid">
+            <div class="border-b-2 border-slate-800 pb-3">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Bölüm 3</span>
+                <h2 class="text-2xl font-bold text-slate-900">Düalite (Ayna Görüntüsü) Karşılaştırma Tablosu</h2>
+            </div>
+
+            <!-- Quote Box -->
+            <blockquote class="border-l-4 border-slate-700 bg-slate-50 px-5 py-4 rounded-r-xl text-slate-700 italic">
+                “Kapasitörler ve indüktörler birbirinin güzel dualeridir. Her kapasitör denkleminin bir ayna indüktör denklemi vardır. Gerilim ve akımı, C ve L'yi yer değiştirin; her formül kusursuzca dönüşür.”
+            </blockquote>
+
+            <div class="overflow-x-auto rounded-xl border border-slate-200 shadow-sm">
+                <table class="w-full text-left border-collapse text-sm sm:text-base">
+                    <thead>
+                        <tr class="border-b border-slate-200 bg-slate-50">
+                            <th class="py-3.5 px-4 font-bold text-slate-700">Özellik</th>
+                            <th class="py-3.5 px-4 font-bold text-blue-700 bg-blue-50/60">Kondansatör (Kapasitör)</th>
+                            <th class="py-3.5 px-4 font-bold text-amber-700 bg-amber-50/60">Bobin (İndüktör)</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200 bg-white">
+                        <tr>
+                            <td class="py-3.5 px-4 font-semibold text-slate-800">Temel Denklem</td>
+                            <td class="py-3.5 px-4 text-slate-700 bg-blue-50/20">$I = C \cdot \dfrac{dV}{dt}$</td>
+                            <td class="py-3.5 px-4 text-slate-700 bg-amber-50/20">$V = L \cdot \dfrac{dI}{dt}$</td>
+                        </tr>
+                        <tr>
+                            <td class="py-3.5 px-4 font-semibold text-slate-800">Enerji Formülü</td>
+                            <td class="py-3.5 px-4 text-slate-700 bg-blue-50/20">$W = \dfrac{1}{2} C V^2$</td>
+                            <td class="py-3.5 px-4 text-slate-700 bg-amber-50/20">$W = \dfrac{1}{2} L I^2$</td>
+                        </tr>
+                        <tr>
+                            <td class="py-3.5 px-4 font-semibold text-slate-800">Enerji Deposu</td>
+                            <td class="py-3.5 px-4 text-slate-700 bg-blue-50/20">Elektrik alanı</td>
+                            <td class="py-3.5 px-4 text-slate-700 bg-amber-50/20">Manyetik alan</td>
+                        </tr>
+                        <tr>
+                            <td class="py-3.5 px-4 font-semibold text-slate-800">Sürekli Büyüklük (Sıçrayamaz)</td>
+                            <td class="py-3.5 px-4 text-slate-700 bg-blue-50/20">Gerilim ($V$)</td>
+                            <td class="py-3.5 px-4 text-slate-700 bg-amber-50/20">Akım ($I$)</td>
+                        </tr>
+                        <tr>
+                            <td class="py-3.5 px-4 font-semibold text-slate-800">DC Kararlı Durum</td>
+                            <td class="py-3.5 px-4 font-semibold text-blue-700 bg-blue-50/20">Açık devre ($I = 0$)</td>
+                            <td class="py-3.5 px-4 font-semibold text-amber-700 bg-amber-50/20">Kısa devre ($V = 0$)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Bir Sonraki Ders Notu -->
+        <footer class="pt-6 pb-8">
+            <div class="rounded-xl border border-slate-200 bg-slate-50 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Bir Sonraki Ders</span>
+                    <p class="mt-1 text-sm sm:text-base text-slate-700">
+                        Bu devreleri analiz ederken kullanacağımız <strong>birim basamak</strong>, <strong>rampa</strong> ve <strong>darbe (impuls)</strong> gibi tipik dalga biçimleri incelenecektir.
+                    </p>
+                </div>
+                <div class="flex items-center gap-2 text-xs font-mono text-slate-500 shrink-0">
+                    <span class="px-2 py-1 bg-white border border-slate-200 rounded">u(t)</span>
+                    <span class="px-2 py-1 bg-white border border-slate-200 rounded">r(t)</span>
+                    <span class="px-2 py-1 bg-white border border-slate-200 rounded">δ(t)</span>
+                </div>
+            </div>
+        </footer>
+
+    </main>
+
+    <script>
+        // Render math formulas with KaTeX once loaded
+        document.addEventListener("DOMContentLoaded", function () {
+            if (typeof renderMathInElement === "function") {
+                renderMathInElement(document.body, {
+                    delimiters: [
+                        { left: "$$", right: "$$", display: true },
+                        { left: "$", right: "$", display: false }
+                    ],
+                    throwOnError: false
+                });
+            }
+        });
+
+        // Toggle single accordion item
+        function toggleAccordion(button) {
+            const item = button.closest('.accordion-item');
+            if (item) {
+                item.classList.toggle('open');
+                updateToggleAllButtonText();
+            }
+        }
+
+        // Toggle all example solutions at once
+        let allOpen = false;
+        function toggleAllExamples() {
+            const items = document.querySelectorAll('.accordion-item');
+            allOpen = !allOpen;
+            items.forEach(item => {
+                if (allOpen) {
+                    item.classList.add('open');
+                } else {
+                    item.classList.remove('open');
+                }
+            });
+            updateToggleAllButtonText();
+        }
+
+        function updateToggleAllButtonText() {
+            const btn = document.getElementById('toggleAllBtn');
+            const items = document.querySelectorAll('.accordion-item');
+            const openCount = document.querySelectorAll('.accordion-item.open').length;
+            if (openCount === items.length) {
+                allOpen = true;
+                btn.textContent = "Tüm Çözümleri Kapat";
+            } else {
+                allOpen = false;
+                btn.textContent = "Tüm Çözümleri Aç";
+            }
+        }
+    </script>
+</body>
+</html>
